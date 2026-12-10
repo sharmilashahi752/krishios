@@ -11,6 +11,10 @@ from diary.views import (
 )
 from farms.views import FarmViewSet, FieldViewSet, land_units
 from planner.views import PlanViewSet
+from analytics.views import dashboard, farm_analytics_view
+from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
+from vision.views import DiseaseViewSet, InspectionViewSet, model_status
+from accounts.views import platform_stats
 
 router = DefaultRouter()
 router.register("organizations", OrganizationViewSet, basename="organization")
@@ -28,6 +32,10 @@ router.register("inventory", InventoryItemViewSet)
 router.register("stock-movements", StockMovementViewSet)
 router.register("harvests", HarvestViewSet)
 router.register("sales", SaleViewSet)
+router.register("diseases", DiseaseViewSet)
+router.register("inspections", InspectionViewSet)
+router.register("knowledge", KnowledgeDocumentViewSet, basename="knowledge")
+router.register("conversations", ConversationViewSet, basename="conversation")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -36,5 +44,11 @@ urlpatterns = [
     path("api/auth/token/refresh/", TokenRefreshView.as_view()),
     path("api/auth/me/", MeView.as_view()),
     path("api/land-units/", land_units),
+    path("api/dashboard/", dashboard),
+    path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),
+    path("api/vision/status/", model_status),
+    path("api/copilot/status/", copilot_status),
+    path("api/copilot/search/", knowledge_search),
+    path("api/admin/stats/", platform_stats),
     path("api/", include(router.urls)),
 ]

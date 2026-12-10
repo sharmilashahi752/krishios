@@ -72,3 +72,42 @@ class PlanViewSet(OrgScopedViewSet):
         plan.save(update_fields=["status"])
         audit(request.user, plan.farm.organization_id, "update", plan, "Archived")
         return Response(PlanSerializer(plan).data)
+
+    # --- Krishi Finance ----------------------------------------------------
+    @action(detail=True, methods=["get"])
+    def finance(self, request, pk=None):
+        """Investment, break-even, sensitivity and budget tracking for a plan."""
+        from . import finance
+
+        plan = self.get_object()
+        return Response(finance.overview(plan))
+
+    @action(detail=True, methods=["post"])
+    def simulate(self, request, pk=None):
+        """What-if scenario plus a Monte Carlo risk simulation.
+
+        Body (all optional, fractions): price_change, yield_change, cost_change,
+        price_volatility, yield_volatility, cost_volatility, runs."""
+        from . import finance
+
+        plan = self.get_object()
+        lines = finance.plan_lines(plan)
+
+        def f(name, default, lo, hi):
+            try:
+                v = float(request.data.get(name, default))
+            except (TypeError, ValueError):
+                v = default
+            return min(max(v, lo), hi)
+
+        price = f("price_change", 0, -0.9, 2)
+        yld = f("yield_change", 0, -1, 2)
+        cost = f("cost_change", 0, -0.9, 2)
+        return Response({
+            "scenario": finance.scenario(lines, price, yld, cost),
+            "monte_carlo": finance.monte_carlo(
+                lines, runs=int(f("runs", 5000, 200, 20000)),
+                price_vol=f("price_volatility", 0.2, 0, 1), yield_vol=f("yield_volatility", 0.15, 0, 1),
+                cost_vol=f("cost_volatility", 0.08, 0, 1), price=price, yld=yld, cost=cost,
+            ),
+        })

@@ -1,0 +1,196 @@
+"""Krishi Copilot: Gemini with function calling over farm tools + RAG.
+
+Without GEMINI_API_KEY the assistant still works in "offline" mode: it picks
+tools by keywords and answers with the retrieved passages and farm figures,
+clearly labelled, so the system can be demonstrated without internet."""
+import json
+import logging
+import re
+
+from django.conf import settings
+from django.utils import timezone
+
+from .models import Message
+from .rag import gemini_client
+from .tools import DECLARATIONS, FarmTools
+
+log = logging.getLogger(__name__)
+MAX_STEPS = 6
+
+SYSTEM = """You are Krishi Copilot, the assistant inside KrishiOS, a farm management app for commercial vegetable farmers in Nepal.
+Today is {today}. You are helping {name} ({role}) on the farm "{farm}" ({location}). Land unit they use: {unit} (1 ha = {unit_per_ha:.2f} {unit}).
+
+Rules:
+- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos) call the tools. Never invent farm numbers.
+- For farming advice (diseases, fertilizer, pests, practices) call search_knowledge first and cite passages with their [n] marker. If the knowledge base has nothing, say so and give only cautious general advice.
+- Money is in Nepali rupees; write amounts like "Rs 1,25,000". Convert hectares to {unit} when talking about land.
+- Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
+- You cannot change records directly. To add a task or an expense, call propose_task or propose_expense; the farmer confirms it in the app.
+- If a tool returns an error about the user's role, explain it politely.
+- Reply in the user's language (Nepali or English). Be short, practical and friendly. Use bullet points for steps.
+- Disease identification from a description is uncertain: suggest a photo in Krishi Vision and an expert visit for serious cases."""
+
+
+def _system(tools: FarmTools):
+    from farms.models import LAND_UNITS_HA
+
+    f, u = tools.farm, tools.user
+    unit = f.preferred_land_unit
+    return SYSTEM.format(
+        today=timezone.localdate().isoformat(), name=u.first_name or u.username, role=tools.role, farm=f.name,
+        location=", ".join(x for x in (f.municipality, f.district) if x) or "Nepal", unit=unit,
+        unit_per_ha=1 / LAND_UNITS_HA.get(unit, 1),
+    )
+
+
+def _history(conversation, limit=12):
+    msgs = list(conversation.messages.order_by("-created_at", "-id")[:limit])[::-1]
+    return msgs
+
+
+def _json(o):
+    return json.loads(json.dumps(o, default=str))
+
+
+def answer_gemini(conversation, tools: FarmTools, text: str):
+    from google.genai import types
+
+    client = gemini_client()
+    contents = []
+    for m in _history(conversation):
+        contents.append(types.Content(role="user" if m.role == "user" else "model", parts=[types.Part.from_text(text=m.content)]))
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=text)]))
+    config = types.GenerateContentConfig(
+        system_instruction=_system(tools),
+        tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        temperature=0.3,
+    )
+    for _ in range(MAX_STEPS):
+        resp = client.models.generate_content(model=settings.GEMINI_MODEL, contents=contents, config=config)
+        calls = resp.function_calls or []
+        if not calls:
+            return (resp.text or "").strip() or "Sorry, I could not produce an answer."
+        contents.append(resp.candidates[0].content)
+        parts = []
+        for c in calls:
+            result = tools.run(c.name, dict(c.args or {}))
+            parts.append(types.Part.from_function_response(name=c.name, response={"result": _json(result)}))
+        contents.append(types.Content(role="user", parts=parts))
+    return "I looked up a lot of data but could not finish. Please ask a narrower question."
+
+
+# ------------------------------------------------------------------ offline
+
+INTENTS = [
+    (r"\b(tasks?|todo|to do|schedule[d]?|tomorrow|today)\b|काम", "list_tasks"),
+    (r"\b(spent|spend|spending|expenses?|costs?|kharcha)\b|खर्च", "expenses"),
+    (r"\b(profit|profitable|roi|earn|earned|income)\b|नाफा", "crop_profitability"),
+    (r"\b(budget|afford|remaining)\b|बजेट", "budget_status"),
+    (r"\b(stock|inventory)\b|मौज्दात", "inventory"),
+    (r"\b(sales?|sold|buyers?)\b|बिक्री", "sales"),
+    (r"\b(photos?|inspections?|vision)\b", "disease_checks"),
+]
+
+
+def _when(text):
+    t = text.lower()
+    for w in ("tomorrow", "today", "overdue"):
+        if w in t:
+            return w
+    if "week" in t:
+        return "this_week"
+    return "open"
+
+
+def _fmt(v):
+    if isinstance(v, float):
+        return f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.2f}"
+    return str(v)
+
+
+def answer_offline(conversation, tools: FarmTools, text: str):
+    t = text.lower()
+    lines = []
+    from crops.models import Crop
+
+    crop = next((c for c in Crop.objects.values_list("name", flat=True) if c.lower() in t), "")
+    used = False
+    for pattern, tool in INTENTS:
+        if re.search(pattern, t):
+            used = True
+            if tool == "list_tasks":
+                r = tools.run(tool, {"when": _when(t)})
+                lines.append(f"**Tasks ({r['filter'].replace('_', ' ')})**")
+                lines += [f"- {x['title']}" + (f" (due {x['due']})" if x["due"] else "") + (f", {x['assigned_to']}" if x["assigned_to"] else "")
+                          for x in r["tasks"]] or ["- No tasks found."]
+            elif tool == "expenses":
+                r = tools.run(tool, {"crop": crop})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append(f"**Spent{' on ' + crop if crop else ''}: Rs {_fmt(r['total'])}**")
+                    lines += [f"- {k}: Rs {_fmt(v)}" for k, v in r["by_category"].items()]
+            elif tool == "crop_profitability":
+                r = tools.run(tool, {})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append("**Actual profit by crop**")
+                    lines += [f"- {c['crop']}: Rs {_fmt(c['profit'])}" for c in r["crops"]] or ["- No crop cycles yet."]
+            elif tool == "budget_status":
+                if crop:
+                    r = tools.run("check_crop_affordability", {"crop": crop})
+                    if "error" in r:
+                        lines.append(r["error"])
+                    else:
+                        lines.append(f"**{r['crop']} on {r['area_ha']:.3f} ha** would cost about Rs {_fmt(r['estimated_cost'])}; "
+                                     f"remaining budget is Rs {_fmt(r['remaining_budget'] or 0)}. "
+                                     + ("That fits." if r["affordable"] else "That does not fit the remaining budget."))
+                else:
+                    r = tools.run(tool, {})
+                    lines.append(r.get("error") or f"**Remaining budget ({r['plan']}): Rs {_fmt(r['remaining_budget'])}** of Rs {_fmt(r['budget'])}.")
+            elif tool == "inventory":
+                r = tools.run(tool, {})
+                lines.append("**Stock**")
+                lines += [f"- {i['name']}: {_fmt(i['quantity'])} {i['unit']}" + (" (low)" if i["low"] else "") for i in r["items"]]
+            elif tool == "sales":
+                r = tools.run(tool, {"crop": crop})
+                lines.append(r.get("error") or f"**Sales{' of ' + crop if crop else ''}:** {_fmt(r['kg'])} kg for Rs {_fmt(r['revenue'])}.")
+            elif tool == "disease_checks":
+                r = tools.run(tool, {})
+                lines.append("**Recent leaf photo checks**")
+                lines += [f"- {i['date']} {i['crop'] or ''}: {i['result']}" for i in r["inspections"]] or ["- None yet."]
+            break
+    if not used:
+        r = tools.run("search_knowledge", {"query": text})
+        if r["results"]:
+            lines.append("Here is what the knowledge base says:")
+            for x in r["results"][:3]:
+                lines.append(f"- {x['text'][:400].strip()}… {x['cite_as']}")
+        else:
+            lines.append("I could not find this in the knowledge base or your farm records.")
+    lines.append("\n_Offline mode: Gemini is not configured (set GEMINI_API_KEY), so this answer was assembled directly from your records and documents._")
+    return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ entry
+
+
+def reply(conversation, user, role, text: str):
+    tools = FarmTools(user, conversation.farm, role)
+    mode = "gemini" if gemini_client() else "offline"
+    try:
+        content = answer_gemini(conversation, tools, text) if mode == "gemini" else answer_offline(conversation, tools, text)
+    except Exception as e:
+        log.exception("Copilot failed")
+        mode = "offline"
+        tools = FarmTools(user, conversation.farm, role)
+        content = answer_offline(conversation, tools, text) + f"\n\n_(Gemini request failed: {str(e)[:150]})_"
+    Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text)
+    msg = Message.objects.create(conversation=conversation, role=Message.Role.ASSISTANT, content=content,
+                                 citations=tools.citations, tool_calls=tools.calls, actions=tools.actions, mode=mode)
+    if not conversation.title:
+        conversation.title = text[:80]
+    conversation.save()
+    return msg

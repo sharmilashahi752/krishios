@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Count
 from rest_framework import generics, mixins, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -116,3 +118,32 @@ class OrganizationViewSet(
         require_role(request.user, org.id, EDITORS)
         qs = AuditLog.objects.filter(organization=org).select_related("user")[:200]
         return Response(AuditLogSerializer(qs, many=True).data)
+
+
+@api_view(["GET"])
+def platform_stats(request):
+    """Super admin overview of the whole platform (no private farm records)."""
+    if not request.user.is_staff:
+        raise PermissionDenied("Platform admins only.")
+    from copilot.models import Conversation, KnowledgeDocument
+    from crops.models import Crop
+    from farms.models import Farm
+    from vision.models import Disease, Inspection
+
+    orgs = Organization.objects.annotate(members=Count("memberships", distinct=True), farm_count=Count("farms", distinct=True))
+    return Response({
+        "organizations": Organization.objects.count(),
+        "users": User.objects.count(),
+        "farms": Farm.objects.count(),
+        "crops": Crop.objects.count(),
+        "crops_unreviewed": Crop.objects.filter(reviewed=False).count(),
+        "diseases": Disease.objects.count(),
+        "inspections": Inspection.objects.count(),
+        "inspections_uncertain": Inspection.objects.filter(status="uncertain").count(),
+        "inspections_wrong": Inspection.objects.filter(feedback="wrong").count(),
+        "shared_documents": KnowledgeDocument.objects.filter(organization__isnull=True).count(),
+        "private_documents": KnowledgeDocument.objects.filter(organization__isnull=False).count(),
+        "conversations": Conversation.objects.count(),
+        "tenants": [{"id": o.id, "name": o.name, "members": o.members, "farms": o.farm_count, "created_at": o.created_at}
+                    for o in orgs.order_by("-created_at")[:50]],
+    })

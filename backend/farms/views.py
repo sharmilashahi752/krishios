@@ -23,7 +23,9 @@ class FarmViewSet(OrgScopedViewSet):
 
         farm = self.get_object()
         data = farm_summary(farm)
-        data["my_role"] = role_in(request.user, farm.organization_id)
+        role = role_in(request.user, farm.organization_id)
+        data["my_role"] = role
+        data.update(_dashboard_extras(farm, request.user, role))
         return Response(data)
 
     @action(detail=True, methods=["get"])
@@ -48,3 +50,53 @@ class FieldViewSet(OrgScopedViewSet):
 def land_units(request):
     """Conversion factors from local land units to hectares."""
     return Response(LAND_UNITS_HA)
+
+
+def _dashboard_extras(farm, user, role):
+    """Extra dashboard numbers: today's work, disease alerts, and money for owners/managers."""
+    from django.db.models import Sum
+    from django.utils import timezone
+
+    from diary.models import CropCycle, Expense, Sale, Task
+    from planner.models import Plan
+    from vision.models import Inspection
+
+    today = timezone.localdate()
+    tasks = Task.objects.filter(farm=farm).exclude(status=Task.Status.DONE).select_related("assigned_to", "cycle__crop")
+    if role == "worker":
+        from django.db.models import Q
+
+        tasks = tasks.filter(Q(assigned_to=user) | Q(assigned_to__isnull=True))
+    focus = tasks.filter(due_date__lte=today).order_by("due_date")[:8]
+    insp = Inspection.objects.filter(farm=farm).select_related("disease", "crop")[:5]
+    out = {
+        "today": today,
+        "focus_tasks": [{"id": t.id, "title": t.title, "due_date": t.due_date, "status": t.status,
+                         "overdue": bool(t.due_date and t.due_date < today),
+                         "crop": t.cycle.crop.name if t.cycle else None,
+                         "assigned_to": (t.assigned_to.first_name or t.assigned_to.username) if t.assigned_to else None}
+                        for t in focus],
+        "recent_inspections": [{"id": i.id, "status": i.status, "crop": i.crop.name if i.crop else None,
+                                "result": i.disease.name if i.disease else (i.predicted_label or ""),
+                                "healthy": bool(i.disease and i.disease.is_healthy),
+                                "confidence": i.confidence, "created_at": i.created_at} for i in insp],
+        "disease_alerts": Inspection.objects.filter(
+            farm=farm, created_at__date__gte=today - timezone.timedelta(days=14), disease__is_healthy=False,
+            status="confident").count(),
+        "crops_growing": [{"id": c.id, "crop": c.crop.name, "status": c.status, "area_ha": c.area_ha,
+                           "start_date": c.start_date, "expected_end_date": c.expected_end_date}
+                          for c in CropCycle.objects.filter(farm=farm).exclude(status="closed").select_related("crop")],
+    }
+    if role in EDITORS:
+        spent = float(Expense.objects.filter(farm=farm).aggregate(s=Sum("amount_npr"))["s"] or 0)
+        revenue = sum(s.amount_npr for s in Sale.objects.filter(cycle__farm=farm))
+        plan = Plan.objects.filter(farm=farm, status=Plan.Status.APPROVED).order_by("-start_date").first()
+        out["money"] = {"spent": spent, "revenue": revenue, "profit": revenue - spent}
+        if plan:
+            from planner.finance import budget_tracking
+
+            b = budget_tracking(plan)
+            out["season"] = {"plan": plan.id, "name": plan.name, "budget": plan.budget_npr,
+                             "expected_profit": plan.expected_profit, "expected_revenue": plan.expected_revenue,
+                             "spent": b["spent_on_crops"] + b["spent_farm_wide"], "remaining": b["remaining_budget"]}
+    return out

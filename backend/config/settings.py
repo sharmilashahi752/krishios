@@ -43,6 +43,9 @@ INSTALLED_APPS = [
     "crops",
     "planner",
     "diary",
+    "analytics",
+    "vision",
+    "copilot",
 ]
 
 MIDDLEWARE = [
@@ -130,3 +133,19 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGINS = os.environ.get(
     "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 ).split(",")
+
+# Uploads (leaf photos, knowledge documents)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
+# --- Krishi Copilot (Gemini + RAG) ------------------------------------------
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+# pgvector is used when running on PostgreSQL with the extension installed.
+USE_PGVECTOR = bool(os.environ.get("POSTGRES_DB")) and env_bool("USE_PGVECTOR", True)
+
+# --- Krishi Vision (PyTorch disease model) ----------------------------------
+VISION_MODEL_DIR = BASE_DIR / "ml_models"
+VISION_CONFIDENCE_THRESHOLD = float(os.environ.get("VISION_CONFIDENCE_THRESHOLD", "0.70"))
+VISION_MIN_MARGIN = float(os.environ.get("VISION_MIN_MARGIN", "0.15"))
