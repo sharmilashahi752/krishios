@@ -1,0 +1,188 @@
+from django.conf import settings
+from django.db import models
+
+from crops.models import Crop
+from farms.models import Farm, Field
+
+
+class CropCycle(models.Model):
+    """One planting of one crop, from land preparation to final sale."""
+
+    class Status(models.TextChoices):
+        PLANNED = "planned", "Planned"
+        GROWING = "growing", "Growing"
+        HARVESTING = "harvesting", "Harvesting"
+        CLOSED = "closed", "Closed"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="cycles")
+    field = models.ForeignKey(Field, null=True, blank=True, on_delete=models.SET_NULL, related_name="cycles")
+    crop = models.ForeignKey(Crop, on_delete=models.PROTECT)
+    plan_item = models.OneToOneField("planner.PlanItem", null=True, blank=True, on_delete=models.SET_NULL, related_name="cycle")
+    area_ha = models.FloatField()
+    start_date = models.DateField()
+    expected_end_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PLANNED)
+    # Planned figures (copied from the approved plan, or typed in for unplanned cycles)
+    planned_yield_kg = models.FloatField(default=0)
+    planned_revenue = models.FloatField(default=0)
+    planned_cost = models.FloatField(default=0)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-start_date"]
+
+    def __str__(self):
+        return f"{self.crop} ({self.area_ha:.3f} ha, {self.start_date})"
+
+
+class Task(models.Model):
+    class Status(models.TextChoices):
+        TODO = "todo", "To do"
+        DOING = "doing", "In progress"
+        DONE = "done", "Done"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="tasks")
+    cycle = models.ForeignKey(CropCycle, null=True, blank=True, on_delete=models.CASCADE, related_name="tasks")
+    title = models.CharField(max_length=150)
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=6, choices=Status.choices, default=Status.TODO)
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks")
+    notes = models.TextField(blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "due_date", "id"]
+
+    def __str__(self):
+        return self.title
+
+
+class Activity(models.Model):
+    """A daily log entry: what was done, by whom, and how long it took."""
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="activities")
+    cycle = models.ForeignKey(CropCycle, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
+    task = models.ForeignKey(Task, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
+    date = models.DateField()
+    description = models.TextField()
+    labour_hours = models.FloatField(default=0)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-created_at"]
+        verbose_name_plural = "activities"
+
+    def __str__(self):
+        return f"{self.date}: {self.description[:40]}"
+
+
+class Expense(models.Model):
+    class Category(models.TextChoices):
+        SEED = "seed", "Seeds and seedlings"
+        FERTILIZER = "fertilizer", "Fertilizer and compost"
+        PESTICIDE = "pesticide", "Pesticide"
+        LABOUR = "labour", "Labour"
+        IRRIGATION = "irrigation", "Irrigation"
+        EQUIPMENT = "equipment", "Equipment and tools"
+        TRANSPORT = "transport", "Transport"
+        OTHER = "other", "Other"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="expenses")
+    cycle = models.ForeignKey(CropCycle, null=True, blank=True, on_delete=models.SET_NULL, related_name="expenses")
+    date = models.DateField()
+    category = models.CharField(max_length=12, choices=Category.choices)
+    description = models.CharField(max_length=200, blank=True)
+    amount_npr = models.DecimalField(max_digits=12, decimal_places=2)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date} {self.get_category_display()} NPR {self.amount_npr}"
+
+
+class InventoryItem(models.Model):
+    class Category(models.TextChoices):
+        SEED = "seed", "Seed"
+        FERTILIZER = "fertilizer", "Fertilizer"
+        PESTICIDE = "pesticide", "Pesticide"
+        TOOL = "tool", "Tool"
+        PRODUCE = "produce", "Produce"
+        OTHER = "other", "Other"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="inventory")
+    name = models.CharField(max_length=100)
+    category = models.CharField(max_length=12, choices=Category.choices, default=Category.OTHER)
+    unit = models.CharField(max_length=20, default="kg")
+    low_stock_level = models.FloatField(default=0)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["farm", "name"], name="unique_item_per_farm")]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def quantity(self):
+        total = 0.0
+        for m in self.movements.all():
+            total += m.signed_quantity
+        return total
+
+
+class StockMovement(models.Model):
+    class Kind(models.TextChoices):
+        IN = "in", "Stock in (bought or produced)"
+        OUT = "out", "Stock out (used or sold)"
+        ADJUST = "adjust", "Count correction (+/−)"
+
+    item = models.ForeignKey(InventoryItem, on_delete=models.CASCADE, related_name="movements")
+    date = models.DateField()
+    kind = models.CharField(max_length=6, choices=Kind.choices)
+    quantity = models.FloatField(help_text="Positive for in/out; adjustments may be negative")
+    unit_cost_npr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    cycle = models.ForeignKey(CropCycle, null=True, blank=True, on_delete=models.SET_NULL, related_name="stock_movements")
+    expense = models.OneToOneField(Expense, null=True, blank=True, on_delete=models.SET_NULL, related_name="stock_movement")
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    @property
+    def signed_quantity(self):
+        if self.kind == self.Kind.OUT:
+            return -abs(self.quantity)
+        if self.kind == self.Kind.IN:
+            return abs(self.quantity)
+        return self.quantity
+
+
+class Harvest(models.Model):
+    cycle = models.ForeignKey(CropCycle, on_delete=models.CASCADE, related_name="harvests")
+    date = models.DateField()
+    quantity_kg = models.FloatField()
+    grade = models.CharField(max_length=20, blank=True, help_text="e.g. A, B, reject")
+    notes = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+
+class Sale(models.Model):
+    cycle = models.ForeignKey(CropCycle, on_delete=models.CASCADE, related_name="sales")
+    date = models.DateField()
+    buyer = models.CharField(max_length=120, blank=True)
+    quantity_kg = models.FloatField()
+    price_npr_per_kg = models.DecimalField(max_digits=10, decimal_places=2)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    @property
+    def amount_npr(self):
+        return float(self.price_npr_per_kg) * self.quantity_kg

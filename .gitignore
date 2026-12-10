@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+.pytest_cache/
+# Node
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+# Env
+.env
+
+# ML artifacts
+backend/ml_models/*.pt
+backend/ml_models/*.pth

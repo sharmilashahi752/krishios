@@ -1,0 +1,210 @@
+"use client";
+import Link from "next/link";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+
+import { Icon, type IconName } from "./Icon";
+
+export function cx(...c: (string | false | null | undefined)[]) {
+  return c.filter(Boolean).join(" ");
+}
+
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost"; size?: "sm" | "md"; icon?: IconName };
+
+export function Button({ variant = "primary", size = "md", icon, className, children, ...p }: BtnProps) {
+  return (
+    <button
+      {...p}
+      className={cx(
+        "inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
+        variant === "primary" && "bg-brand-500 text-white shadow-[0_4px_12px_-4px_rgba(22,137,74,0.6)] hover:bg-brand-600",
+        variant === "secondary" && "border border-line bg-white text-ink hover:bg-stone-50",
+        variant === "danger" && "bg-red-500 text-white hover:bg-red-600",
+        variant === "ghost" && "text-stone-600 hover:bg-stone-100 hover:text-ink",
+        className,
+      )}
+    >
+      {icon && <Icon name={icon} className={size === "sm" ? "h-[15px] w-[15px]" : "h-4 w-4"} />}
+      {children}
+    </button>
+  );
+}
+
+export function Card({ title, icon, actions, children, className }: { title?: ReactNode; icon?: IconName; actions?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx("rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", className)}>
+      {(title || actions) && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          {title && (
+            <h2 className="flex items-center gap-2.5 text-[16px] font-semibold text-ink">
+              {icon && (
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <Icon name={icon} className="h-4 w-4" />
+                </span>
+              )}
+              {title}
+            </h2>
+          )}
+          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-[15px] text-stone-500">{subtitle}</p>}
+      </div>
+      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Label({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1.5 block font-medium text-stone-700">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+    </label>
+  );
+}
+
+const inputCls =
+  "w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-stone-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100";
+
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />;
+export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, p.className)} />;
+export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cx(inputCls, p.className)} />;
+
+/** Soft chip, like the "Referral" / "Wedding" tags in the reference. */
+export function Badge({ children, tone = "stone" }: { children: ReactNode; tone?: "stone" | "green" | "amber" | "red" | "blue" }) {
+  const tones = {
+    stone: "bg-stone-100 text-stone-700",
+    green: "bg-brand-50 text-brand-700",
+    amber: "bg-amber-50 text-amber-700",
+    red: "bg-red-50 text-red-600",
+    blue: "bg-sky-50 text-sky-700",
+  };
+  return <span className={cx("inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium", tones[tone])}>{children}</span>;
+}
+
+/** Coloured dot + label, like the "● New" / "● Contacted" stage cells in the reference. */
+export function Status({ children, tone = "stone" }: { children: ReactNode; tone?: "stone" | "green" | "amber" | "red" | "blue" }) {
+  const tones = {
+    stone: ["bg-stone-400", "text-stone-600"],
+    green: ["bg-brand-500", "text-brand-700"],
+    amber: ["bg-amber-500", "text-amber-700"],
+    red: ["bg-red-500", "text-red-600"],
+    blue: ["bg-sky-500", "text-sky-700"],
+  }[tone];
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 text-[14px] font-medium capitalize", tones[1])}>
+      <span className={cx("h-2 w-2 rounded-full", tones[0])} />
+      {children}
+    </span>
+  );
+}
+
+export function Stat({ label, value, sub, tone, icon }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "good" | "bad"; icon?: IconName }) {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <div className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+        {icon && <Icon name={icon} className="h-[18px] w-[18px] text-stone-500" />}
+        {label}
+      </div>
+      <div className={cx("num mt-3 text-[28px] font-semibold leading-none tracking-tight", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
+      {sub && <div className="mt-2 text-[13px] text-stone-500">{sub}</div>}
+    </div>
+  );
+}
+
+export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
+  return (
+    <div className="-mx-5 overflow-x-auto">
+      <table className="w-full text-[14px]">
+        <thead>
+          <tr className="border-y border-line text-left text-stone-500">
+            {head.map((h, i) => (
+              <th key={i} className="whitespace-nowrap border-r border-line px-4 py-2.5 font-medium last:border-r-0">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line [&>tr:hover]:bg-stone-50/70 [&>tr]:transition-colors">{children}</tbody>
+      </table>
+      {empty && <p className="py-8 text-center text-sm text-stone-500">Nothing recorded yet.</p>}
+    </div>
+  );
+}
+
+export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => (
+  <td className={cx("px-4 py-3 align-middle text-ink", className)}>{children}</td>
+);
+
+export function Alert({ children, tone = "red" }: { children: ReactNode; tone?: "red" | "amber" | "green" | "blue" }) {
+  const t = {
+    red: "border-red-100 bg-red-50 text-red-700",
+    amber: "border-amber-200/70 bg-amber-50 text-amber-800",
+    green: "border-brand-100 bg-brand-50 text-brand-800",
+    blue: "border-sky-100 bg-sky-50 text-sky-800",
+  };
+  return <div className={cx("rounded-xl border px-4 py-2.5 text-sm", t[tone])}>{children}</div>;
+}
+
+export function Loading() {
+  return (
+    <div className="flex items-center justify-center gap-2 py-10 text-sm text-stone-500">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-500" />
+      Loading…
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-[2px] sm:p-10" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-3xl border border-line bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-5 flex items-center justify-between">
+          <h3 className="text-lg font-semibold">{title}</h3>
+          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-stone-600 hover:bg-stone-50 hover:text-ink" aria-label="Close">
+            <Icon name="close" className="h-4 w-4" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="text-sm font-medium text-brand-600 hover:text-brand-700">
+      {children} ›
+    </Link>
+  );
+}
+
+/** Pill segmented control, like the "All · 7D · 14D · 30D" range picker in the reference. */
+export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+  return (
+    <div className="inline-flex rounded-full border border-line bg-white p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          onClick={() => onChange(o.value)}
+          className={cx("rounded-full px-3.5 py-1 text-[13px] font-medium transition", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,74 @@
+"""Base viewset for records that belong to a farm (and so to an organization)."""
+from django.db import transaction
+from rest_framework import viewsets
+from rest_framework.exceptions import ValidationError
+
+from accounts.models import Membership
+from accounts.permissions import EDITORS, WORKER, audit, require_role
+
+
+class OrgScopedViewSet(viewsets.ModelViewSet):
+    """Only shows records from the user's organizations and checks the
+    user's role before any write.
+
+    Subclasses set:
+      org_lookup  - ORM path from the model to organization_id, e.g. "farm__organization_id"
+      write_roles - roles allowed to create/update/delete (default owner+manager)
+    """
+
+    org_lookup = "farm__organization_id"
+    write_roles = EDITORS
+    read_roles = EDITORS | {WORKER}
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        orgs = Membership.objects.filter(user=self.request.user, role__in=self.read_roles).values_list(
+            "organization_id", flat=True
+        )
+        return qs.filter(**{f"{self.org_lookup}__in": orgs})
+
+    # --- helpers -------------------------------------------------------
+    def org_id_of(self, obj):
+        value = obj
+        for part in self.org_lookup.split("__"):
+            value = getattr(value, part)
+        return value
+
+    def org_id_from_data(self, validated):
+        """Find the organization of a record that is about to be created."""
+        first, *rest = self.org_lookup.split("__")
+        parent = validated.get(first)
+        if parent is None:
+            raise ValidationError({first: "This field is required."})
+        value = parent
+        for part in rest:
+            value = getattr(value, part)
+        return value
+
+    # --- writes --------------------------------------------------------
+    @transaction.atomic
+    def perform_create(self, serializer):
+        org_id = self.org_id_from_data(serializer.validated_data)
+        require_role(self.request.user, org_id, self.write_roles)
+        obj = serializer.save(**self.extra_save_kwargs())
+        audit(self.request.user, org_id, "create", obj, str(obj))
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        org_id = self.org_id_of(serializer.instance)
+        require_role(self.request.user, org_id, self.write_roles)
+        parent = self.org_lookup.split("__")[0]
+        if parent in serializer.validated_data and self.org_id_from_data(serializer.validated_data) != org_id:
+            raise ValidationError("Records cannot be moved to another organization.")
+        obj = serializer.save()
+        audit(self.request.user, org_id, "update", obj, str(obj))
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        org_id = self.org_id_of(instance)
+        require_role(self.request.user, org_id, self.write_roles)
+        audit(self.request.user, org_id, "delete", instance, str(instance))
+        instance.delete()
+
+    def extra_save_kwargs(self):
+        return {}

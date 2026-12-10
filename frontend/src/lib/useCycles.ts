@@ -1,0 +1,9 @@
+"use client";
+import { useFetch } from "./hooks";
+import type { Cycle } from "./types";
+
+export function useCycleOptions(farmId: number) {
+  const { data } = useFetch<Cycle[]>(`/cycles/?farm=${farmId}`);
+  const options = (data ?? []).map((c) => ({ value: c.id, label: `${c.crop_name} – ${c.start_date}${c.field_name ? ` (${c.field_name})` : ""}` }));
+  return { cycles: data ?? [], options };
+}

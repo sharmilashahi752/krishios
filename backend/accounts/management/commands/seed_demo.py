@@ -1,0 +1,102 @@
+"""Create a demo farm with a full season of records, for presentations.
+
+Logins (password for all: krishios-demo-2026):
+  sita  - farm owner      gita - manager      ram - worker      admin - platform admin
+All records are made up for demonstration.
+"""
+import datetime as dt
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.db import transaction
+
+from accounts.models import Membership, Organization
+from crops.models import Crop
+from diary.models import Activity, CropCycle, Expense, Harvest, InventoryItem, Sale, StockMovement, Task
+from farms.models import Farm, Field
+from planner import services
+
+PASSWORD = "krishios-demo-2026"
+User = get_user_model()
+
+
+class Command(BaseCommand):
+    help = "Create demo users, a farm, an approved plan and a season of records."
+
+    @transaction.atomic
+    def handle(self, *args, **opts):
+        call_command("seed_crops", verbosity=0)
+        if Organization.objects.filter(name="Sita Vegetable Farm (demo)").exists():
+            self.stdout.write("Demo data already exists.")
+            return
+
+        def user(name, first, staff=False):
+            u, _ = User.objects.get_or_create(username=name, defaults={"first_name": first, "is_staff": staff, "is_superuser": staff})
+            u.set_password(PASSWORD)
+            u.save()
+            return u
+
+        sita, gita, ram = user("sita", "Sita"), user("gita", "Gita"), user("ram", "Ram")
+        user("admin", "Admin", staff=True)
+        org = Organization.objects.create(name="Sita Vegetable Farm (demo)")
+        for u, role in ((sita, "owner"), (gita, "manager"), (ram, "worker")):
+            Membership.objects.create(user=u, organization=org, role=role)
+
+        farm = Farm.objects.create(organization=org, name="Kohalpur farm", district="Banke",
+                                   municipality="Kohalpur", preferred_land_unit="kattha")
+        upper = Field.objects.create(farm=farm, name="Upper plot", area_ha=0.5079, irrigated=True)  # 15 kattha
+        lower = Field.objects.create(farm=farm, name="Lower plot", area_ha=0.3386, irrigated=True)  # 10 kattha
+        Field.objects.create(farm=farm, name="Dry corner", area_ha=0.1016, irrigated=False)  # 3 kattha
+
+        start = dt.date(2026, 10, 10)
+        limits = dict(land_ha=0.9481, budget_npr=260000, water_m3=4000, labour_days=230, max_share=0.6)
+        items = services.build_inputs(farm, "winter", [{"crop": c} for c in Crop.objects.filter(active=True)])
+        result = services.run(items, limits, services.irrigated_area(farm))
+        plan = services.save_plan(farm, sita, {"name": "Winter 2026 plan", "season": "winter", "start_date": start, **limits}, items, result)
+        cycles = services.approve_plan(plan, sita, {})
+        for c in cycles:
+            c.field = [upper, lower][cycles.index(c) % 2]
+            c.status = CropCycle.Status.HARVESTING
+            c.save()
+
+        tasks = list(Task.objects.filter(farm=farm).order_by("due_date"))
+        for t in tasks[: len(tasks) // 2]:
+            t.status = Task.Status.DONE
+            t.assigned_to = ram
+            t.save()
+        for t in tasks[len(tasks) // 2:]:
+            t.assigned_to = ram
+            t.save()
+
+        urea = InventoryItem.objects.create(farm=farm, name="Urea", category="fertilizer", unit="kg", low_stock_level=10)
+        compost = InventoryItem.objects.create(farm=farm, name="Compost", category="fertilizer", unit="kg", low_stock_level=100)
+        for item, qty, cost in ((urea, 50, "38"), (compost, 1500, "6")):
+            exp = Expense.objects.create(farm=farm, date=start, category="fertilizer", amount_npr=Decimal(cost) * qty,
+                                         description=f"Bought {qty} kg {item.name}", recorded_by=gita)
+            StockMovement.objects.create(item=item, date=start, kind="in", quantity=qty, unit_cost_npr=Decimal(cost), expense=exp)
+        Expense.objects.create(farm=farm, date=start, category="equipment", amount_npr=Decimal("6500"),
+                               description="Sprayer repair (whole farm)", recorded_by=gita)
+
+        for i, c in enumerate(cycles):
+            share = c.planned_cost
+            Expense.objects.create(farm=farm, cycle=c, date=start + dt.timedelta(days=3), category="seed",
+                                   amount_npr=Decimal(round(share * 0.18)), description=f"{c.crop.name} seed", recorded_by=gita)
+            Expense.objects.create(farm=farm, cycle=c, date=start + dt.timedelta(days=30), category="labour",
+                                   amount_npr=Decimal(round(share * 0.55)), description="Hired labour", recorded_by=gita)
+            Expense.objects.create(farm=farm, cycle=c, date=start + dt.timedelta(days=50), category="pesticide",
+                                   amount_npr=Decimal(round(share * (0.25 + 0.1 * i))), description="Spray", recorded_by=gita)
+            StockMovement.objects.create(item=urea, date=start + dt.timedelta(days=45), kind="out", quantity=20, cycle=c)
+            Activity.objects.create(farm=farm, cycle=c, date=start + dt.timedelta(days=46), labour_hours=6,
+                                    description=f"Top-dressed {c.crop.name} with urea", recorded_by=ram)
+            harvest = c.planned_yield_kg * (0.85 + 0.15 * i)
+            Harvest.objects.create(cycle=c, date=start + dt.timedelta(days=c.crop.duration_days - 5),
+                                   quantity_kg=round(harvest), grade="A", recorded_by=ram)
+            price = c.plan_item.price_npr_per_kg * (0.9 + 0.12 * i)
+            Sale.objects.create(cycle=c, date=start + dt.timedelta(days=c.crop.duration_days - 3),
+                                buyer="Nepalgunj wholesale", quantity_kg=round(harvest * 0.9),
+                                price_npr_per_kg=Decimal(str(round(price, 2))), recorded_by=gita)
+
+        self.stdout.write(self.style.SUCCESS(
+            f"Demo ready. Log in as sita / gita / ram / admin with password {PASSWORD}"))

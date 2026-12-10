@@ -1,0 +1,15 @@
+# PostgreSQL with the pgvector extension (needed in stage 2 for the AI assistant).
+# Start with:  docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: krishios
+      POSTGRES_USER: krishios
+      POSTGRES_PASSWORD: krishios
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

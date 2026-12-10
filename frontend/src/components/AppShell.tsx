@@ -1,0 +1,231 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { useAuth } from "@/lib/auth";
+import type { Farm } from "@/lib/types";
+
+import { Icon, type IconName } from "./Icon";
+import { Logo, LogoMark } from "./Logo";
+import { cx } from "./ui";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: IconName;
+  editorsOnly?: boolean;
+}
+
+const FARM_NAV: NavItem[] = [
+  { href: "", label: "Dashboard", icon: "dashboard" },
+  { href: "/planner", label: "Crop planner", icon: "planner", editorsOnly: true },
+  { href: "/plans", label: "Plans", icon: "plans", editorsOnly: true },
+  { href: "/cycles", label: "Crop cycles", icon: "cycles" },
+  { href: "/tasks", label: "Tasks", icon: "tasks" },
+  { href: "/activities", label: "Daily log", icon: "diary" },
+  { href: "/expenses", label: "Expenses", icon: "expenses", editorsOnly: true },
+  { href: "/inventory", label: "Inventory", icon: "inventory" },
+  { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
+  { href: "/report", label: "Plan vs actual", icon: "report", editorsOnly: true },
+  { href: "/members", label: "People", icon: "people", editorsOnly: true },
+];
+
+const GLOBAL_NAV: NavItem[] = [
+  { href: "/farms", label: "My farms", icon: "farms" },
+  { href: "/crops", label: "Crop data", icon: "crop" },
+];
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}
+
+export function Avatar({ name, className = "h-7 w-7 text-[11px]" }: { name: string; className?: string }) {
+  return (
+    <span className={cx("inline-flex shrink-0 items-center justify-center rounded-full bg-stone-500 font-semibold text-white", className)}>
+      {initials(name) || "?"}
+    </span>
+  );
+}
+
+function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem; href: string; active: boolean; collapsed: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      title={collapsed ? item.label : undefined}
+      className={cx(
+        "group flex items-center gap-3 rounded-xl px-3 py-[9px] text-[15px] transition",
+        collapsed && "justify-center px-0",
+        active
+          ? "bg-brand-500 font-medium text-white shadow-[0_4px_14px_-4px_rgba(22,137,74,0.55)]"
+          : "text-stone-700 hover:bg-stone-100 hover:text-ink",
+      )}
+    >
+      <Icon name={item.icon} className={cx("h-[19px] w-[19px] shrink-0", active ? "text-white" : "text-stone-600 group-hover:text-ink")} />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
+function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; collapsed: boolean; setCollapsed: (v: boolean) => void; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const { user, logout } = useAuth();
+  const base = farm ? `/farms/${farm.id}` : "";
+  const name = user ? user.first_name || user.username : "";
+  const role = farm?.my_role ?? user?.memberships?.[0]?.role ?? (user?.is_staff ? "admin" : "member");
+
+  return (
+    <aside className={cx("flex h-full flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", collapsed ? "w-[72px]" : "w-[264px]")}>
+      <div className={cx("mb-4 flex items-center px-2 pt-1", collapsed ? "flex-col gap-3" : "justify-between")}>
+        <Link href="/farms" onClick={onNavigate}>
+          {collapsed ? <LogoMark /> : <Logo />}
+        </Link>
+        <div className={cx("flex items-center gap-1 text-stone-500", collapsed && "flex-col")}>
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden rounded-lg p-1.5 hover:bg-stone-100 hover:text-ink md:block"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <Icon name={collapsed ? "expand" : "collapse"} />
+          </button>
+        </div>
+      </div>
+
+      <nav className="-mx-1 flex-1 space-y-0.5 overflow-y-auto px-1">
+        {farm && (
+          <>
+            {!collapsed && (
+              <div className="mb-2 mt-1 flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <Icon name="sprout" className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">{farm.name}</div>
+                  <div className="truncate text-xs text-stone-500">{farm.organization_name}</div>
+                </div>
+              </div>
+            )}
+            {FARM_NAV.filter((n) => !n.editorsOnly || farm.my_role !== "worker").map((n) => {
+              const href = base + n.href;
+              const active = n.href === "" ? pathname === base : pathname.startsWith(href);
+              return <NavLink key={n.href} item={n} href={href} active={active} collapsed={collapsed} onNavigate={onNavigate} />;
+            })}
+            <div className="mx-2 my-3 border-t border-line" />
+          </>
+        )}
+        {GLOBAL_NAV.map((n) => (
+          <NavLink key={n.href} item={n} href={n.href} active={pathname === n.href} collapsed={collapsed} onNavigate={onNavigate} />
+        ))}
+      </nav>
+
+      {user && (
+        <div className={cx("mt-3 flex items-center gap-2 px-1 pt-2", collapsed && "flex-col")}>
+          <Avatar name={name} />
+          {!collapsed && (
+            <div className="min-w-0 flex-1 truncate text-sm">
+              <span className="font-medium">{name.split(" ")[0]}</span>
+              <span className="text-stone-500"> · {role.charAt(0).toUpperCase() + role.slice(1)}</span>
+            </div>
+          )}
+          <div className={cx("flex items-center text-stone-500", collapsed && "flex-col")}>
+            <button onClick={logout} className="rounded-lg p-1.5 hover:bg-stone-100 hover:text-ink" title="Sign out" aria-label="Sign out">
+              <Icon name="logout" />
+            </button>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+const SEGMENT_LABELS: Record<string, string> = Object.fromEntries(FARM_NAV.filter((n) => n.href).map((n) => [n.href.slice(1), n.label]));
+
+function Breadcrumb({ farm }: { farm?: Farm }) {
+  const pathname = usePathname();
+  const crumbs: { label: string; href?: string }[] = [];
+  if (pathname.startsWith("/crops")) crumbs.push({ label: "Crop data" });
+  else {
+    crumbs.push({ label: "My farms", href: "/farms" });
+    if (farm) {
+      const rest = pathname.split("/").slice(3);
+      crumbs.push({ label: farm.name, href: rest.length ? `/farms/${farm.id}` : undefined });
+      if (rest[0]) crumbs.push({ label: SEGMENT_LABELS[rest[0]] ?? rest[0], href: rest[1] ? `/farms/${farm.id}/${rest[0]}` : undefined });
+      if (rest[1]) crumbs.push({ label: `#${rest[1]}` });
+    }
+  }
+  return (
+    <nav className="flex min-w-0 items-center gap-2 text-[15px]">
+      {crumbs.map((c, i) => (
+        <span key={i} className="flex min-w-0 items-center gap-2">
+          {i > 0 && <span className="text-stone-400">/</span>}
+          {c.href ? (
+            <Link href={c.href} className="truncate text-stone-500 hover:text-ink">
+              {c.label}
+            </Link>
+          ) : (
+            <span className="truncate font-medium text-ink">{c.label}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(localStorage.getItem("krishios.sidebar") === "collapsed");
+  }, []);
+  const toggle = (v: boolean) => {
+    setCollapsed(v);
+    localStorage.setItem("krishios.sidebar", v ? "collapsed" : "open");
+  };
+
+  return (
+    <div className="flex min-h-screen w-full">
+      {/* Desktop sidebar */}
+      <div className="sticky top-0 hidden h-screen shrink-0 p-4 pr-0 md:block">
+        <Sidebar farm={farm} collapsed={collapsed} setCollapsed={toggle} />
+      </div>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 bg-black/25 md:hidden" onClick={() => setMobileOpen(false)}>
+          <div className="h-full w-fit p-3" onClick={(e) => e.stopPropagation()}>
+            <Sidebar farm={farm} collapsed={false} setCollapsed={() => {}} onNavigate={() => setMobileOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
+          <button onClick={() => setMobileOpen(true)} className="rounded-full border border-line bg-white p-2 md:hidden" aria-label="Open menu">
+            <Icon name="menu" />
+          </button>
+          {pathname !== "/farms" && (
+            <button
+              onClick={() => router.back()}
+              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-stone-50 md:flex"
+              aria-label="Back"
+            >
+              <Icon name="chevronLeft" />
+            </button>
+          )}
+          <Breadcrumb farm={farm} />
+        </header>
+        <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6">{children}</main>
+      </div>
+    </div>
+  );
+}

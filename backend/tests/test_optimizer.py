@@ -1,0 +1,105 @@
+"""Optimizer checks against small problems whose answers are known by hand."""
+import pytest
+
+from planner.optimizer import CropInput, Limits, optimize
+
+
+def crop(key, net, cost=0.0, water=0.0, labour=0.0, **kw):
+    # price*yield - cost = net  ->  use yield 1 and price = net + cost
+    return CropInput(key=key, name=key, price=net + cost, yield_kg=1.0, cost=cost, water=water, labour=labour, **kw)
+
+
+def area(result, key):
+    return next(a.area for a in result.allocations if a.key == key)
+
+
+def test_land_only_picks_best_crop():
+    r = optimize([crop("a", 100), crop("b", 200)], Limits(land=2, budget=1e9))
+    assert r.status == "optimal"
+    assert area(r, "b") == pytest.approx(2)
+    assert area(r, "a") == pytest.approx(0)
+    assert r.profit == pytest.approx(400)
+    assert r.usage["land"]["binding"]
+
+
+def test_classic_two_constraint_problem():
+    # max 3x + 5y ; x <= 4 (bound), 2y <= 12 (water), 3x + 2y <= 18 (labour). Answer x=2, y=6, Z=36.
+    r = optimize(
+        [crop("x", 3, water=0, labour=3, max_area=4), crop("y", 5, water=2, labour=2)],
+        Limits(land=100, budget=1e9, water=12, labour=18),
+    )
+    assert r.status == "optimal"
+    assert area(r, "x") == pytest.approx(2)
+    assert area(r, "y") == pytest.approx(6)
+    assert r.profit == pytest.approx(36)
+    assert r.usage["water"]["binding"] and r.usage["labour"]["binding"]
+    assert not r.usage["land"]["binding"]
+    # Known shadow prices for this problem: water 1.5, labour 1
+    assert r.usage["water"]["shadow_price"] == pytest.approx(1.5)
+    assert r.usage["labour"]["shadow_price"] == pytest.approx(1.0)
+
+
+def test_budget_limits_area():
+    r = optimize([crop("a", 50, cost=100)], Limits(land=10, budget=300))
+    assert area(r, "a") == pytest.approx(3)
+    assert r.usage["budget"]["binding"]
+
+
+def test_unsuitable_crop_gets_no_land():
+    r = optimize([crop("good", 10), crop("bad", 1000, suitable=False)], Limits(land=5, budget=1e9))
+    assert area(r, "bad") == 0
+    assert area(r, "good") == pytest.approx(5)
+
+
+def test_max_share_spreads_risk():
+    r = optimize([crop("a", 100), crop("b", 90), crop("c", 10)], Limits(land=10, budget=1e9, max_share=0.4))
+    assert area(r, "a") == pytest.approx(4)
+    assert area(r, "b") == pytest.approx(4)
+    assert area(r, "c") == pytest.approx(2)
+
+
+def test_minimum_area_is_respected_even_if_less_profitable():
+    r = optimize([crop("a", 100), crop("b", 10, min_area=1)], Limits(land=5, budget=1e9))
+    assert area(r, "b") == pytest.approx(1)
+    assert area(r, "a") == pytest.approx(4)
+
+
+def test_infeasible_when_minimums_exceed_land():
+    r = optimize([crop("a", 1, min_area=3), crop("b", 1, min_area=3)], Limits(land=5, budget=1e9))
+    assert r.status == "infeasible"
+
+
+def test_loss_making_crops_are_not_planted():
+    r = optimize([crop("a", -50, cost=100)], Limits(land=5, budget=1e9))
+    assert r.status == "optimal"
+    assert area(r, "a") == 0
+    assert "plant nothing" in r.message
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_random_problems_never_break_limits(seed):
+    import random
+
+    rnd = random.Random(seed)
+    crops = [
+        crop(str(i), rnd.uniform(-1e5, 5e5), cost=rnd.uniform(1e5, 6e5), water=rnd.uniform(3e3, 7e3),
+             labour=rnd.uniform(150, 450))
+        for i in range(5)
+    ]
+    lim = Limits(land=rnd.uniform(0.1, 3), budget=rnd.uniform(1e5, 2e6), water=rnd.uniform(1e3, 2e4),
+                 labour=rnd.uniform(50, 800), max_share=rnd.choice([1.0, 0.5, 0.35]))
+    r = optimize(crops, lim)
+    assert r.status == "optimal" and r.checks_passed
+    for name, u in r.usage.items():
+        assert u["used"] <= u["limit"] + 1e-6, name
+    assert all(a.area <= lim.max_share * lim.land + 1e-9 for a in r.allocations)
+
+
+def test_irrigated_crops_share_irrigated_land():
+    r = optimize(
+        [crop("wet1", 100, needs_irrigation=True), crop("wet2", 90, needs_irrigation=True), crop("dry", 10)],
+        Limits(land=10, budget=1e9, irrigated_land=4),
+    )
+    assert area(r, "wet1") + area(r, "wet2") == pytest.approx(4)
+    assert area(r, "dry") == pytest.approx(6)
+    assert r.usage["irrigated_land"]["binding"]

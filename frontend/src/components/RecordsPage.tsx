@@ -1,0 +1,119 @@
+"use client";
+// List + add/edit/delete for one kind of farm record.
+import { useState, type ReactNode } from "react";
+
+import { del, patch, post } from "@/lib/api";
+import { useFetch } from "@/lib/hooks";
+
+import { RecordForm, type FieldSpec } from "./RecordForm";
+import { Button, Card, Loading, Modal, Table, Td } from "./ui";
+
+export interface Column<T> {
+  head: string;
+  cell: (row: T) => ReactNode;
+  className?: string;
+}
+
+export function RecordsSection<T extends { id: number }>({
+  title,
+  listPath,
+  apiPath,
+  columns,
+  fields,
+  newValues,
+  toForm,
+  fromForm = (v) => v,
+  canAdd,
+  canEdit = () => canAdd,
+  addLabel = "Add",
+  actions,
+  footer,
+  onChange,
+}: {
+  title?: string;
+  listPath: string;
+  apiPath: string; // e.g. "/expenses/"
+  columns: Column<T>[];
+  fields: FieldSpec[];
+  newValues: () => Record<string, unknown>;
+  toForm?: (row: T) => Record<string, unknown>;
+  fromForm?: (v: Record<string, unknown>) => Record<string, unknown>;
+  canAdd: boolean;
+  canEdit?: (row: T) => boolean;
+  addLabel?: string;
+  actions?: ReactNode;
+  footer?: (rows: T[]) => ReactNode;
+  onChange?: () => void;
+}) {
+  const { data, reload } = useFetch<T[]>(listPath);
+  const [editing, setEditing] = useState<T | "new" | null>(null);
+  const done = () => {
+    setEditing(null);
+    reload();
+    onChange?.();
+  };
+
+  return (
+    <Card
+      title={title}
+      actions={
+        <>
+          {actions}
+          {canAdd && <Button size="sm" icon="plus" onClick={() => setEditing("new")}>{addLabel}</Button>}
+        </>
+      }
+    >
+      {!data ? (
+        <Loading />
+      ) : (
+        <>
+          <Table head={[...columns.map((c) => c.head), ""]} empty={data.length === 0}>
+            {data.map((row) => (
+              <tr key={row.id}>
+                {columns.map((c, i) => (
+                  <Td key={i} className={c.className}>
+                    {c.cell(row)}
+                  </Td>
+                ))}
+                <Td className="text-right">
+                  {canEdit(row) && (
+                    <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>
+                      Edit
+                    </Button>
+                  )}
+                </Td>
+              </tr>
+            ))}
+          </Table>
+          {footer?.(data)}
+        </>
+      )}
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? addLabel : "Edit"}>
+        {editing !== null && (
+          <>
+            <RecordForm
+              fields={fields}
+              initial={editing === "new" ? newValues() : (toForm ?? ((r) => r as unknown as Record<string, unknown>))(editing)}
+              onSubmit={(v) => (editing === "new" ? post(apiPath, fromForm(v)) : patch(`${apiPath}${editing.id}/`, fromForm(v)))}
+              onDone={done}
+            />
+            {editing !== "new" && (
+              <Button
+                variant="danger"
+                size="sm"
+                className="mt-2"
+                onClick={async () => {
+                  if (!confirm("Delete this record?")) return;
+                  await del(`${apiPath}${editing.id}/`);
+                  done();
+                }}
+              >
+                Delete
+              </Button>
+            )}
+          </>
+        )}
+      </Modal>
+    </Card>
+  );
+}

@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  /* KrishiOS green: used wherever the reference design uses its accent blue. */
+  --color-brand-50: #eefbf3;
+  --color-brand-100: #d5f5e1;
+  --color-brand-200: #aeeac6;
+  --color-brand-300: #78d8a2;
+  --color-brand-400: #3fbf78;
+  --color-brand-500: #1fa65c;
+  --color-brand-600: #16894a;
+  --color-brand-700: #136d3d;
+  --color-brand-800: #125734;
+  --color-brand-900: #0f472c;
+  /* Neutral surfaces */
+  --color-canvas: #f6f6f5;
+  --color-line: #ebebea;
+  --color-ink: #1d1d1f;
+}
+
+html {
+  background: var(--color-canvas);
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  letter-spacing: -0.006em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin, quiet scrollbars like the reference UI */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d6d4 transparent;
+}
