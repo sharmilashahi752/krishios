@@ -164,13 +164,13 @@ def answer_offline(conversation, tools: FarmTools, text: str):
             break
     if not used:
         r = tools.run("search_knowledge", {"query": text})
-        if r["results"]:
-            lines.append("Here is what the knowledge base says:")
-            for x in r["results"][:3]:
-                lines.append(f"- {x['text'][:400].strip()}… {x['cite_as']}")
+        picked = _best_sentences(text, r["results"])
+        if picked:
+            lines.append("Here is what the guides say:")
+            lines += [f"- {s} {cite}" for s, cite in picked]
         else:
             lines.append("I could not find this in the knowledge base or your farm records.")
-    lines.append("\n_Offline mode: Gemini is not configured (set GEMINI_API_KEY), so this answer was assembled directly from your records and documents._")
+    lines.append("\n*Offline mode: no Gemini API key is set, so this answer was put together directly from your records and documents.*")
     return "\n".join(lines)
 
 
@@ -194,3 +194,29 @@ def reply(conversation, user, role, text: str):
         conversation.title = text[:80]
     conversation.save()
     return msg
+
+
+def _best_sentences(question, results, n=5):
+    """Extractive answer for offline mode: the sentences from the retrieved
+    passages that share the most words with the question, in reading order."""
+    from .rag import tokens
+
+    q = set(tokens(question))
+    cands = []
+    for r_i, r in enumerate(results[:4]):
+        text = re.sub(r"(^|\n)#+\s*[^\n]*", " ", r["text"])  # drop markdown headings
+        for s_i, s in enumerate(re.split(r"(?<=[.!?।])\s+", text)):
+            s = s.strip(" -•\n")
+            if len(s) < 25 or not s[0].isupper():
+                continue  # skip fragments cut at chunk edges
+            score = len(q & set(tokens(s)))
+            if score:
+                cands.append((score - 0.1 * r_i, r_i, s_i, s, r["cite_as"]))
+    best = sorted(cands, key=lambda c: -c[0])[:n]
+    best.sort(key=lambda c: (c[1], c[2]))
+    seen, out = set(), []
+    for _, _, _, s, cite in best:
+        if s not in seen:
+            seen.add(s)
+            out.append((s, cite))
+    return out

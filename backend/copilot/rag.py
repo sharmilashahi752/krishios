@@ -32,27 +32,49 @@ def extract_pages(name: str, data: bytes) -> list[tuple[int | None, str]]:
 def chunk_text(pages, size=900, overlap=150):
     """Split into ~size-character chunks on paragraph/sentence boundaries."""
     chunks = []
+    # Markdown documents: keep each "## section" separate and remember its heading,
+    # so one passage never mixes two topics (e.g. two diseases).
+    sectioned = []
     for page, text in pages:
-        text = re.sub(r"[ \t]+", " ", text).strip()
-        if not text:
-            continue
-        parts = re.split(r"(?<=[.!?।])\s+|\n{2,}", text)
-        buf = ""
-        for part in parts:
-            part = part.strip()
-            if not part:
-                continue
-            if len(buf) + len(part) + 1 > size and buf:
-                chunks.append((page, buf.strip()))
-                buf = buf[-overlap:] + " " + part
-            else:
-                buf = f"{buf} {part}" if buf else part
-            while len(buf) > size * 1.5:  # one very long sentence/paragraph
-                chunks.append((page, buf[:size]))
-                buf = buf[size - overlap:]
-        if buf.strip():
-            chunks.append((page, buf.strip()))
+        if re.search(r"^##\s", text, flags=re.M):
+            for sec in re.split(r"(?m)^(?=##\s)", text):
+                head = re.match(r"##\s*(.+)", sec)
+                body = re.sub(r"(?m)^#+\s*.*$", "", sec).strip()
+                if body:
+                    sectioned.append((page, body, head.group(1).strip() if head else ""))
+        else:
+            sectioned.append((page, text, ""))
+    for page, text, heading in sectioned:
+        before = len(chunks)
+        _chunk_one(chunks, page, text, size, overlap)
+        if heading:
+            chunks[before:] = [(p, f"{heading}. {t}") for p, t in chunks[before:]]
     return chunks
+
+
+def _chunk_one(chunks, page, text, size, overlap):
+    """Pack whole sentences into ~size-character chunks; the next chunk repeats
+    the last sentence(s) (up to `overlap` characters) for context."""
+    text = re.sub(r"[ \t]+", " ", text).strip()
+    if not text:
+        return
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?।])\s+|\n{2,}", text) if x.strip()]
+    buf: list[str] = []
+    for sent in sentences:
+        while len(sent) > size * 1.5:  # a very long "sentence" (tables, lists)
+            chunks.append((page, sent[:size]))
+            sent = sent[size - overlap:]
+        if buf and len(" ".join(buf)) + len(sent) + 1 > size:
+            chunks.append((page, " ".join(buf)))
+            keep = []
+            for prev in reversed(buf):
+                if len(" ".join(keep)) + len(prev) > overlap:
+                    break
+                keep.insert(0, prev)
+            buf = keep
+        buf.append(sent)
+    if buf:
+        chunks.append((page, " ".join(buf)))
 
 
 # ---------------------------------------------------------------- embeddings

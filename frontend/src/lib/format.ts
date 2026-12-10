@@ -38,3 +38,24 @@ export const SEASONS = [
   { value: "spring", label: "Spring (Feb–May)" },
   { value: "summer", label: "Summer / monsoon (Jun–Sep)" },
 ];
+
+export function pct(v: number | null | undefined, digits = 0) {
+  if (v == null || !isFinite(v)) return "–";
+  return `${(v * 100).toLocaleString("en-IN", { maximumFractionDigits: digits })}%`;
+}
+
+/** Short money for chart axes: Rs 1.2L, Rs 45K. */
+export function nprShort(v: number) {
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (a >= 1e7) return `${sign}${(a / 1e7).toFixed(1)}Cr`;
+  if (a >= 1e5) return `${sign}${(a / 1e5).toFixed(1)}L`;
+  if (a >= 1e3) return `${sign}${Math.round(a / 1e3)}K`;
+  return `${sign}${Math.round(a)}`;
+}
+
+export function labelize(label: string) {
+  // "Tomato___Early_blight" -> "Tomato · Early blight"
+  const [crop, rest] = label.split("___");
+  return rest ? `${crop.replaceAll("_", " ")} · ${rest.replaceAll("_", " ")}` : label.replaceAll("_", " ");
+}

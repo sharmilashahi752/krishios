@@ -7,8 +7,20 @@ from django.conf import settings
 from django.db import models
 
 
+_available: dict[str, bool] = {}
+
+
 def pgvector_enabled(connection):
-    return connection.vendor == "postgresql" and getattr(settings, "USE_PGVECTOR", False)
+    """True on PostgreSQL when USE_PGVECTOR is on and the server has the
+    pgvector extension installed. Otherwise embeddings are stored as text and
+    searched with NumPy, so the app still runs on a plain PostgreSQL."""
+    if connection.vendor != "postgresql" or not getattr(settings, "USE_PGVECTOR", False):
+        return False
+    if connection.alias not in _available:
+        with connection.cursor() as c:
+            c.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
+            _available[connection.alias] = c.fetchone() is not None
+    return _available[connection.alias]
 
 
 class EmbeddingField(models.Field):

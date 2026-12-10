@@ -50,6 +50,9 @@ export default function PlanDetail() {
         }
         actions={
           <>
+            <Button variant="secondary" icon="finance" onClick={() => router.push(`/farms/${farm.id}/finance?plan=${plan.id}`)}>
+              Risk analysis
+            </Button>
             {plan.status === "draft" && (
               <>
                 <Button

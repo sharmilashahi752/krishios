@@ -1,0 +1,216 @@
+"use client";
+// Upload, list and search knowledge documents. Used by the farm knowledge
+// base (organization documents) and the platform admin (shared documents).
+import { useState } from "react";
+
+import { Icon } from "./Icon";
+import { Alert, Badge, Button, Card, Input, Label, Loading, Modal, Segmented, Status, Table, Td, Textarea } from "./ui";
+import { api, del, post, upload } from "@/lib/api";
+import { useFetch } from "@/lib/hooks";
+import type { KnowledgeDoc } from "@/lib/types";
+
+export function KnowledgeManager({ organization, canManageShared, searchFarm }: { organization: number | null; canManageShared: boolean; searchFarm?: number }) {
+  const [scope, setScope] = useState<"all" | "mine" | "shared">(organization ? "all" : "shared");
+  const { data: docs, reload } = useFetch<KnowledgeDoc[]>(`/knowledge/${scope === "all" ? "" : `?scope=${scope}`}`);
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"file" | "text">("file");
+  const [title, setTitle] = useState("");
+  const [source, setSource] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [chunks, setChunks] = useState<{ doc: KnowledgeDoc; items: { index: number; page: number | null; text: string }[] } | null>(null);
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<{ title: string; page: number | null; text: string; shared: boolean }[] | null>(null);
+
+  const canDelete = (d: KnowledgeDoc) => (d.shared ? canManageShared : organization != null && d.organization === organization);
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const form = new FormData();
+    if (organization) form.append("organization", String(organization));
+    form.append("title", title || file?.name.replace(/\.[^.]+$/, "") || "Untitled");
+    form.append("source", source);
+    if (mode === "file" && file) form.append("file", file);
+    else form.append("text", text);
+    try {
+      await upload("/knowledge/", form);
+      setOpen(false);
+      setTitle("");
+      setSource("");
+      setFile(null);
+      setText("");
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {searchFarm && (
+        <Card title="Test a search" icon="search">
+          <form
+            className="flex gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (q.trim()) setHits(await api(`/copilot/search/?farm=${searchFarm}&q=${encodeURIComponent(q)}`));
+            }}
+          >
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. late blight in potato" />
+            <Button type="submit" icon="search">
+              Search
+            </Button>
+          </form>
+          {hits && (
+            <ul className="mt-4 space-y-2">
+              {hits.length === 0 && <li className="text-sm text-stone-500">No matching passages.</li>}
+              {hits.map((h, i) => (
+                <li key={i} className="rounded-xl border border-line p-3 text-sm">
+                  <div className="mb-1 flex items-center gap-2 font-medium">
+                    {i + 1}. {h.title}
+                    {h.page && <span className="text-stone-500">p. {h.page}</span>}
+                    {h.shared ? <Badge>shared</Badge> : <Badge tone="green">yours</Badge>}
+                  </div>
+                  <p className="line-clamp-3 text-stone-600">{h.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+
+      <Card
+        title="Documents"
+        icon="book"
+        actions={
+          <>
+            {organization && (
+              <Segmented
+                value={scope}
+                onChange={setScope}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "mine", label: "Ours" },
+                  { value: "shared", label: "Shared" },
+                ]}
+              />
+            )}
+            <Button size="sm" icon="upload" onClick={() => setOpen(true)}>
+              Add document
+            </Button>
+          </>
+        }
+      >
+        {!docs ? (
+          <Loading />
+        ) : (
+          <Table head={["Title", "Visibility", "Status", "Passages", "Added", ""]} empty={docs.length === 0}>
+            {docs.map((d) => (
+              <tr key={d.id}>
+                <Td className="font-medium">
+                  {d.title}
+                  {d.source && <div className="max-w-md truncate text-xs font-normal text-stone-500">{d.source}</div>}
+                </Td>
+                <Td>{d.shared ? <Badge>Shared with all farms</Badge> : <Badge tone="green">Private to your business</Badge>}</Td>
+                <Td>
+                  <Status tone={d.status === "ready" ? "green" : d.status === "failed" ? "red" : "amber"}>{d.status}</Status>
+                  {d.error && <div className="text-xs text-red-600">{d.error}</div>}
+                  {d.status === "ready" && <div className="text-xs text-stone-500">{d.embedded ? "vector + keyword search" : "keyword search only"}</div>}
+                </Td>
+                <Td className="num">{d.chunk_count}</Td>
+                <Td className="whitespace-nowrap text-stone-500">
+                  {new Date(d.created_at).toLocaleDateString()}
+                  {d.uploaded_by_name && ` · ${d.uploaded_by_name}`}
+                </Td>
+                <Td className="whitespace-nowrap text-right">
+                  <Button size="sm" variant="ghost" onClick={async () => setChunks({ doc: d, items: await api(`/knowledge/${d.id}/chunks/`) })}>
+                    View
+                  </Button>
+                  {canDelete(d) && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        title="Rebuild embeddings"
+                        onClick={async () => {
+                          await post(`/knowledge/${d.id}/reindex/`, {});
+                          reload();
+                        }}
+                      >
+                        <Icon name="refresh" className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          if (!confirm(`Delete “${d.title}”?`)) return;
+                          await del(`/knowledge/${d.id}/`);
+                          reload();
+                        }}
+                      >
+                        <Icon name="trash" className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+
+      <Modal open={open} onClose={() => setOpen(false)} title={organization ? "Add a private document" : "Add a shared document"}>
+        <div className="space-y-3">
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "file", label: "Upload file" },
+              { value: "text", label: "Paste text" },
+            ]}
+          />
+          <Label label="Title">
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Tomato production manual" />
+          </Label>
+          <Label label="Source (optional)" hint="Publisher, author and year, shown next to citations.">
+            <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. NARC, 2024" />
+          </Label>
+          {mode === "file" ? (
+            <Label label="File" hint="PDF with selectable text, .txt or .md, up to 20 MB.">
+              <Input type="file" accept=".pdf,.txt,.md" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </Label>
+          ) : (
+            <Label label="Text">
+              <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste notes, buyer terms, a recommendation from your technician…" />
+            </Label>
+          )}
+          {error && <Alert>{error}</Alert>}
+          <div className="flex justify-end">
+            <Button onClick={save} disabled={busy || (mode === "file" ? !file : !text.trim())}>
+              {busy ? "Reading and indexing…" : "Add document"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={chunks !== null} onClose={() => setChunks(null)} title={chunks?.doc.title ?? ""} wide>
+        <div className="max-h-[60vh] space-y-2 overflow-y-auto">
+          {chunks?.items.map((c) => (
+            <div key={c.index} className="rounded-xl border border-line p-3 text-sm text-stone-700">
+              <div className="mb-1 text-xs text-stone-400">
+                Passage {c.index + 1}
+                {c.page ? ` · page ${c.page}` : ""}
+              </div>
+              {c.text}
+            </div>
+          ))}
+        </div>
+      </Modal>
+    </div>
+  );
+}

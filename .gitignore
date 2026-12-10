@@ -17,3 +17,4 @@ frontend/.env.local
 # ML artifacts
 backend/ml_models/*.pt
 backend/ml_models/*.pth
+backend/db.sqlite3.bak

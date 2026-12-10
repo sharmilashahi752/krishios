@@ -1,46 +1,34 @@
-# KrishiOS
+# KrishiOS AI
 
-An agricultural SaaS web platform for Nepali vegetable farms: crop portfolio
-optimization, a farm diary with planned-vs-actual profit, and (stage 2) leaf
-disease detection and a source-citing AI assistant.
+**Know before you grow.** An AI-driven, multi-tenant agricultural SaaS platform for
+commercial vegetable farms in Nepal: crop portfolio optimization, financial risk
+analysis, seed-to-sale farm management, leaf disease detection and a farm-aware
+AI assistant.
 
 Final-year project, B.Tech IT, Lumbini Technological University.
 
-## What works now (stage 1)
+## The six modules
 
-| Requirement | Where |
-| --- | --- |
-| FR1 SaaS: registration, organizations, roles, farms and fields | `backend/accounts`, `backend/farms` |
-| FR2 Planning: suitability, LP allocation, scenarios, approval | `backend/planner` (`optimizer.py` is the model) |
-| FR3 Operations: crop cycles, task schedules, daily activity log | `backend/diary` |
-| FR4 Business: expenses, stock, harvests, sales, plan vs actual report | `backend/diary` (`reports.py`) |
-| FR7 Admin: crop coefficients and access | Crop data page (staff) and Django admin |
-| FR5 Vision, FR6 Copilot | Stage 2, not built yet |
+| Module | What it does | Where |
+| --- | --- | --- |
+| **Krishi Decide** | Filters unsuitable crops, then a linear program (SciPy HiGHS) allocates land to maximise profit within land, budget, water, labour, irrigated land and risk-spreading limits. Shows binding limits and shadow prices. | `backend/planner/optimizer.py`, `services.py` |
+| **Krishi Finance** | Investment and ROI, price/yield/cost what-if sliders, break-even (how far prices or yields can fall), a ±20% sensitivity (tornado) chart, a 5,000-run Monte Carlo simulation (chance of loss, P10/P50/P90, expected shortfall) and budget vs spent per crop. | `backend/planner/finance.py` |
+| **Krishi Manage** | Plan approval creates crop cycles and tasks; daily log, tasks and workforce, inventory, expenses, harvests and sales. | `backend/diary` |
+| **Krishi Vision** | Upload a leaf photo; a MobileNetV3 model (PyTorch, TorchScript, temperature-calibrated) predicts the disease. Photo quality checks, a confidence threshold, a top-1/top-2 margin and a crop-match check decide whether the answer is shown as confident or "inspect further". Farm feedback (right / wrong) is stored for retraining. | `backend/vision`, `ml/` |
+| **Krishi Copilot** | Retrieval-augmented assistant: Gemini with function calling over read-only farm tools (tasks, expenses, profitability, budget, stock, sales, disease checks) and hybrid search (vector + BM25) over shared and private documents, with citations. It can *propose* a task or expense; nothing is saved until the user presses Confirm. | `backend/copilot` |
+| **Krishi Analytics** | Season-by-season planned vs actual profit, crop ranking by profit per hectare, yield per hectare vs plan, monthly cash flow and running balance, expense breakdown, and plain-language lessons for the next plan. | `backend/analytics` |
 
-**Roles.** Owner: everything, including people. Manager: plans, records and
-reports. Worker: sees tasks, updates their own tasks, logs activities and
-harvests; cannot see money. Platform admin (Django `is_staff`): edits crop
-reference data. Every record is checked against the user's organization, so
-one farm can never read another farm's data. Important changes go into an
-audit log.
-
-**The crop planner** maximizes `Z = Σ (p·y − c)·x` subject to land, budget,
-water, labour, irrigated land, a maximum share per crop (risk spreading) and
-optional minimum/maximum areas per crop, using SciPy `linprog` with HiGHS. Every
-result is checked against all limits before it is shown. The page also shows
-which limits are binding and the shadow price (extra profit from one more unit
-of a limiting resource). Land can be entered in ropani, bigha, kattha or
-hectares.
-
-> The crop figures loaded by `seed_crops` are **placeholders for testing**,
-> clearly marked "not reviewed" in the app. Replace them with values from
-> agricultural guides, expert review and farmer estimates (with source and date)
-> before using any result.
+**Roles and tenants.** Every farm business is an organization (tenant). Owner:
+everything including people. Manager: plans, money, records, reports, knowledge
+base. Worker: sees tasks, logs activities, harvests and leaf photos, cannot see
+money (this also applies inside Copilot's tools). Super admin (Django `is_staff`):
+platform admin page, crop data, disease library and the shared knowledge base.
+Every API request, photo download and Copilot tool call is checked against the
+user's organization, so Ram can never see Sita's farm. Changes go into an audit log.
 
 ## Run it on your computer
 
-You need **Python 3.11+** and **Node.js 20+**. PostgreSQL is optional for stage
-1 (SQLite is used if `POSTGRES_DB` is not set).
+You need **Python 3.11+** and **Node.js 20+**.
 
 ### 1. Backend (Django REST Framework)
 
@@ -50,31 +38,65 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo        # demo farm, users and a full season of records
+python manage.py seed_demo        # demo farm, two seasons of records, disease library, knowledge base
 python manage.py runserver        # http://localhost:8000
 ```
 
 Demo logins (password `krishios-demo-2026`): `sita` owner, `gita` manager,
 `ram` worker, `admin` platform admin (also for http://localhost:8000/admin).
 
-For a clean start without demo data, run `python manage.py seed_crops` and
-`python manage.py createsuperuser` instead of `seed_demo`.
+For a clean start: `python manage.py seed_crops`, `seed_diseases`,
+`seed_knowledge` and `createsuperuser` instead of `seed_demo`.
 
 ### 2. Frontend (Next.js + TypeScript + Tailwind)
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local        # Windows: copy .env.example .env.local
 npm run dev                       # http://localhost:3000
 ```
 
-### 3. Use PostgreSQL (recommended, and needed for stage 2)
+The API address defaults to `http://localhost:8000/api`; set
+`NEXT_PUBLIC_API_URL` in `frontend/.env.local` to change it.
 
-With Docker: `docker compose up -d` in the project folder starts PostgreSQL 16
-with pgvector. Without Docker, install PostgreSQL and create a `krishios`
-database and user. Then copy `.env.example` to `backend/.env`, and run
-`python manage.py migrate` again.
+### 3. Turn on the AI features
+
+**Krishi Copilot (Gemini).** Get a free key at https://aistudio.google.com/apikey
+and put it in `backend/.env`:
+
+```
+GEMINI_API_KEY=your-key
+```
+
+Restart Django, then on the Knowledge base page press the refresh icon on each
+document (or run `python manage.py seed_knowledge` again) to build vector
+embeddings. Without a key, Copilot runs in **offline mode**: it still answers
+from your records and quotes the best matching sentences from the documents,
+and says so.
+
+**Krishi Vision (PyTorch).** Train the model on Google Colab with
+`ml/KrishiVision_training.ipynb` (uses `ml/train_disease_model.py` and the
+PlantVillage dataset), then put `disease_model.pt` and `labels.json` into
+`backend/ml_models/` and install PyTorch:
+
+```bash
+pip install -r requirements-ai.txt --index-url https://download.pytorch.org/whl/cpu
+```
+
+Without a model, photos are still stored and quality-checked, and the page says
+the model is not installed instead of guessing. PlantVillage photos have plain
+backgrounds, so expect lower accuracy on field photos; add PlantDoc or your own
+photos (same folder naming as the disease library labels) and retrain.
+
+### 4. PostgreSQL + pgvector (recommended for deployment)
+
+With Docker: `docker compose up -d` starts PostgreSQL 16 with pgvector. Copy
+`.env.example` to `backend/.env` (it sets `POSTGRES_DB`) and run
+`python manage.py migrate`. If the PostgreSQL server has the `vector`
+extension, chunk embeddings are stored in a `vector(768)` column with an HNSW
+index and searched with `<=>` (cosine distance). On a server without the
+extension, or on SQLite, the same code stores embeddings as text and searches
+with NumPy. Decide before the first `migrate`; the column type is fixed then.
 
 ## Tests
 
@@ -83,38 +105,39 @@ cd backend
 pytest
 ```
 
-36 tests: the optimizer against hand-solved problems (including known shadow
-prices) and 20 random problems that must never break a limit; tenant
-isolation; role permissions; a full season from plan to approval to
-expenses, harvest, sale and the plan-vs-actual numbers; inventory; and the
-audit log.
+47 tests: the optimizer against hand-solved problems and 20 random problems;
+tenant isolation; role permissions; a full season from plan to sale; Finance
+(break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
+and dashboards (workers never get money figures); Vision (honest no-model
+result, private photo access, feedback roles, quality checks); Copilot (hybrid
+search, private documents, offline answers from records, worker money refusal,
+private chats, confirm-before-save actions).
 
 ## API overview
 
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
-- `auth/register/`, `auth/me/`, `organizations/` (+ `members/`, `audit-log/`)
-- `farms/` (+ `summary/`, `report/?plan=`), `fields/`, `land-units/`
-- `crops/`, `task-templates/`, `market-prices/`
-- `plans/` (`preview/`, `approve/`, `archive/`)
-- `cycles/`, `tasks/`, `activities/`, `expenses/`, `inventory/`,
-  `stock-movements/`, `harvests/`, `sales/`
-
-Browse them at http://localhost:8000/api/ while signed in to the admin.
+- `auth/register/`, `auth/me/`, `organizations/` (+ `members/`, `audit-log/`), `dashboard/`
+- `farms/` (+ `summary/`, `report/?plan=`, `analytics/`), `fields/`, `land-units/`
+- `crops/`, `task-templates/`, `market-prices/`, `diseases/`
+- `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
+- `cycles/`, `tasks/`, `activities/`, `expenses/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
+- `inspections/` (+ `image/`, `feedback/`), `vision/status/`
+- `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
+- `admin/stats/` (platform admins)
 
 ## Project layout
 
 ```
-backend/   Django project (config/) and apps: accounts, farms, crops, planner, diary
+backend/   Django project (config/) and apps:
+           accounts, farms, crops, planner (Decide + Finance), diary (Manage),
+           analytics, vision, copilot
+           ml_models/  trained disease model goes here
 frontend/  Next.js app router pages under src/app, shared UI in src/components
+ml/        disease model training script and Colab notebook
 docker-compose.yml  PostgreSQL + pgvector
 ```
 
-## Next: stage 2
-
-- Leaf disease classifier: MobileNetV3 fine-tuned on PlantVillage + PlantDoc
-  (trained on Colab/Kaggle), served from Django, with an "unsure" threshold and
-  inspection history.
-- RAG assistant: PyMuPDF extraction, multilingual-e5-small embeddings in
-  pgvector, Gemini for answers with citations, read-only farm tools, and
-  confirmation before any record changes.
+> The crop figures and starter documents are **placeholders for testing**,
+> marked "not reviewed". Replace them with values from agricultural guides,
+> expert review and farmer estimates before using any result.

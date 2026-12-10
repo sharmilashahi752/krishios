@@ -149,3 +149,95 @@ export interface Member {
   user: User;
   role: Role;
 }
+
+export interface Disease {
+  id: number;
+  crop: number | null;
+  crop_name: string | null;
+  label: string;
+  name: string;
+  name_ne: string;
+  is_healthy: boolean;
+  pathogen: string;
+  symptoms: string;
+  management: string;
+  prevention: string;
+  severity: "low" | "medium" | "high";
+  source: string;
+}
+
+export interface Inspection {
+  id: number;
+  farm: number;
+  cycle: number | null;
+  crop: number | null;
+  crop_name: string | null;
+  image_url: string;
+  status: "confident" | "uncertain" | "no_model" | "failed";
+  disease: number | null;
+  disease_detail: Disease | null;
+  predicted_label: string;
+  confidence: number | null;
+  top_k: { label: string; confidence: number }[];
+  quality: { width?: number; height?: number; brightness?: number; sharpness?: number; leaf_share?: number; warnings?: string[]; ok?: boolean };
+  model_version: string;
+  notes: string;
+  feedback: "" | "correct" | "wrong";
+  corrected_disease: number | null;
+  corrected_disease_name: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  reasons: string[];
+}
+
+export interface Citation {
+  n: number;
+  chunk: number;
+  document: number;
+  title: string;
+  source: string;
+  page: number | null;
+  excerpt: string;
+}
+
+export interface ProposedAction {
+  id: number;
+  type: "task" | "expense";
+  status: "pending" | "confirmed" | "rejected";
+  summary: string;
+  data: Record<string, unknown>;
+}
+
+export interface ChatMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  citations: Citation[];
+  tool_calls: { tool: string; label: string; args: Record<string, unknown> }[];
+  actions: ProposedAction[];
+  mode: string;
+  created_at: string;
+}
+
+export interface Conversation {
+  id: number;
+  farm: number;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  messages?: ChatMessage[];
+}
+
+export interface KnowledgeDoc {
+  id: number;
+  organization: number | null;
+  title: string;
+  source: string;
+  status: "ready" | "failed" | "processing";
+  error: string;
+  chunk_count: number;
+  embedded: boolean;
+  shared: boolean;
+  uploaded_by_name: string | null;
+  created_at: string;
+}

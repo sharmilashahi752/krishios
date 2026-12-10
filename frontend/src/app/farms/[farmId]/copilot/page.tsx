@@ -1,0 +1,305 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+
+import { Icon } from "@/components/Icon";
+import { Markdown } from "@/components/Markdown";
+import { Badge, Button, cx, Loading } from "@/components/ui";
+import { api, del, post } from "@/lib/api";
+import { useFarm } from "@/lib/farm";
+import { useFetch } from "@/lib/hooks";
+import type { ChatMessage, Citation, Conversation } from "@/lib/types";
+
+interface CopilotStatus {
+  gemini: boolean;
+  model: string | null;
+  vector_store: string;
+  documents: number;
+}
+
+const SUGGESTIONS_EDITOR = [
+  "Which tasks are scheduled for tomorrow?",
+  "How much have I spent on tomato so far?",
+  "Which crop was most profitable last season?",
+  "Can I grow potatoes with my remaining budget?",
+  "Why are my tomato leaves turning yellow?",
+  "How do I prevent late blight in potato?",
+];
+const SUGGESTIONS_WORKER = [
+  "Which tasks are scheduled for tomorrow?",
+  "What are my tasks this week?",
+  "Why are my tomato leaves turning yellow?",
+  "How do I spray pesticide safely?",
+];
+
+function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id: number, decision: "confirm" | "reject") => void }) {
+  const [cite, setCite] = useState<Citation | null>(null);
+  if (m.role === "user")
+    return (
+      <div className="flex justify-end">
+        <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-[0_4px_14px_-6px_rgba(22,137,74,0.6)]">{m.content}</div>
+      </div>
+    );
+  return (
+    <div className="flex gap-3">
+      <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+        <Icon name="copilot" className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 max-w-[85%] space-y-2">
+        {m.tool_calls.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {[...new Set(m.tool_calls.map((t) => t.label))].map((l) => (
+              <span key={l} className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[12px] text-stone-500">
+                <Icon name="check" className="h-3 w-3 text-brand-500" />
+                {l}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="rounded-2xl rounded-tl-md border border-line bg-white px-4 py-3 text-[15px] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <Markdown text={m.content} onCite={(n) => setCite(m.citations.find((c) => c.n === n) ?? null)} />
+        </div>
+
+        {m.actions.map((a) => (
+          <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 px-4 py-3 text-sm">
+            <Icon name={a.type === "task" ? "tasks" : "expenses"} className="h-4 w-4 text-amber-700" />
+            <span className="flex-1 font-medium text-amber-900">{a.summary}</span>
+            {a.status === "pending" ? (
+              <>
+                <Button size="sm" icon="check" onClick={() => onAction(m, a.id, "confirm")}>
+                  Confirm
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => onAction(m, a.id, "reject")}>
+                  Dismiss
+                </Button>
+              </>
+            ) : (
+              <Badge tone={a.status === "confirmed" ? "green" : "stone"}>{a.status === "confirmed" ? "Saved" : "Dismissed"}</Badge>
+            )}
+          </div>
+        ))}
+
+        {m.citations.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap gap-1.5">
+              {m.citations.map((c) => (
+                <button
+                  key={c.n}
+                  onClick={() => setCite(cite?.n === c.n ? null : c)}
+                  className={cx("inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[12px] transition", cite?.n === c.n ? "border-brand-300 bg-brand-50 text-brand-800" : "border-line bg-white text-stone-600 hover:border-brand-200")}
+                >
+                  <span className="font-semibold text-brand-700">{c.n}</span>
+                  <span className="truncate">
+                    {c.title}
+                    {c.page ? `, p. ${c.page}` : ""}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {cite && (
+              <div className="rounded-xl border border-line bg-stone-50 px-3 py-2 text-[13px] text-stone-600">
+                <div className="mb-1 font-medium text-ink">
+                  [{cite.n}] {cite.title}
+                </div>
+                “{cite.excerpt}…”
+                {cite.source && <div className="mt-1 text-[11px] text-stone-400">{cite.source}</div>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function CopilotPage() {
+  const { farm, canEdit } = useFarm();
+  const { data: status } = useFetch<CopilotStatus>("/copilot/status/");
+  const { data: convs, reload } = useFetch<Conversation[]>(`/conversations/?farm=${farm.id}`);
+  const [active, setActive] = useState<number | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (active == null) {
+      setMessages([]);
+      return;
+    }
+    let stale = false;
+    (async () => {
+      const c = await api<Conversation>(`/conversations/${active}/`);
+      if (!stale) setMessages(c.messages ?? []);
+    })();
+    return () => {
+      stale = true;
+    };
+  }, [active]);
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, busy]);
+
+  async function send(q?: string) {
+    const question = (q ?? text).trim();
+    if (!question || busy) return;
+    setBusy(true);
+    setError(null);
+    setText("");
+    const temp: ChatMessage = { id: -Date.now(), role: "user", content: question, citations: [], tool_calls: [], actions: [], mode: "", created_at: new Date().toISOString() };
+    setMessages((m) => [...m, temp]);
+    try {
+      let id = active;
+      if (id == null) {
+        id = (await post<Conversation>("/conversations/", { farm: farm.id })).id;
+        setActive(id);
+      }
+      const reply = await post<ChatMessage>(`/conversations/${id}/ask/`, { message: question });
+      setMessages((m) => [...m, reply]);
+      reload();
+    } catch (e) {
+      setError((e as Error).message);
+      setText(question);
+      setMessages((m) => m.filter((x) => x.id !== temp.id));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onAction(m: ChatMessage, id: number, decision: "confirm" | "reject") {
+    try {
+      const updated = await post<ChatMessage>(`/conversations/${active}/actions/${m.id}/${id}/`, { decision });
+      setMessages((ms) => ms.map((x) => (x.id === m.id ? updated : x)));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    send();
+  };
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  };
+
+  return (
+    <div className="flex h-[calc(100vh-110px)] min-h-[520px] gap-4">
+      <aside className="hidden w-64 shrink-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:flex">
+        <Button icon="plus" className="w-full" onClick={() => setActive(null)}>
+          New chat
+        </Button>
+        <div className="mt-3 flex-1 space-y-0.5 overflow-y-auto">
+          {!convs ? (
+            <Loading />
+          ) : convs.length === 0 ? (
+            <p className="px-2 py-4 text-center text-sm text-stone-500">No chats yet</p>
+          ) : (
+            convs.map((c) => (
+              <div key={c.id} className={cx("group flex items-center rounded-xl", active === c.id ? "bg-brand-50" : "hover:bg-stone-50")}>
+                <button onClick={() => setActive(c.id)} className={cx("min-w-0 flex-1 truncate px-3 py-2 text-left text-sm", active === c.id ? "font-medium text-brand-800" : "text-stone-700")}>
+                  {c.title || "New chat"}
+                </button>
+                <button
+                  onClick={async () => {
+                    if (!confirm("Delete this chat?")) return;
+                    await del(`/conversations/${c.id}/`);
+                    if (active === c.id) setActive(null);
+                    reload();
+                  }}
+                  className="mr-1 hidden rounded-lg p-1.5 text-stone-400 hover:bg-white hover:text-red-500 group-hover:block"
+                  aria-label="Delete chat"
+                >
+                  <Icon name="trash" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+        {status && (
+          <div className="mt-2 space-y-1 border-t border-line px-2 pt-3 text-[12px] text-stone-500">
+            <div className="flex items-center gap-1.5">
+              <span className={cx("h-2 w-2 rounded-full", status.gemini ? "bg-brand-500" : "bg-amber-400")} />
+              {status.gemini ? status.model : "Offline mode (no Gemini key)"}
+            </div>
+            <div>{status.documents} documents · {status.vector_store}</div>
+          </div>
+        )}
+      </aside>
+
+      <section className="flex min-w-0 flex-1 flex-col rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+              <Icon name="copilot" className="h-4 w-4" />
+            </span>
+            <div>
+              <div className="text-[15px] font-semibold">Krishi Copilot</div>
+              <div className="text-xs text-stone-500">Answers from your farm records and agricultural guides</div>
+            </div>
+          </div>
+          <Button size="sm" variant="secondary" icon="plus" className="lg:hidden" onClick={() => setActive(null)}>
+            New
+          </Button>
+        </div>
+
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+          {messages.length === 0 && !busy ? (
+            <div className="mx-auto flex max-w-xl flex-col items-center pt-6 text-center">
+              <span className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-[0_10px_30px_-10px_rgba(22,137,74,0.6)]">
+                <Icon name="sparkle" className="h-7 w-7" />
+              </span>
+              <h2 className="text-xl font-semibold">How can I help on {farm.name}?</h2>
+              <p className="mt-1 text-sm text-stone-500">Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.</p>
+              <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
+                {(canEdit ? SUGGESTIONS_EDITOR : SUGGESTIONS_WORKER).map((s) => (
+                  <button key={s} onClick={() => send(s)} className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/40">
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            messages.map((m) => <Bubble key={m.id} m={m} onAction={onAction} />)
+          )}
+          {busy && (
+            <div className="flex items-center gap-3 text-sm text-stone-500">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Icon name="copilot" className="h-4 w-4" />
+              </span>
+              <span className="flex gap-1">
+                <span className="h-2 w-2 animate-bounce rounded-full bg-brand-400 [animation-delay:-0.3s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-brand-400 [animation-delay:-0.15s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-brand-400" />
+              </span>
+              Looking at your farm records…
+            </div>
+          )}
+          <div ref={end} />
+        </div>
+
+        <form onSubmit={submit} className="border-t border-line p-3 sm:p-4">
+          {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+          <div className="flex items-end gap-2 rounded-2xl border border-stone-200 bg-white p-2 transition focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={onKey}
+              rows={1}
+              placeholder="Ask in English or नेपाली…"
+              className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-stone-400"
+            />
+            <Button type="submit" icon="send" disabled={busy || !text.trim()} aria-label="Send">
+              Send
+            </Button>
+          </div>
+          <p className="mt-1.5 px-1 text-[11px] text-stone-400">Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.</p>
+        </form>
+      </section>
+    </div>
+  );
+}

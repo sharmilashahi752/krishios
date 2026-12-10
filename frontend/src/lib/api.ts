@@ -76,3 +76,22 @@ export async function api<T = unknown>(path: string, options: { method?: string;
 export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body });
 export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body });
 export const del = (path: string) => api(path, { method: "DELETE" });
+
+/** multipart/form-data POST (photos, documents). */
+export async function upload<T = unknown>(path: string, form: FormData, retry = true): Promise<T> {
+  const token = localStorage.getItem(ACCESS);
+  const r = await fetch(`${API_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
+  if (r.status === 401 && retry && (await refreshAccess())) return upload<T>(path, form, false);
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new ApiError(r.status, data);
+  return data as T;
+}
+
+/** Fetch a protected file (e.g. a leaf photo) and return an object URL for <img src>. */
+export async function blobUrl(path: string, retry = true): Promise<string> {
+  const token = localStorage.getItem(ACCESS);
+  const r = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (r.status === 401 && retry && (await refreshAccess())) return blobUrl(path, false);
+  if (!r.ok) throw new ApiError(r.status, null);
+  return URL.createObjectURL(await r.blob());
+}

@@ -78,10 +78,9 @@ def sensitivity(lines, step=0.2):
     rows = []
     for l in lines:
         for driver in ("price", "yield", "cost"):
-            if driver == "cost":
-                low, high = base + l.cost * step, base - l.cost * step  # lower cost is better
-            else:
-                low, high = base - l.revenue * step, base + l.revenue * step
+            size = l.cost if driver == "cost" else l.revenue
+            # "low" = the bad case (price/yield down, cost up), "high" = the good case.
+            low, high = base - size * step, base + size * step
             rows.append({"crop": l.crop, "driver": driver, "low": low - base, "high": high - base,
                          "swing": abs(high - low)})
     rows.sort(key=lambda r: -r["swing"])

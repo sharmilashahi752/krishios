@@ -149,3 +149,7 @@ USE_PGVECTOR = bool(os.environ.get("POSTGRES_DB")) and env_bool("USE_PGVECTOR", 
 VISION_MODEL_DIR = BASE_DIR / "ml_models"
 VISION_CONFIDENCE_THRESHOLD = float(os.environ.get("VISION_CONFIDENCE_THRESHOLD", "0.70"))
 VISION_MIN_MARGIN = float(os.environ.get("VISION_MIN_MARGIN", "0.15"))
+
+# In development, accept the frontend on any localhost port (Next picks 3001, 3100… when 3000 is busy).
+if DEBUG:
+    CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://(localhost|127\.0\.0\.1):\d+$"]

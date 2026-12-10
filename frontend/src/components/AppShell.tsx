@@ -15,25 +15,72 @@ interface NavItem {
   label: string;
   icon: IconName;
   editorsOnly?: boolean;
+  staffOnly?: boolean;
 }
 
-const FARM_NAV: NavItem[] = [
-  { href: "", label: "Dashboard", icon: "dashboard" },
-  { href: "/planner", label: "Crop planner", icon: "planner", editorsOnly: true },
-  { href: "/plans", label: "Plans", icon: "plans", editorsOnly: true },
-  { href: "/cycles", label: "Crop cycles", icon: "cycles" },
-  { href: "/tasks", label: "Tasks", icon: "tasks" },
-  { href: "/activities", label: "Daily log", icon: "diary" },
-  { href: "/expenses", label: "Expenses", icon: "expenses", editorsOnly: true },
-  { href: "/inventory", label: "Inventory", icon: "inventory" },
-  { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
-  { href: "/report", label: "Plan vs actual", icon: "report", editorsOnly: true },
-  { href: "/members", label: "People", icon: "people", editorsOnly: true },
+interface NavGroup {
+  title?: string;
+  icon?: IconName;
+  items: NavItem[];
+}
+
+// The six KrishiOS modules: Decide, Finance, Manage, Vision, Copilot, Analytics.
+const FARM_GROUPS: NavGroup[] = [
+  { items: [{ href: "", label: "Dashboard", icon: "dashboard" }] },
+  {
+    title: "Krishi Decide",
+    icon: "decide",
+    items: [
+      { href: "/planner", label: "Crop planner", icon: "planner", editorsOnly: true },
+      { href: "/plans", label: "Plans", icon: "plans", editorsOnly: true },
+    ],
+  },
+  {
+    title: "Krishi Finance",
+    icon: "finance",
+    items: [
+      { href: "/finance", label: "Investment & risk", icon: "wallet", editorsOnly: true },
+      { href: "/expenses", label: "Expenses", icon: "expenses", editorsOnly: true },
+    ],
+  },
+  {
+    title: "Krishi Manage",
+    icon: "manage",
+    items: [
+      { href: "/cycles", label: "Crop cycles", icon: "cycles" },
+      { href: "/tasks", label: "Tasks", icon: "tasks" },
+      { href: "/activities", label: "Daily log", icon: "diary" },
+      { href: "/inventory", label: "Inventory", icon: "inventory" },
+      { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
+    ],
+  },
+  { title: "Krishi Vision", icon: "vision", items: [{ href: "/vision", label: "Disease check", icon: "camera" }] },
+  { title: "Krishi Copilot", icon: "copilot", items: [{ href: "/copilot", label: "Ask Copilot", icon: "sparkle" }] },
+  {
+    title: "Krishi Analytics",
+    icon: "analytics",
+    items: [
+      { href: "/analytics", label: "Performance", icon: "analytics", editorsOnly: true },
+      { href: "/report", label: "Plan vs actual", icon: "report", editorsOnly: true },
+    ],
+  },
+  {
+    title: "Workspace",
+    icon: "settings",
+    items: [
+      { href: "/knowledge", label: "Knowledge base", icon: "book", editorsOnly: true },
+      { href: "/members", label: "People", icon: "people", editorsOnly: true },
+    ],
+  },
 ];
+
+const FARM_NAV: NavItem[] = FARM_GROUPS.flatMap((g) => g.items);
 
 const GLOBAL_NAV: NavItem[] = [
   { href: "/farms", label: "My farms", icon: "farms" },
-  { href: "/crops", label: "Crop data", icon: "crop" },
+  { href: "/crops", label: "Crop explorer", icon: "crop" },
+  { href: "/diseases", label: "Disease library", icon: "leaf" },
+  { href: "/admin-panel", label: "Platform admin", icon: "shield", staffOnly: true },
 ];
 
 function initials(name: string) {
@@ -98,7 +145,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
         </div>
       </div>
 
-      <nav className="-mx-1 flex-1 space-y-0.5 overflow-y-auto px-1">
+      <nav className="-mx-1 flex-1 space-y-0.5 overflow-y-auto px-1 pb-2">
         {farm && (
           <>
             {!collapsed && (
@@ -112,16 +159,35 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
                 </div>
               </div>
             )}
-            {FARM_NAV.filter((n) => !n.editorsOnly || farm.my_role !== "worker").map((n) => {
-              const href = base + n.href;
-              const active = n.href === "" ? pathname === base : pathname.startsWith(href);
-              return <NavLink key={n.href} item={n} href={href} active={active} collapsed={collapsed} onNavigate={onNavigate} />;
+            {FARM_GROUPS.map((g, gi) => {
+              const items = g.items.filter((n) => !n.editorsOnly || farm.my_role !== "worker");
+              if (items.length === 0) return null;
+              return (
+                <div key={gi} className={cx(gi > 0 && "pt-2")}>
+                  {g.title &&
+                    (collapsed ? (
+                      <div className="mx-3 mb-1.5 border-t border-line" />
+                    ) : (
+                      <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-400">
+                        {g.icon && <Icon name={g.icon} className="h-3.5 w-3.5" />}
+                        {g.title}
+                      </div>
+                    ))}
+                  <div className="space-y-0.5">
+                    {items.map((n) => {
+                      const href = base + n.href;
+                      const active = n.href === "" ? pathname === base : pathname.startsWith(href);
+                      return <NavLink key={n.href} item={n} href={href} active={active} collapsed={collapsed} onNavigate={onNavigate} />;
+                    })}
+                  </div>
+                </div>
+              );
             })}
             <div className="mx-2 my-3 border-t border-line" />
           </>
         )}
-        {GLOBAL_NAV.map((n) => (
-          <NavLink key={n.href} item={n} href={n.href} active={pathname === n.href} collapsed={collapsed} onNavigate={onNavigate} />
+        {GLOBAL_NAV.filter((n) => !n.staffOnly || user?.is_staff).map((n) => (
+          <NavLink key={n.href} item={n} href={n.href} active={pathname.startsWith(n.href) && (n.href !== "/farms" || !farm)} collapsed={collapsed} onNavigate={onNavigate} />
         ))}
       </nav>
 
@@ -150,7 +216,8 @@ const SEGMENT_LABELS: Record<string, string> = Object.fromEntries(FARM_NAV.filte
 function Breadcrumb({ farm }: { farm?: Farm }) {
   const pathname = usePathname();
   const crumbs: { label: string; href?: string }[] = [];
-  if (pathname.startsWith("/crops")) crumbs.push({ label: "Crop data" });
+  const global = GLOBAL_NAV.find((n) => n.href !== "/farms" && pathname.startsWith(n.href));
+  if (global) crumbs.push({ label: global.label });
   else {
     crumbs.push({ label: "My farms", href: "/farms" });
     if (farm) {

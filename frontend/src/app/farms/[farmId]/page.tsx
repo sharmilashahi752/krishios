@@ -1,14 +1,18 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 
 import { RecordForm } from "@/components/RecordForm";
-import { Alert, Badge, Button, Card, Modal, PageHeader, Stat, Table, Td, TextLink } from "@/components/ui";
+import { Icon, type IconName } from "@/components/Icon";
+import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { del, patch, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { area, fromHa, LAND_UNITS, num, toHa } from "@/lib/format";
+import { area, fromHa, LAND_UNITS, npr, num, pct, toHa } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
-import type { Field, Task } from "@/lib/types";
+import type { Field } from "@/lib/types";
 
+interface FocusTask { id: number; title: string; due_date: string | null; status: string; overdue: boolean; crop: string | null; assigned_to: string | null }
 interface Summary {
   open_tasks: number;
   overdue_tasks: number;
@@ -16,35 +20,183 @@ interface Summary {
   active_cycles: number;
   low_stock: { id: number; name: string; quantity: number; unit: string }[];
   harvest_kg_total: number;
+  today: string;
+  focus_tasks: FocusTask[];
+  recent_inspections: { id: number; status: string; crop: string | null; result: string; healthy: boolean; confidence: number | null; created_at: string }[];
+  disease_alerts: number;
+  crops_growing: { id: number; crop: string; status: string; area_ha: number; start_date: string; expected_end_date: string | null }[];
+  money?: { spent: number; revenue: number; profit: number };
+  season?: { plan: number; name: string; budget: number; expected_profit: number; expected_revenue: number; spent: number; remaining: number };
+}
+
+const MODULES: { key: string; title: string; text: string; icon: IconName; href: string; editors?: boolean }[] = [
+  { key: "decide", title: "Krishi Decide", text: "Decides what is worth growing.", icon: "decide", href: "/planner", editors: true },
+  { key: "finance", title: "Krishi Finance", text: "Evaluates investment, risk and profitability.", icon: "finance", href: "/finance", editors: true },
+  { key: "manage", title: "Krishi Manage", text: "Manages the entire seed-to-sale lifecycle.", icon: "manage", href: "/cycles" },
+  { key: "vision", title: "Krishi Vision", text: "Assesses crop disease using deep learning.", icon: "vision", href: "/vision" },
+  { key: "copilot", title: "Krishi Copilot", text: "Provides personalised agricultural intelligence.", icon: "copilot", href: "/copilot" },
+  { key: "analytics", title: "Krishi Analytics", text: "Measures outcomes and supports future decisions.", icon: "analytics", href: "/analytics", editors: true },
+];
+
+function daysBetween(a: string, b: string) {
+  return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86400000);
+}
+
+function Progress({ value, tone = "green" }: { value: number; tone?: "green" | "amber" | "red" }) {
+  const c = { green: "bg-brand-500", amber: "bg-amber-400", red: "bg-red-500" }[tone];
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+      <div className={cx("h-full rounded-full transition-all", c)} style={{ width: `${Math.max(0, Math.min(100, value * 100))}%` }} />
+    </div>
+  );
 }
 
 export default function FarmOverview() {
   const { farm, canEdit, unit, reloadFarm } = useFarm();
+  const { user } = useAuth();
   const { data: s } = useFetch<Summary>(`/farms/${farm.id}/summary/`);
-  const { data: tasks } = useFetch<Task[]>(`/tasks/?farm=${farm.id}&status=todo`);
   const [editing, setEditing] = useState<Field | "new" | null>(null);
   const unitLabel = LAND_UNITS[unit]?.label ?? unit;
+  const base = `/farms/${farm.id}`;
+  const name = user?.first_name || user?.username || "";
 
   return (
     <>
       <PageHeader
-        title={farm.name}
-        subtitle={`${[farm.municipality, farm.district].filter(Boolean).join(", ") || "Location not set"} · ${area(farm.total_area_ha, unit)} in ${farm.fields.length} fields (${area(farm.irrigated_area_ha, unit)} irrigated)`}
+        title={`Namaste${name ? ", " + name : ""}`}
+        subtitle={`${farm.name} · ${[farm.municipality, farm.district].filter(Boolean).join(", ") || "Location not set"} · ${area(farm.total_area_ha, unit)} in ${farm.fields.length} fields (${area(farm.irrigated_area_ha, unit)} irrigated)`}
+        actions={
+          <>
+            <Link href={`${base}/vision`}>
+              <Button variant="secondary" icon="camera">Check a leaf</Button>
+            </Link>
+            <Link href={`${base}/copilot`}>
+              <Button icon="sparkle">Ask Copilot</Button>
+            </Link>
+          </>
+        }
       />
+
+      {s?.season && (
+        <section className="mb-4 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="text-[13px] font-medium text-brand-700">Current season</div>
+              <div className="mt-0.5 text-lg font-semibold">{s.season.name}</div>
+              <div className="mt-1 text-sm text-stone-500">Expected profit {npr(s.season.expected_profit)} on {npr(s.season.expected_revenue)} revenue</div>
+            </div>
+            <TextLink href={`${base}/finance`}>Investment & risk</TextLink>
+          </div>
+          <div className="mt-4 grid gap-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-stone-600">
+                Spent <span className="num font-semibold text-ink">{npr(s.season.spent)}</span> of {npr(s.season.budget)} budget
+              </span>
+              <span className={cx("num font-medium", s.season.remaining < 0 ? "text-red-600" : "text-brand-700")}>{npr(s.season.remaining)} left</span>
+            </div>
+            <Progress value={s.season.spent / (s.season.budget || 1)} tone={s.season.spent > s.season.budget ? "red" : s.season.spent > 0.85 * s.season.budget ? "amber" : "green"} />
+          </div>
+        </section>
+      )}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon="tasks" label="Open tasks" value={s?.open_tasks ?? "–"} sub={s && `${s.due_this_week} due this week`} />
         <Stat icon="clock" label="Overdue" value={s?.overdue_tasks ?? "–"} tone={s && s.overdue_tasks > 0 ? "bad" : undefined} />
         <Stat icon="sprout" label="Active crop cycles" value={s?.active_cycles ?? "–"} />
         <Stat icon="harvest" label="Harvested so far" value={s ? `${num(s.harvest_kg_total)} kg` : "–"} />
+        {s?.money && (
+          <>
+            <Stat icon="expenses" label="Total spent" value={npr(s.money.spent)} />
+            <Stat icon="wallet" label="Sales recorded" value={npr(s.money.revenue)} />
+            <Stat icon="report" label="Profit so far" value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub="Sales minus all recorded expenses" />
+            <Stat icon="vision" label="Disease alerts" value={s.disease_alerts} sub="Last 14 days" tone={s.disease_alerts > 0 ? "bad" : undefined} />
+          </>
+        )}
       </div>
 
-      {s && s.low_stock.length > 0 && (
-        <div className="mt-4">
-          <Alert tone="amber">Low stock: {s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${i.unit})`).join(", ")}</Alert>
+      {s && (s.low_stock.length > 0 || s.overdue_tasks > 0 || s.disease_alerts > 0) && (
+        <div className="mt-4 space-y-2">
+          {s.overdue_tasks > 0 && <Alert tone="red">{s.overdue_tasks} task{s.overdue_tasks > 1 ? "s are" : " is"} overdue. <TextLink href={`${base}/tasks`}>Open tasks</TextLink></Alert>}
+          {s.disease_alerts > 0 && <Alert tone="amber">Krishi Vision found a possible disease in the last two weeks. <TextLink href={`${base}/vision`}>Review photos</TextLink></Alert>}
+          {s.low_stock.length > 0 && <Alert tone="amber">Low stock: {s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${i.unit})`).join(", ")}</Alert>}
         </div>
       )}
 
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card title="Today's focus" icon="tasks" className="lg:col-span-2" actions={<TextLink href={`${base}/tasks`}>All tasks</TextLink>}>
+          {!s ? (
+            <Loading />
+          ) : s.focus_tasks.length === 0 ? (
+            <p className="text-sm text-stone-600">Nothing due today. 🎉</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {s.focus_tasks.map((t) => (
+                <li key={t.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span className={cx("h-2 w-2 shrink-0 rounded-full", t.overdue ? "bg-red-500" : "bg-brand-500")} />
+                  <span className="min-w-0 flex-1 truncate">
+                    {t.title}
+                    {t.crop && <span className="text-stone-500"> · {t.crop}</span>}
+                  </span>
+                  {t.assigned_to && <Badge>{t.assigned_to}</Badge>}
+                  <span className={cx("num whitespace-nowrap text-[13px]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? `overdue ${t.due_date}` : "today"}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title="Recent leaf checks" icon="vision" actions={<TextLink href={`${base}/vision`}>Vision</TextLink>}>
+          {!s ? (
+            <Loading />
+          ) : s.recent_inspections.length === 0 ? (
+            <p className="text-sm text-stone-600">No photos checked yet. Spot something on a leaf? Take a photo.</p>
+          ) : (
+            <ul className="space-y-2.5 text-sm">
+              {s.recent_inspections.map((i) => (
+                <li key={i.id} className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate">
+                    {i.crop ?? "Leaf"} · <span className="font-medium">{i.result || (i.status === "no_model" ? "saved" : i.status)}</span>
+                  </span>
+                  <Status tone={i.status === "confident" ? (i.healthy ? "green" : "red") : i.status === "uncertain" ? "amber" : "stone"}>
+                    {i.status === "confident" ? pct(i.confidence) : i.status === "uncertain" ? "unsure" : "no model"}
+                  </Status>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card title="Crops in the ground" icon="sprout" actions={<TextLink href={`${base}/cycles`}>Crop cycles</TextLink>}>
+          {!s ? (
+            <Loading />
+          ) : s.crops_growing.length === 0 ? (
+            <p className="text-sm text-stone-600">No active crop cycles. {canEdit && "Approve a plan in Krishi Decide to create them."}</p>
+          ) : (
+            <ul className="space-y-4">
+              {s.crops_growing.map((c) => {
+                const total = c.expected_end_date ? daysBetween(c.start_date, c.expected_end_date) : 0;
+                const done = daysBetween(c.start_date, s.today);
+                const share = total > 0 ? done / total : 0;
+                return (
+                  <li key={c.id}>
+                    <div className="mb-1.5 flex items-center justify-between text-sm">
+                      <span className="font-medium">
+                        {c.crop} <span className="font-normal text-stone-500">· {area(c.area_ha, unit)}</span>
+                      </span>
+                      <span className="text-[13px] text-stone-500">
+                        {done < 0 ? `starts in ${-done} days` : total ? `day ${done} of ${total}` : `day ${done}`} · <span className="capitalize">{c.status}</span>
+                      </span>
+                    </div>
+                    <Progress value={share} tone={share > 1 ? "amber" : "green"} />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
         <Card title="Fields" icon="farms" actions={canEdit && <Button size="sm" icon="plus" onClick={() => setEditing("new")}>Add field</Button>}>
           {farm.fields.length === 0 ? (
             <p className="text-sm text-stone-600">Add your fields so the planner knows how much land and irrigation you have.</p>
@@ -68,30 +220,28 @@ export default function FarmOverview() {
             </Table>
           )}
         </Card>
-
-        <Card title="Next tasks" icon="tasks" actions={<TextLink href={`/farms/${farm.id}/tasks`}>All tasks</TextLink>}>
-          {!tasks || tasks.length === 0 ? (
-            <p className="text-sm text-stone-600">No open tasks.</p>
-          ) : (
-            <ul className="divide-y divide-stone-100 text-sm">
-              {tasks.slice(0, 7).map((t) => (
-                <li key={t.id} className="flex justify-between gap-3 py-2">
-                  <span>{t.title}</span>
-                  <span className="num whitespace-nowrap text-stone-500">{t.due_date ?? ""}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       </div>
 
-      {canEdit && farm.fields.length > 0 && (
-        <div className="mt-6">
-          <Alert tone="green">
-            Ready to plan a season? Open the <TextLink href={`/farms/${farm.id}/planner`}>crop planner</TextLink> to find the most profitable crop mix for your land, budget, water and labour.
-          </Alert>
+      <section className="mt-6">
+        <h2 className="mb-3 text-[16px] font-semibold">KrishiOS modules</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULES.filter((m) => canEdit || !m.editors).map((m) => (
+            <Link
+              key={m.key}
+              href={base + m.href}
+              className="group flex items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_10px_30px_-12px_rgba(22,137,74,0.35)]"
+            >
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Icon name={m.icon} className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-semibold">{m.title}</span>
+                <span className="block text-sm text-stone-500">{m.text}</span>
+              </span>
+            </Link>
+          ))}
         </div>
-      )}
+      </section>
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "Add field" : "Edit field"}>
         {editing !== null && (

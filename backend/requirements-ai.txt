@@ -1,0 +1,5 @@
+# Optional: needed only to run the Krishi Vision disease model on this computer.
+# CPU-only build (smaller download):
+#   pip install -r requirements-ai.txt --index-url https://download.pytorch.org/whl/cpu
+torch>=2.5
+torchvision>=0.20

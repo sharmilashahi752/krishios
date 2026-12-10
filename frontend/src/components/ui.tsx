@@ -167,11 +167,11 @@ export function Loading() {
   );
 }
 
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-[2px] sm:p-10" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-3xl border border-line bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className={cx("w-full rounded-3xl border border-line bg-white p-6 shadow-2xl", wide ? "max-w-3xl" : "max-w-lg")} onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-lg font-semibold">{title}</h3>
           <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-stone-600 hover:bg-stone-50 hover:text-ink" aria-label="Close">

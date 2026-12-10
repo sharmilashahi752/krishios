@@ -28,6 +28,8 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **opts):
         call_command("seed_crops", verbosity=0)
+        call_command("seed_diseases", verbosity=0)
+        call_command("seed_knowledge", verbosity=0)
         if Organization.objects.filter(name="Sita Vegetable Farm (demo)").exists():
             self.stdout.write("Demo data already exists.")
             return
@@ -49,6 +51,8 @@ class Command(BaseCommand):
         upper = Field.objects.create(farm=farm, name="Upper plot", area_ha=0.5079, irrigated=True)  # 15 kattha
         lower = Field.objects.create(farm=farm, name="Lower plot", area_ha=0.3386, irrigated=True)  # 10 kattha
         Field.objects.create(farm=farm, name="Dry corner", area_ha=0.1016, irrigated=False)  # 3 kattha
+
+        self._past_season(farm, sita, gita, ram, upper, lower)
 
         start = dt.date(2026, 10, 10)
         limits = dict(land_ha=0.9481, budget_npr=260000, water_m3=4000, labour_days=230, max_share=0.6)
@@ -100,3 +104,36 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as sita / gita / ram / admin with password {PASSWORD}"))
+
+    def _past_season(self, farm, sita, gita, ram, upper, lower):
+        """A finished spring 2026 season, so Analytics can compare seasons and suggest lessons."""
+        start = dt.date(2026, 2, 15)
+        limits = dict(land_ha=0.8465, budget_npr=240000, water_m3=4200, labour_days=220, max_share=0.6)
+        items = services.build_inputs(farm, "spring", [{"crop": c} for c in Crop.objects.filter(active=True)])
+        result = services.run(items, limits, services.irrigated_area(farm))
+        plan = services.save_plan(farm, sita, {"name": "Spring 2026 plan", "season": "spring", "start_date": start, **limits}, items, result)
+        cycles = services.approve_plan(plan, sita, {})
+        # How the season really went: first crop did worse than planned, the others a bit better.
+        outcome = [(0.72, 0.88, 1.12), (1.05, 1.04, 0.97), (1.1, 0.95, 1.0), (0.95, 1.0, 1.05)]
+        for i, c in enumerate(cycles):
+            yld, price, cost = outcome[i % len(outcome)]
+            c.field = [upper, lower][i % 2]
+            c.status = CropCycle.Status.CLOSED
+            c.save()
+            for days, cat, share in ((2, "seed", 0.2), (25, "labour", 0.45), (40, "fertilizer", 0.15), (55, "pesticide", 0.2)):
+                Expense.objects.create(farm=farm, cycle=c, date=start + dt.timedelta(days=days), category=cat,
+                                       amount_npr=Decimal(round(c.planned_cost * share * cost)),
+                                       description=f"{c.crop.name} {cat}", recorded_by=gita)
+            end = start + dt.timedelta(days=c.crop.duration_days)
+            harvested = round(c.planned_yield_kg * yld)
+            Harvest.objects.create(cycle=c, date=end - dt.timedelta(days=8), quantity_kg=round(harvested * 0.6), grade="A", recorded_by=ram)
+            Harvest.objects.create(cycle=c, date=end - dt.timedelta(days=2), quantity_kg=round(harvested * 0.35), grade="B", recorded_by=ram)
+            Harvest.objects.create(cycle=c, date=end - dt.timedelta(days=2), quantity_kg=round(harvested * 0.05), grade="reject", recorded_by=ram)
+            p = c.plan_item.price_npr_per_kg * price
+            Sale.objects.create(cycle=c, date=end - dt.timedelta(days=7), buyer="Kohalpur haat bazaar", quantity_kg=round(harvested * 0.6),
+                                price_npr_per_kg=Decimal(str(round(p, 2))), recorded_by=gita)
+            Sale.objects.create(cycle=c, date=end - dt.timedelta(days=1), buyer="Nepalgunj wholesale", quantity_kg=round(harvested * 0.34),
+                                price_npr_per_kg=Decimal(str(round(p * 0.85, 2))), recorded_by=gita)
+        Task.objects.filter(cycle__in=cycles).update(status=Task.Status.DONE, assigned_to=ram)
+        plan.status = plan.Status.ARCHIVED
+        plan.save(update_fields=["status"])

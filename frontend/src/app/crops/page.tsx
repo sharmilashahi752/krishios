@@ -20,8 +20,8 @@ export default function CropsPage() {
     <AppShell>
       <div className="w-full">
         <PageHeader
-          title="Crop data"
-          subtitle="The starting figures the planner uses, per hectare for one season. Farmers can adjust them in each plan. Only platform admins can change these defaults."
+          title="Crop explorer"
+          subtitle="Every crop KrishiOS can plan, with its season, costs, yield, price, water and labour needs per hectare. The planner filters unsuitable crops before optimizing. Only platform admins can change these defaults."
           actions={admin && <Button icon="plus" onClick={() => setEditing("new")}>New crop</Button>}
         />
         {crops?.some((c) => !c.reviewed) && (
