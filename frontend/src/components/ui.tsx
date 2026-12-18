@@ -16,7 +16,7 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
       {...p}
       className={cx(
         "inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
+        size === "sm" ? "h-8 px-3 text-[0.8125rem]" : "h-10 px-4 text-sm",
         variant === "primary" && "bg-brand-500 text-white shadow-[0_4px_12px_-4px_rgba(22,137,74,0.6)] hover:bg-brand-600",
         variant === "secondary" && "border border-line bg-white text-ink hover:bg-stone-50",
         variant === "danger" && "bg-red-500 text-white hover:bg-red-600",
@@ -24,7 +24,7 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
         className,
       )}
     >
-      {icon && <Icon name={icon} className={size === "sm" ? "h-[15px] w-[15px]" : "h-4 w-4"} />}
+      {icon && <Icon name={icon} className={size === "sm" ? "h-[0.9375rem] w-[0.9375rem]" : "h-4 w-4"} />}
       {children}
     </button>
   );
@@ -36,7 +36,7 @@ export function Card({ title, icon, actions, children, className }: { title?: Re
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && (
-            <h2 className="flex items-center gap-2.5 text-[16px] font-semibold text-ink">
+            <h2 className="flex items-center gap-2.5 text-[1rem] font-semibold text-ink">
               {icon && (
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <Icon name={icon} className="h-4 w-4" />
@@ -57,8 +57,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-3xl text-[15px] text-stone-500">{subtitle}</p>}
+        <h1 className="text-[1.375rem] font-semibold tracking-tight text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-[0.9375rem] text-stone-500">{subtitle}</p>}
       </div>
       {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
     </div>
@@ -91,7 +91,7 @@ export function Badge({ children, tone = "stone" }: { children: ReactNode; tone?
     red: "bg-red-50 text-red-600",
     blue: "bg-sky-50 text-sky-700",
   };
-  return <span className={cx("inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium", tones[tone])}>{children}</span>;
+  return <span className={cx("inline-flex items-center rounded-md px-2 py-0.5 text-[0.8125rem] font-medium", tones[tone])}>{children}</span>;
 }
 
 /** Coloured dot + label, like the "● New" / "● Contacted" stage cells in the reference. */
@@ -104,7 +104,7 @@ export function Status({ children, tone = "stone" }: { children: ReactNode; tone
     blue: ["bg-sky-500", "text-sky-700"],
   }[tone];
   return (
-    <span className={cx("inline-flex items-center gap-1.5 text-[14px] font-medium capitalize", tones[1])}>
+    <span className={cx("inline-flex items-center gap-1.5 text-[0.875rem] font-medium capitalize", tones[1])}>
       <span className={cx("h-2 w-2 rounded-full", tones[0])} />
       {children}
     </span>
@@ -114,12 +114,12 @@ export function Status({ children, tone = "stone" }: { children: ReactNode; tone
 export function Stat({ label, value, sub, tone, icon }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "good" | "bad"; icon?: IconName }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-      <div className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-        {icon && <Icon name={icon} className="h-[18px] w-[18px] text-stone-500" />}
+      <div className="flex items-center gap-2 text-[0.9375rem] font-semibold text-ink">
+        {icon && <Icon name={icon} className="h-[1.125rem] w-[1.125rem] text-stone-500" />}
         {label}
       </div>
-      <div className={cx("num mt-3 text-[28px] font-semibold leading-none tracking-tight", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
-      {sub && <div className="mt-2 text-[13px] text-stone-500">{sub}</div>}
+      <div className={cx("num mt-3 text-[1.75rem] font-semibold leading-none tracking-tight", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
+      {sub && <div className="mt-2 text-[0.8125rem] text-stone-500">{sub}</div>}
     </div>
   );
 }
@@ -127,7 +127,7 @@ export function Stat({ label, value, sub, tone, icon }: { label: string; value: 
 export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
   return (
     <div className="-mx-5 overflow-x-auto">
-      <table className="w-full text-[14px]">
+      <table className="w-full text-[0.875rem]">
         <thead>
           <tr className="border-y border-line text-left text-stone-500">
             {head.map((h, i) => (
@@ -200,7 +200,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={cx("rounded-full px-3.5 py-1 text-[13px] font-medium transition", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
+          className={cx("rounded-full px-3.5 py-1 text-[0.8125rem] font-medium transition", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
         >
           {o.label}
         </button>

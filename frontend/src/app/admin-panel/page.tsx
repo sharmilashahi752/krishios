@@ -108,7 +108,7 @@ export default function AdminPanel() {
             </Card>
 
             <div>
-              <h2 className="mb-3 flex items-center gap-2 text-[16px] font-semibold">
+              <h2 className="mb-3 flex items-center gap-2 text-[1rem] font-semibold">
                 Shared knowledge base <Badge>visible to every farm</Badge>
               </h2>
               <KnowledgeManager organization={null} canManageShared />

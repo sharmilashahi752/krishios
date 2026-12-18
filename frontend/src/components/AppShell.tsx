@@ -92,7 +92,7 @@ function initials(name: string) {
     .join("");
 }
 
-export function Avatar({ name, className = "h-7 w-7 text-[11px]" }: { name: string; className?: string }) {
+export function Avatar({ name, className = "h-7 w-7 text-[0.6875rem]" }: { name: string; className?: string }) {
   return (
     <span className={cx("inline-flex shrink-0 items-center justify-center rounded-full bg-stone-500 font-semibold text-white", className)}>
       {initials(name) || "?"}
@@ -107,14 +107,14 @@ function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem;
       onClick={onNavigate}
       title={collapsed ? item.label : undefined}
       className={cx(
-        "group flex items-center gap-3 rounded-xl px-3 py-[9px] text-[15px] transition",
+        "group flex items-center gap-3 rounded-xl px-3 py-[0.5625rem] text-[0.9375rem] transition",
         collapsed && "justify-center px-0",
         active
           ? "bg-brand-500 font-medium text-white shadow-[0_4px_14px_-4px_rgba(22,137,74,0.55)]"
           : "text-stone-700 hover:bg-stone-100 hover:text-ink",
       )}
     >
-      <Icon name={item.icon} className={cx("h-[19px] w-[19px] shrink-0", active ? "text-white" : "text-stone-600 group-hover:text-ink")} />
+      <Icon name={item.icon} className={cx("h-[1.1875rem] w-[1.1875rem] shrink-0", active ? "text-white" : "text-stone-600 group-hover:text-ink")} />
       {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   );
@@ -128,7 +128,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
   const role = farm?.my_role ?? user?.memberships?.[0]?.role ?? (user?.is_staff ? "admin" : "member");
 
   return (
-    <aside className={cx("flex h-full flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", collapsed ? "w-[72px]" : "w-[264px]")}>
+    <aside className={cx("flex h-full flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", collapsed ? "w-[4.5rem]" : "w-[16.5rem]")}>
       <div className={cx("mb-4 flex items-center px-2 pt-1", collapsed ? "flex-col gap-3" : "justify-between")}>
         <Link href="/farms" onClick={onNavigate}>
           {collapsed ? <LogoMark /> : <Logo />}
@@ -168,7 +168,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
                     (collapsed ? (
                       <div className="mx-3 mb-1.5 border-t border-line" />
                     ) : (
-                      <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-400">
+                      <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-stone-400">
                         {g.icon && <Icon name={g.icon} className="h-3.5 w-3.5" />}
                         {g.title}
                       </div>
@@ -228,7 +228,7 @@ function Breadcrumb({ farm }: { farm?: Farm }) {
     }
   }
   return (
-    <nav className="flex min-w-0 items-center gap-2 text-[15px]">
+    <nav className="flex min-w-0 items-center gap-2 text-[0.9375rem]">
       {crumbs.map((c, i) => (
         <span key={i} className="flex min-w-0 items-center gap-2">
           {i > 0 && <span className="text-stone-400">/</span>}
@@ -276,7 +276,7 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[76px] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-[4.75rem] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
           <button onClick={() => setMobileOpen(true)} className="rounded-full border border-line bg-white p-2 md:hidden" aria-label="Open menu">
             <Icon name="menu" />
           </button>

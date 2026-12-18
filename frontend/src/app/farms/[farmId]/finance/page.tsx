@@ -65,13 +65,13 @@ function Slider({ label, value, onChange, min, max, invert }: { label: string; v
     <label className="block">
       <div className="mb-1.5 flex items-center justify-between text-sm">
         <span className="font-medium text-stone-700">{label}</span>
-        <span className={cx("num rounded-md px-2 py-0.5 text-[13px] font-semibold", good && "bg-brand-50 text-brand-700", bad && "bg-red-50 text-red-600", !good && !bad && "bg-stone-100 text-stone-600")}>
+        <span className={cx("num rounded-md px-2 py-0.5 text-[0.8125rem] font-semibold", good && "bg-brand-50 text-brand-700", bad && "bg-red-50 text-red-600", !good && !bad && "bg-stone-100 text-stone-600")}>
           {value > 0 ? "+" : ""}
           {value}%
         </span>
       </div>
       <input type="range" min={min} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#1fa65c]" />
-      <div className="flex justify-between text-[11px] text-stone-400">
+      <div className="flex justify-between text-[0.6875rem] text-stone-400">
         <span>{min}%</span>
         <span>0</span>
         <span>+{max}%</span>
@@ -188,7 +188,7 @@ function FinanceInner() {
                   </div>
                   <div className="flex items-end justify-between border-t border-line pt-2">
                     <span className="text-sm font-semibold">Estimated net return</span>
-                    <span className={cx("num text-[22px] font-semibold", sc.profit >= 0 ? "text-brand-600" : "text-red-500")}>{npr(sc.profit)}</span>
+                    <span className={cx("num text-[1.375rem] font-semibold", sc.profit >= 0 ? "text-brand-600" : "text-red-500")}>{npr(sc.profit)}</span>
                   </div>
                   <p className="text-xs text-stone-500">Scenario analysis, not a prediction of future market prices.</p>
                 </div>

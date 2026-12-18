@@ -36,7 +36,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
   if (m.role === "user")
     return (
       <div className="flex justify-end">
-        <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-[15px] text-white shadow-[0_4px_14px_-6px_rgba(22,137,74,0.6)]">{m.content}</div>
+        <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-[0.9375rem] text-white shadow-[0_4px_14px_-6px_rgba(22,137,74,0.6)]">{m.content}</div>
       </div>
     );
   return (
@@ -48,14 +48,14 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
         {m.tool_calls.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {[...new Set(m.tool_calls.map((t) => t.label))].map((l) => (
-              <span key={l} className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[12px] text-stone-500">
+              <span key={l} className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[0.75rem] text-stone-500">
                 <Icon name="check" className="h-3 w-3 text-brand-500" />
                 {l}
               </span>
             ))}
           </div>
         )}
-        <div className="rounded-2xl rounded-tl-md border border-line bg-white px-4 py-3 text-[15px] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="rounded-2xl rounded-tl-md border border-line bg-white px-4 py-3 text-[0.9375rem] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <Markdown text={m.content} onCite={(n) => setCite(m.citations.find((c) => c.n === n) ?? null)} />
         </div>
 
@@ -85,7 +85,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
                 <button
                   key={c.n}
                   onClick={() => setCite(cite?.n === c.n ? null : c)}
-                  className={cx("inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[12px] transition", cite?.n === c.n ? "border-brand-300 bg-brand-50 text-brand-800" : "border-line bg-white text-stone-600 hover:border-brand-200")}
+                  className={cx("inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[0.75rem] transition", cite?.n === c.n ? "border-brand-300 bg-brand-50 text-brand-800" : "border-line bg-white text-stone-600 hover:border-brand-200")}
                 >
                   <span className="font-semibold text-brand-700">{c.n}</span>
                   <span className="truncate">
@@ -96,12 +96,12 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
               ))}
             </div>
             {cite && (
-              <div className="rounded-xl border border-line bg-stone-50 px-3 py-2 text-[13px] text-stone-600">
+              <div className="rounded-xl border border-line bg-stone-50 px-3 py-2 text-[0.8125rem] text-stone-600">
                 <div className="mb-1 font-medium text-ink">
                   [{cite.n}] {cite.title}
                 </div>
                 “{cite.excerpt}…”
-                {cite.source && <div className="mt-1 text-[11px] text-stone-400">{cite.source}</div>}
+                {cite.source && <div className="mt-1 text-[0.6875rem] text-stone-400">{cite.source}</div>}
               </div>
             )}
           </div>
@@ -188,7 +188,7 @@ export default function CopilotPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-110px)] min-h-[520px] gap-4">
+    <div className="flex h-[calc(100vh-6.875rem)] min-h-[32.5rem] gap-4">
       <aside className="hidden w-64 shrink-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:flex">
         <Button icon="plus" className="w-full" onClick={() => setActive(null)}>
           New chat
@@ -221,7 +221,7 @@ export default function CopilotPage() {
           )}
         </div>
         {status && (
-          <div className="mt-2 space-y-1 border-t border-line px-2 pt-3 text-[12px] text-stone-500">
+          <div className="mt-2 space-y-1 border-t border-line px-2 pt-3 text-[0.75rem] text-stone-500">
             <div className="flex items-center gap-1.5">
               <span className={cx("h-2 w-2 rounded-full", status.gemini ? "bg-brand-500" : "bg-amber-400")} />
               {status.gemini ? status.model : "Offline mode (no Gemini key)"}
@@ -238,7 +238,7 @@ export default function CopilotPage() {
               <Icon name="copilot" className="h-4 w-4" />
             </span>
             <div>
-              <div className="text-[15px] font-semibold">Krishi Copilot</div>
+              <div className="text-[0.9375rem] font-semibold">Krishi Copilot</div>
               <div className="text-xs text-stone-500">Answers from your farm records and agricultural guides</div>
             </div>
           </div>
@@ -291,13 +291,13 @@ export default function CopilotPage() {
               onKeyDown={onKey}
               rows={1}
               placeholder="Ask in English or नेपाली…"
-              className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-stone-400"
+              className="max-h-40 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[0.9375rem] outline-none placeholder:text-stone-400"
             />
             <Button type="submit" icon="send" disabled={busy || !text.trim()} aria-label="Send">
               Send
             </Button>
           </div>
-          <p className="mt-1.5 px-1 text-[11px] text-stone-400">Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.</p>
+          <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-400">Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.</p>
         </form>
       </section>
     </div>

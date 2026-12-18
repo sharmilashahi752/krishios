@@ -20,8 +20,18 @@
   --color-ink: #1d1d1f;
 }
 
+/* Base size for the whole UI: every Tailwind size is in rem, so this one value
+   scales text, spacing, icons and the sidebar together (browser default is 16px). */
 html {
+  font-size: 14px;
   background: var(--color-canvas);
+}
+
+/* Large desktop monitors get a little more room. */
+@media (min-width: 1800px) {
+  html {
+    font-size: 15px;
+  }
 }
 
 body {

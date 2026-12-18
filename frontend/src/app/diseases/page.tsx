@@ -53,7 +53,7 @@ export default function DiseasesPage() {
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <div>
                     <div className="text-xs font-medium text-brand-700">{d.crop_name}</div>
-                    <h3 className="text-[16px] font-semibold">
+                    <h3 className="text-[1rem] font-semibold">
                       {d.name} {d.name_ne && <span className="font-normal text-stone-500">{d.name_ne}</span>}
                     </h3>
                     {d.pathogen && <p className="text-xs text-stone-500">{d.pathogen}</p>}
@@ -78,7 +78,7 @@ export default function DiseasesPage() {
                     </>
                   )}
                 </div>
-                <div className="mt-auto flex items-center justify-between pt-3 text-[11px] text-stone-400">
+                <div className="mt-auto flex items-center justify-between pt-3 text-[0.6875rem] text-stone-400">
                   <code>{d.label}</code>
                   {admin && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>

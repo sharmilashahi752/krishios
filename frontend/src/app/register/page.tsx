@@ -31,10 +31,10 @@ export default function RegisterPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-brand-50),transparent_60%)] p-6">
-      <div className="w-full max-w-[400px]">
+      <div className="w-full max-w-[25rem]">
         <div className="mb-7 text-center">
-          <Logo className="text-[26px] [&_svg]:h-9 [&_svg]:w-9" />
-          <p className="mt-2 text-[15px] text-stone-500">Create your farm account. You will be its owner.</p>
+          <Logo className="text-[1.625rem] [&_svg]:h-9 [&_svg]:w-9" />
+          <p className="mt-2 text-[0.9375rem] text-stone-500">Create your farm account. You will be its owner.</p>
         </div>
         <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-white p-7 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.18)]">
           <Label label="Your name">

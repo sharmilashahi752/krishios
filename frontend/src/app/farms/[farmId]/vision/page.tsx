@@ -315,7 +315,7 @@ export default function VisionPage() {
             <div className="flex h-full min-h-60 flex-col items-center justify-center text-center text-sm text-stone-500">
               <Icon name="leaf" className="mb-2 h-8 w-8 text-stone-300" />
               The result appears here after you check a photo.
-              <ul className="mt-4 space-y-1 text-left text-[13px]">
+              <ul className="mt-4 space-y-1 text-left text-[0.8125rem]">
                 <li>• One leaf, filling most of the frame</li>
                 <li>• Daylight, no flash, not in harsh sun</li>
                 <li>• Hold steady and tap to focus</li>

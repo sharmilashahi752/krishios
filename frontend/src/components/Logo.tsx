@@ -16,7 +16,7 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
 
 export function Logo({ className = "", hideText = false }: { className?: string; hideText?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-[19px] font-semibold tracking-tight text-ink ${className}`}>
+    <span className={`inline-flex items-center gap-2 text-[1.1875rem] font-semibold tracking-tight text-ink ${className}`}>
       <LogoMark />
       {!hideText && "KrishiOS"}
     </span>

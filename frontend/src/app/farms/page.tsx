@@ -46,7 +46,7 @@ export default function FarmsPage() {
                       <Icon name="sprout" className="h-5 w-5" />
                     </span>
                     <div>
-                      <h2 className="text-[16px] font-semibold">{f.name}</h2>
+                      <h2 className="text-[1rem] font-semibold">{f.name}</h2>
                       <p className="text-sm text-stone-500">{[f.municipality, f.district].filter(Boolean).join(", ") || "Location not set"}</p>
                     </div>
                   </div>

@@ -18,7 +18,7 @@ function inline(text: string, onCite?: (n: number) => void, key = ""): ReactNode
     else if (t.startsWith("[")) {
       const n = Number(t.slice(1, -1));
       out.push(
-        <button key={k} type="button" onClick={() => onCite?.(n)} className="mx-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-brand-50 px-1 align-[1px] text-[11px] font-semibold text-brand-700 hover:bg-brand-100">
+        <button key={k} type="button" onClick={() => onCite?.(n)} className="mx-0.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-md bg-brand-50 px-1 align-[1px] text-[0.6875rem] font-semibold text-brand-700 hover:bg-brand-100">
           {n}
         </button>,
       );

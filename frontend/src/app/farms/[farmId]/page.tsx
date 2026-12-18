@@ -81,7 +81,7 @@ export default function FarmOverview() {
         <section className="mb-4 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="text-[13px] font-medium text-brand-700">Current season</div>
+              <div className="text-[0.8125rem] font-medium text-brand-700">Current season</div>
               <div className="mt-0.5 text-lg font-semibold">{s.season.name}</div>
               <div className="mt-1 text-sm text-stone-500">Expected profit {npr(s.season.expected_profit)} on {npr(s.season.expected_revenue)} revenue</div>
             </div>
@@ -138,7 +138,7 @@ export default function FarmOverview() {
                     {t.crop && <span className="text-stone-500"> · {t.crop}</span>}
                   </span>
                   {t.assigned_to && <Badge>{t.assigned_to}</Badge>}
-                  <span className={cx("num whitespace-nowrap text-[13px]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? `overdue ${t.due_date}` : "today"}</span>
+                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? `overdue ${t.due_date}` : "today"}</span>
                 </li>
               ))}
             </ul>
@@ -185,7 +185,7 @@ export default function FarmOverview() {
                       <span className="font-medium">
                         {c.crop} <span className="font-normal text-stone-500">· {area(c.area_ha, unit)}</span>
                       </span>
-                      <span className="text-[13px] text-stone-500">
+                      <span className="text-[0.8125rem] text-stone-500">
                         {done < 0 ? `starts in ${-done} days` : total ? `day ${done} of ${total}` : `day ${done}`} · <span className="capitalize">{c.status}</span>
                       </span>
                     </div>
@@ -223,7 +223,7 @@ export default function FarmOverview() {
       </div>
 
       <section className="mt-6">
-        <h2 className="mb-3 text-[16px] font-semibold">KrishiOS modules</h2>
+        <h2 className="mb-3 text-[1rem] font-semibold">KrishiOS modules</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MODULES.filter((m) => canEdit || !m.editors).map((m) => (
             <Link
