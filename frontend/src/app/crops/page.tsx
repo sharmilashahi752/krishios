@@ -26,7 +26,7 @@ export default function CropsPage() {
         />
         {crops?.some((c) => !c.reviewed) && (
           <div className="mb-4">
-            <Alert tone="amber">Figures marked “not reviewed” are placeholders for testing. Replace them with values from agricultural guides, expert review and farmer estimates.</Alert>
+            <Alert tone="amber">Figures marked “not reviewed” are averages from published Nepal sources (shown under each crop), not checked by an expert for your farm. Water, labour and duration are estimates. Adjust them with expert review and your own records.</Alert>
           </div>
         )}
         <Card>

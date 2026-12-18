@@ -138,6 +138,11 @@ ml/        disease model training script and Colab notebook
 docker-compose.yml  PostgreSQL + pgvector
 ```
 
-> The crop figures and starter documents are **placeholders for testing**,
-> marked "not reviewed". Replace them with values from agricultural guides,
-> expert review and farmer estimates before using any result.
+> **Crop figures.** Yield, farm-gate price and cost per hectare come from the
+> Bagmati Province vegetable production cost survey (DoAD, 2019) and, for
+> cabbage, MoALD *Statistical Information on Nepalese Agriculture 2081/82* and
+> Kalimati prices; sources are listed in `backend/crops/management/commands/seed_crops.py`.
+> Water, labour and duration are still estimates. All crops stay marked
+> "not reviewed" until an agronomist checks them, and the starter documents are
+> general guidance. Adjust both with expert review and farmer records before
+> using any result.

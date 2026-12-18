@@ -1,23 +1,44 @@
 """Load starting coefficients for the five prototype crops.
 
-IMPORTANT: these numbers are rough, illustrative starting values for testing
-the software. They are NOT verified agronomic data. Replace them with values
-from agricultural guides, expert review and farmer estimates (and record the
-source and date) before using results for any real decision.
+Yield, price and cost come from published Nepal sources (below), but they are
+averages: still not reviewed by an agronomist for any one farm. Water, labour
+and duration are rough estimates without a published source. Edit them on the
+Crops page (and record the source and date) before using results for a real decision.
+
+Sources
+- Production Cost Analysis of Major Vegetables (tomato, potato, cauliflower,
+  cucumber) at Province 3 (Bagmati), Directorate of Agriculture Development,
+  household survey 2019 (Chitwan, Makwanpur, Dhading, Nuwakot, Rasuwa,
+  Kathmandu valley).
+  https://doad.bagamati.gov.np/sites/default/files/publication/vegetable%20production%20cost%20leaflet%20(1)_0.pdf
+  Cost/ha  = mean of the six district costs per ropani x 19.66 ropani/ha
+  Yield/ha = (cost per ropani / cost per kg, Table 7) x 19.66
+  Price/kg = mean income per ropani / yield per ropani (farm-gate, 2019)
+- Statistical Information on Nepalese Agriculture 2081/82 (2024/25), MoALD,
+  Table 7.3 national total (cabbage yield 16.09 mt/ha).
+  https://ncpvs.gov.np/progressfiles/Statistical-Information-on-Nepalese-Agriculture-2081_082-1787218940.pdf
+- Cabbage is not in the Bagmati survey: cost uses cauliflower (same family and
+  practices) and price uses the Kalimati wholesale average of Rs 25/kg
+  (28 Nov 2026), which is above farm-gate.
 """
+import datetime
+
 from django.core.management.base import BaseCommand
 
 from crops.models import Crop, TaskTemplate
 
-SOURCE = "Illustrative placeholder values for software testing - replace with verified data"
+BAGMATI = ("Bagmati DoAD vegetable production cost survey 2019 (yield, farm-gate price, cost); "
+           "water, labour, duration estimated")
+CABBAGE = ("Yield: MoALD Statistical Information 2081/82 national average; price: Kalimati avg Nov 2026; "
+           "cost: cauliflower (Bagmati DoAD 2019) as proxy; water, labour, duration estimated")
 
 CROPS = [
-    # name, nepali, yield kg/ha, price NPR/kg, cost NPR/ha, water m3/ha, labour days/ha, days, seasons
-    ("Tomato", "गोलभेडा", 20000, 45, 550000, 6000, 420, 120, ["spring", "summer"]),
-    ("Potato", "आलु", 16000, 32, 380000, 4500, 220, 100, ["winter", "spring"]),
-    ("Cucumber", "काँक्रो", 18000, 38, 320000, 5000, 300, 80, ["spring", "summer"]),
-    ("Cabbage", "बन्दा", 26000, 22, 280000, 4000, 230, 90, ["winter", "spring"]),
-    ("Cauliflower", "काउली", 17000, 42, 340000, 4500, 260, 95, ["winter", "summer"]),
+    # name, nepali, yield kg/ha, price NPR/kg, cost NPR/ha, water m3/ha, labour days/ha, days, seasons, source, date
+    ("Tomato", "गोलभेडा", 47600, 30, 778000, 6000, 420, 120, ["spring", "summer"], BAGMATI, datetime.date(2019, 1, 1)),
+    ("Potato", "आलु", 19600, 33, 360000, 4500, 220, 100, ["winter", "spring"], BAGMATI, datetime.date(2019, 1, 1)),
+    ("Cucumber", "काँक्रो", 26600, 29, 473000, 5000, 300, 80, ["spring", "summer"], BAGMATI, datetime.date(2019, 1, 1)),
+    ("Cabbage", "बन्दा", 16100, 25, 307000, 4000, 230, 90, ["winter", "spring"], CABBAGE, datetime.date(2025, 7, 16)),
+    ("Cauliflower", "काउली", 14800, 38, 307000, 4500, 260, 95, ["winter", "summer"], BAGMATI, datetime.date(2019, 1, 1)),
 ]
 
 TASKS = {
@@ -35,16 +56,16 @@ TASKS = {
 
 
 class Command(BaseCommand):
-    help = "Create or update the five prototype crops with placeholder coefficients."
+    help = "Create or update the five prototype crops with sourced Nepal coefficients."
 
     def handle(self, *args, **opts):
-        for name, ne, y, p, c, w, l, d, seasons in CROPS:
+        for name, ne, y, p, c, w, l, d, seasons, source, date in CROPS:
             crop, created = Crop.objects.update_or_create(
                 name=name,
                 defaults=dict(
                     name_ne=ne, expected_yield_kg_per_ha=y, expected_price_npr_per_kg=p, cost_npr_per_ha=c,
                     water_m3_per_ha=w, labour_days_per_ha=l, duration_days=d, seasons=seasons,
-                    source=SOURCE, reviewed=False,
+                    source=source, source_date=date, reviewed=False,
                 ),
             )
             if not crop.task_templates.exists():
