@@ -86,9 +86,13 @@ def quality_checks(img: Image.Image) -> dict:
     # Variance of a Laplacian filter: low = blurry.
     lap = (-4 * gray[1:-1, 1:-1] + gray[:-2, 1:-1] + gray[2:, 1:-1] + gray[1:-1, :-2] + gray[1:-1, 2:])
     sharpness = float(lap.var())
-    rgb = np.asarray(img.convert("RGB").resize((128, 128)), dtype=np.float32)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    green_share = float(((g > r) & (g > b)).mean())
+    # Leaf tissue: green, yellow or brown pixels with some colour. A diseased leaf
+    # can be mostly brown or yellow, so counting only green pixels would wrongly
+    # call a badly infected leaf "not visible". Grey, white or black backgrounds
+    # have little saturation and are not counted. PIL hue runs 0-255 (0 = red).
+    hsv = np.asarray(img.convert("RGB").resize((128, 128)).convert("HSV"), dtype=np.float32)
+    hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    green_share = float(((hue >= 10) & (hue <= 125) & (sat >= 45) & (val >= 35)).mean())
     warnings = []
     if min(w, h) < 160:
         warnings.append("The photo is very small. Take it closer, at full resolution.")
