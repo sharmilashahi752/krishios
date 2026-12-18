@@ -140,7 +140,9 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 # --- Krishi Copilot (Gemini + RAG) ------------------------------------------
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+# Used when the main model is overloaded or out of quota. Set it empty to turn the backup off.
+GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 GEMINI_EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 # pgvector is used when running on PostgreSQL with the extension installed.
 USE_PGVECTOR = bool(os.environ.get("POSTGRES_DB")) and env_bool("USE_PGVECTOR", True)

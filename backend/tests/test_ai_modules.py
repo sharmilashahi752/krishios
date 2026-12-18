@@ -196,3 +196,26 @@ def test_proposed_actions_need_confirmation(approved):
     r = owner.post(f"/api/conversations/{conv.id}/actions/{msg.id}/2/", {"decision": "reject"}, format="json")
     assert r.data["actions"][1]["status"] == "rejected"
     assert owner.post(f"/api/conversations/{conv.id}/actions/{msg.id}/1/", {"decision": "confirm"}, format="json").status_code == 400
+
+
+def test_copilot_falls_back_to_backup_model():
+    """An overloaded main model must not end the answer: the backup is asked,
+    and later steps of the same answer go straight to the backup."""
+    from copilot.agent import _generate
+
+    asked = []
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            asked.append(model)
+            if model == "main":
+                raise RuntimeError("503 UNAVAILABLE")
+            return "answer"
+
+    class Client:
+        models = Models()
+
+    resp, left = _generate(Client(), ["main", "backup"], [], None)
+    assert resp == "answer" and asked == ["main", "backup"] and left == ["backup"]
+    with pytest.raises(RuntimeError):
+        _generate(Client(), ["main"], [], None)

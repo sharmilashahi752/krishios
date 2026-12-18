@@ -27,7 +27,7 @@ Rules:
 - Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
 - You cannot change records directly. To add a task or an expense, call propose_task or propose_expense; the farmer confirms it in the app.
 - If a tool returns an error about the user's role, explain it politely.
-- Reply in the user's language (Nepali or English). Be short, practical and friendly. Use bullet points for steps.
+- Reply in the same language as the user's latest message: English question -> English answer, Nepali question -> Nepali answer. Being in Nepal does not mean the answer should be in Nepali. Be short, practical and friendly. Use bullet points for steps.
 - Disease identification from a description is uncertain: suggest a photo in Krishi Vision and an expert visit for serious cases."""
 
 
@@ -52,6 +52,23 @@ def _json(o):
     return json.loads(json.dumps(o, default=str))
 
 
+GEMINI_TIMEOUT_MS = 25_000
+
+
+def _generate(client, models, contents, config):
+    """Ask the first model that answers. Gemini models are sometimes overloaded
+    (503) or out of free quota (429); then the backup model is tried. Returns the
+    response and the models still usable, so later steps of the same answer skip
+    a model that already failed. Raises the last error if every model fails."""
+    for i, model in enumerate(models):
+        try:
+            return client.models.generate_content(model=model, contents=contents, config=config), models[i:]
+        except Exception as e:
+            if i == len(models) - 1:
+                raise
+            log.warning("Gemini model %s failed (%s); trying %s", model, str(e)[:120], models[i + 1])
+
+
 def answer_gemini(conversation, tools: FarmTools, text: str):
     from google.genai import types
 
@@ -65,9 +82,12 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.3,
+        # A busy model can hang for minutes; give up quickly and try the backup model.
+        http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
     )
+    models = [m for m in (settings.GEMINI_MODEL, settings.GEMINI_FALLBACK_MODEL) if m]
     for _ in range(MAX_STEPS):
-        resp = client.models.generate_content(model=settings.GEMINI_MODEL, contents=contents, config=config)
+        resp, models = _generate(client, models, contents, config)
         calls = resp.function_calls or []
         if not calls:
             return (resp.text or "").strip() or "Sorry, I could not produce an answer."
@@ -109,7 +129,7 @@ def _fmt(v):
     return str(v)
 
 
-def answer_offline(conversation, tools: FarmTools, text: str):
+def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini API key is set"):
     t = text.lower()
     lines = []
     from crops.models import Crop
@@ -170,7 +190,7 @@ def answer_offline(conversation, tools: FarmTools, text: str):
             lines += [f"- {s} {cite}" for s, cite in picked]
         else:
             lines.append("I could not find this in the knowledge base or your farm records.")
-    lines.append("\n*Offline mode: no Gemini API key is set, so this answer was put together directly from your records and documents.*")
+    lines.append(f"\n*Offline mode: {reason}, so this answer was put together directly from your records and documents.*")
     return "\n".join(lines)
 
 
@@ -186,7 +206,7 @@ def reply(conversation, user, role, text: str):
         log.exception("Copilot failed")
         mode = "offline"
         tools = FarmTools(user, conversation.farm, role)
-        content = answer_offline(conversation, tools, text) + f"\n\n_(Gemini request failed: {str(e)[:150]})_"
+        content = answer_offline(conversation, tools, text, reason="Gemini could not be reached") + f"\n\n_(Gemini request failed: {str(e)[:150]})_"
     Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text)
     msg = Message.objects.create(conversation=conversation, role=Message.Role.ASSISTANT, content=content,
                                  citations=tools.citations, tool_calls=tools.calls, actions=tools.actions, mode=mode)
