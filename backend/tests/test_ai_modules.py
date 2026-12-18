@@ -111,7 +111,10 @@ def test_analytics_and_dashboard(approved):
 
 # ------------------------------------------------------------------ vision
 
-def test_inspection_without_model_is_honest(farm_setup):
+def test_inspection_without_model_is_honest(farm_setup, settings, tmp_path):
+    # Point at an empty folder so the result does not depend on a trained model in ml_models/.
+    settings.VISION_MODEL_DIR = tmp_path
+    classifier.reset()
     call_command("seed_diseases", verbosity=0)
     worker, fid = farm_setup["worker"], farm_setup["farm"]
     r = worker.post("/api/inspections/", {"farm": fid, "image": leaf_png()}, format="multipart")
