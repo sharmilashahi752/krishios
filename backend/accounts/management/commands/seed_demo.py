@@ -54,7 +54,7 @@ class Command(BaseCommand):
 
         self._past_season(farm, sita, gita, ram, upper, lower)
 
-        start = dt.date(2026, 10, 10)
+        start = dt.date(2026, 9, 18)  # harvests and sales fall before 20 December 2026
         limits = dict(land_ha=0.9481, budget_npr=260000, water_m3=4000, labour_days=230, max_share=0.6)
         items = services.build_inputs(farm, "winter", [{"crop": c} for c in Crop.objects.filter(active=True)])
         result = services.run(items, limits, services.irrigated_area(farm))
