@@ -22,7 +22,10 @@ Final-year project, B.Tech IT, Lumbini Technological University.
 the crops it is growing: heavy rain, cold nights, late blight weather (Hutton
 Criteria), heat, dry weeks, dry calm days, and tasks such as fertilizer or harvest
 that fall on a rainy day. The limits are in `backend/weather/services.py` and still
-need an agronomist's review. Forecasts come from [Open-Meteo](https://open-meteo.com/)
+need an agronomist's review. The same page estimates how much to water each growing
+crop in the coming week with the FAO-56 crop coefficient method
+(`backend/weather/irrigation.py`). The coefficients are FAO's published values, not
+measured in Nepal, and the app does not know how wet the soil is. Forecasts come from [Open-Meteo](https://open-meteo.com/)
 without a key. Its free service is **for non-commercial use only** and must be
 credited; a paid KrishiOS needs a paid plan or another source. Only the position of
 the district headquarters is sent.
@@ -128,7 +131,7 @@ cd backend
 pytest
 ```
 
-82 tests: the optimizer against hand-solved problems and 20 random problems;
+87 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model

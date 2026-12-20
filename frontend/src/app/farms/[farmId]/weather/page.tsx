@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { RecordForm } from "@/components/RecordForm";
 import { Alert, Button, Card, Loading, Modal, PageHeader, Table, Td } from "@/components/ui";
+import { WateringCard } from "@/components/Watering";
 import { AdviceList, condition, DayStrip, districtName, type FarmWeather } from "@/components/Weather";
 import { patch } from "@/lib/api";
 import { useDistricts } from "@/lib/districts";
@@ -47,6 +48,7 @@ export default function WeatherPage() {
           <Card title={tr("Next 7 days")} icon="cloudSun">
             <DayStrip days={w.days} />
           </Card>
+          {w.irrigation.length > 0 && <WateringCard rows={w.irrigation} />}
           <Card title={tr("Details")} icon="report">
             <Table head={[tr("Day"), tr("Weather"), tr("Temperature"), tr("Rain"), tr("Chance of rain"), tr("Strongest wind")]}>
               {w.days.map((d) => (

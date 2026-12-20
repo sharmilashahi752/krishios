@@ -131,7 +131,7 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
 # ------------------------------------------------------------------ offline
 
 INTENTS = [
-    (r"\b(weather|forecast|rain(y|ing)?|frost)\b|मौसम|वर्षा|पानी पर", "weather"),
+    (r"\b(weather|forecast|rain(y|ing)?|frost|irrigat\w*|water(ing)?)\b|मौसम|सिँचाइ|सिंचाइ|पानी लगा|वर्षा|पानी पर", "weather"),
     (r"\b(tasks?|todo|to do|schedule[d]?|tomorrow|today)\b|काम", "list_tasks"),
     (r"\b(spent|spend|spending|expenses?|costs?|kharcha)\b|खर्च", "expenses"),
     (r"\b(profit|profitable|roi|earn|earned|income)\b|नाफा", "crop_profitability"),
@@ -176,6 +176,10 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
                 else:
                     lines.append(f"**Weather in {r['district']}**")
                     lines += [f"- {d['date']}: {d['temp_min']:.0f} to {d['temp_max']:.0f} °C, rain {d['rain_mm']:g} mm" for d in r["days"]]
+                    need = [i for i in r["irrigation"] if i.get("net_m3") is not None]
+                    if need:
+                        lines.append(f"**Water the crops need in the next {need[0]['days']} days, after rain**")
+                        lines += [f"- {i['crop']}: {_fmt(i['net_mm'])} mm, {_fmt(i['net_m3'])} m³ on your {i['area_ha']:.2f} ha" for i in need]
             elif tool == "list_tasks":
                 r = tools.run(tool, {"when": _when(t)})
                 lines.append(f"**Tasks ({r['filter'].replace('_', ' ')})**")

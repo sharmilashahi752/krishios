@@ -151,7 +151,9 @@ class FarmTools:
             return {"error": "This farm has no known district, so there is no forecast. Choose the district on the Weather page."}
         if w["status"] == "unavailable":
             return {"error": "The weather service could not be reached. Try again in a few minutes."}
-        return w
+        return {**w, "irrigation_note": "Need for the coming days only. net_mm and net_m3 are what the roots need; furrow or basin "
+                                        "irrigation must supply about 1.7 times that, sprinkler 1.3, drip 1.1. The soil may still be wet "
+                                        "from earlier watering, so tell the farmer to check it first."}
 
     def market_prices(self, crop: str = ""):
         from crops.market import farm_market
@@ -233,7 +235,7 @@ DECLARATIONS = [
     {"name": "inventory", "description": "Stock of seeds, fertilizer, pesticide, tools and produce, with low-stock flags.", "parameters": S()},
     {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices. Optional crop.", "parameters": S(crop=STR)},
     {"name": "disease_checks", "description": "Recent Krishi Vision leaf photo results on this farm.", "parameters": S()},
-    {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) and warnings for its crops and tasks. Covers the district headquarters, not the exact field.", "parameters": S()},
+    {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) warnings for its crops and tasks, and how much irrigation each growing crop needs (FAO-56). Covers the district headquarters, not the exact field.", "parameters": S()},
     {"name": "market_prices", "description": "Kalimati (Kathmandu) wholesale prices per kg: latest day by variety, change since the previous saved day, recent history. Optional crop.", "parameters": S(crop=STR)},
     {"name": "search_knowledge", "description": "Search agricultural guides and the farm's documents. Use for any farming advice question; cite results with their cite_as marker.",
      "parameters": {**S(query=STR), "required": ["query"]}},

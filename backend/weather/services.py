@@ -17,6 +17,7 @@ from django.utils import timezone
 from diary.models import CropCycle, Task
 
 from .districts import District, find
+from .irrigation import water_need
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ RAIN_SENSITIVE_TASK = re.compile(
     r"fertili[sz]er|spray|pesticide|harvest|sow|transplant|seed tubers|मल|छर्क|विषादी|टिप्|रोप", re.I)
 
 DAILY = ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_sum",
-         "precipitation_probability_max", "wind_speed_10m_max"]
+         "precipitation_probability_max", "wind_speed_10m_max", "et0_fao_evapotranspiration"]
 
 
 class WeatherUnavailable(Exception):
@@ -65,11 +66,11 @@ def _download(d: District) -> list[dict]:
         humid[time[:10]] = humid.get(time[:10], 0) + (rh is not None and rh >= BLIGHT_RH)
     days = []
     for i, date in enumerate(daily["time"]):
-        code, tmax, tmin, rain, chance, wind = (daily[k][i] for k in DAILY)
+        code, tmax, tmin, rain, chance, wind, et0 = (daily[k][i] for k in DAILY)
         if None in (tmax, tmin, rain):
             continue
         days.append({"date": date, "code": code, "temp_max": tmax, "temp_min": tmin, "rain_mm": rain,
-                     "rain_chance": chance, "wind_kmh": wind, "humid_hours": humid.get(date, 0)})
+                     "rain_chance": chance, "wind_kmh": wind, "humid_hours": humid.get(date, 0), "et0_mm": et0})
     if not days:
         raise ValueError("The forecast has no days")
     return days
@@ -146,14 +147,16 @@ def advice(days: list[dict], crops: set[str], tasks: list[Task]) -> list[dict]:
 def farm_weather(farm) -> dict:
     d = find(farm.district)
     if d is None:
-        return {"status": "no_district", "district": None, "days": [], "advice": []}
+        return {"status": "no_district", "district": None, "days": [], "advice": [], "irrigation": []}
     where = {"district": d.name, "district_ne": d.name_ne, "headquarters": d.headquarters}
     try:
         f = forecast(d)
     except WeatherUnavailable:
-        return {"status": "unavailable", **where, "days": [], "advice": []}
-    crops = set(CropCycle.objects.filter(farm=farm, status__in=["growing", "harvesting"])
-                .values_list("crop__name", flat=True))
+        return {"status": "unavailable", **where, "days": [], "advice": [], "irrigation": []}
+    cycles = list(CropCycle.objects.filter(farm=farm, status__in=["growing", "harvesting"])
+                  .select_related("crop", "field").order_by("start_date", "id"))
+    crops = {c.crop.name for c in cycles}
     tasks = list(Task.objects.filter(farm=farm, due_date__gte=f["days"][0]["date"], due_date__lte=f["days"][-1]["date"])
                  .exclude(status=Task.Status.DONE).order_by("due_date", "id"))
-    return {"status": "ok", **where, **f, "advice": advice(f["days"], crops, tasks)}
+    return {"status": "ok", **where, **f, "advice": advice(f["days"], crops, tasks),
+            "irrigation": water_need(f["days"], cycles)}

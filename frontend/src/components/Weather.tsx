@@ -18,6 +18,20 @@ export interface WeatherDay {
   humid_hours: number;
 }
 
+export interface WaterNeed {
+  cycle: number;
+  crop: string;
+  field: string | null;
+  area_ha: number;
+  days: number;
+  /** null: no water figures for this crop. In the nursery there are no amounts yet. */
+  stage: null | "nursery" | "initial" | "development" | "mid" | "late";
+  use_mm?: number;
+  rain_mm?: number;
+  net_mm?: number;
+  net_m3?: number;
+}
+
 type Level = "red" | "amber" | "blue" | "green";
 export type Advice = { level: Level; dates: string[] } & (
   | { code: "heavy_rain"; mm: number }
@@ -37,6 +51,7 @@ export interface FarmWeather {
   fetched_at?: string;
   stale?: boolean;
   advice: Advice[];
+  irrigation: WaterNeed[];
 }
 
 export const districtName = (w: FarmWeather) => (getLang() === "ne" ? w.district_ne : w.district) ?? "";

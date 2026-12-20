@@ -20,7 +20,8 @@ def api_reply(**over):
     start = timezone.localdate()
     dates = [(start + dt.timedelta(days=i)).isoformat() for i in range(7)]
     daily = {"time": dates, "weather_code": [0] * 7, "temperature_2m_max": [24.0] * 7, "temperature_2m_min": [9.0] * 7,
-             "precipitation_sum": [0.0] * 7, "precipitation_probability_max": [5] * 7, "wind_speed_10m_max": [8.0] * 7}
+             "precipitation_sum": [0.0] * 7, "precipitation_probability_max": [5] * 7, "wind_speed_10m_max": [8.0] * 7,
+             "et0_fao_evapotranspiration": [2.0] * 7}
     daily.update(over)
     return {"daily": daily, "hourly": {"time": [f"{d}T{h:02}:00" for d in dates for h in range(24)],
                                        "relative_humidity_2m": [95 if h < 6 else 60 for _ in dates for h in range(24)]}}
