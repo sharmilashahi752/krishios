@@ -26,6 +26,7 @@ Run on Google Colab or Kaggle with a GPU (about 15–30 minutes):
 """
 import argparse
 import json
+import os
 import random
 import time
 from collections import Counter
@@ -36,6 +37,9 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Subset, WeightedRandomSampler
 from torchvision import datasets, models, transforms
+
+# Keep the downloaded ImageNet weights next to this script, not in the user folder.
+os.environ.setdefault("TORCH_HOME", str(Path(__file__).resolve().parent / ".torch"))
 
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 

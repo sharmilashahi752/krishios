@@ -16,6 +16,7 @@ frontend/.env.local
 .env
 
 # ML artifacts
+ml/.torch/
 backend/ml_models/*.pt
 backend/ml_models/*.pth
 backend/db.sqlite3.bak
