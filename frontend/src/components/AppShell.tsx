@@ -32,6 +32,7 @@ const FARM_GROUPS: NavGroup[] = [
     items: [
       { href: "", label: "Dashboard", icon: "dashboard" },
       { href: "/weather", label: "Weather", icon: "cloudSun" },
+      { href: "/market", label: "Market prices", icon: "wallet" },
     ],
   },
   {

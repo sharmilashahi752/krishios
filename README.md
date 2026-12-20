@@ -27,6 +27,12 @@ without a key. Its free service is **for non-commercial use only** and must be
 credited; a paid KrishiOS needs a paid plan or another source. Only the position of
 the district headquarters is sent.
 
+**Market prices.** Daily Kalimati wholesale prices for the planned crops, by variety,
+next to the farm's own break-even and last sale price (owners and managers only). The
+market's public address gives only the current day, so KrishiOS saves each day it sees
+and the chart grows from there. A day is saved when someone opens the page or the
+dashboard; for a complete history run `python manage.py fetch_market_prices` daily.
+
 **Roles and tenants.** Every farm business is an organization (tenant). Owner:
 everything including people. Manager: plans, money, records, reports, knowledge
 base. Worker: sees tasks, logs activities, harvests and leaf photos, cannot see
@@ -117,21 +123,22 @@ cd backend
 pytest
 ```
 
-59 tests: the optimizer against hand-solved problems and 20 random problems;
+66 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model
 result, private photo access, feedback roles, quality checks); Copilot (hybrid
 search, private documents, offline answers from records, worker money refusal,
 private chats, confirm-before-save actions); Weather (districts, warning limits,
-cached forecast during an outage, access).
+cached forecast during an outage, access); Market prices (crop matching, outages,
+money hidden from workers).
 
 ## API overview
 
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `organizations/` (+ `members/`, `audit-log/`), `dashboard/`
-- `farms/` (+ `summary/`, `report/?plan=`, `analytics/`, `weather/`), `fields/`, `land-units/`, `districts/`
+- `farms/` (+ `summary/`, `report/?plan=`, `analytics/`, `weather/`, `market/`), `fields/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`

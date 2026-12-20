@@ -153,6 +153,18 @@ class FarmTools:
             return {"error": "The weather service could not be reached. Try again in a few minutes."}
         return w
 
+    def market_prices(self, crop: str = ""):
+        from crops.market import farm_market
+
+        data = farm_market(self.farm, with_money=self.can_see_money)
+        rows = [r for r in data["crops"] if r["price"] and (not crop or r["name"].lower() == crop.strip().lower())]
+        if not rows:
+            return {"error": f"No Kalimati prices saved{' for ' + crop if crop else ''} yet."}
+        for r in rows:
+            r["price"]["history"] = r["price"]["history"][-14:]
+        return {"market": data["market"], "currency": "NPR per kg", "today": str(data["today"]), "crops": rows,
+                "note": "Wholesale prices in Kathmandu. Buyers at the farm usually pay less, after transport and commission."}
+
     def search_knowledge(self, query: str):
         from . import rag
 
@@ -219,6 +231,7 @@ DECLARATIONS = [
     {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices. Optional crop.", "parameters": S(crop=STR)},
     {"name": "disease_checks", "description": "Recent Krishi Vision leaf photo results on this farm.", "parameters": S()},
     {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) and warnings for its crops and tasks. Covers the district headquarters, not the exact field.", "parameters": S()},
+    {"name": "market_prices", "description": "Kalimati (Kathmandu) wholesale prices per kg: latest day by variety, change since the previous saved day, recent history. Optional crop.", "parameters": S(crop=STR)},
     {"name": "search_knowledge", "description": "Search agricultural guides and the farm's documents. Use for any farming advice question; cite results with their cite_as marker.",
      "parameters": {**S(query=STR), "required": ["query"]}},
     {"name": "propose_task", "description": "Propose adding a task. The user must confirm it in the app. due_date as YYYY-MM-DD.",
@@ -231,6 +244,6 @@ TOOL_LABELS = {
     "farm_overview": "Read farm overview", "list_tasks": "Checked tasks", "expenses": "Checked expenses",
     "crop_profitability": "Checked crop profitability", "budget_status": "Checked season budget",
     "check_crop_affordability": "Checked crop budget", "inventory": "Checked inventory", "sales": "Checked sales",
-    "disease_checks": "Checked disease photos", "weather": "Checked weather", "search_knowledge": "Searched knowledge base",
+    "disease_checks": "Checked disease photos", "weather": "Checked weather", "market_prices": "Checked market prices", "search_knowledge": "Searched knowledge base",
     "propose_task": "Proposed a task", "propose_expense": "Proposed an expense",
 }

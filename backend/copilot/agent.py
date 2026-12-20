@@ -21,7 +21,7 @@ SYSTEM = """You are Krishi Copilot, the assistant inside KrishiOS, a farm manage
 Today is {today}. You are helping {name} ({role}) on the farm "{farm}" ({location}). Land unit they use: {unit} (1 ha = {unit_per_ha:.2f} {unit}).
 
 Rules:
-- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather) call the tools. Never invent farm numbers.
+- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather, market prices) call the tools. Never invent farm numbers.
 - For farming advice (diseases, fertilizer, pests, practices) call search_knowledge first and cite passages with their [n] marker. If the knowledge base has nothing, say so and give only cautious general advice.
 - Money is in Nepali rupees; write amounts like "Rs 1,25,000". Convert hectares to {unit} when talking about land.
 - Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
@@ -110,6 +110,7 @@ INTENTS = [
     (r"\b(budget|afford|remaining)\b|बजेट", "budget_status"),
     (r"\b(stock|inventory)\b|मौज्दात", "inventory"),
     (r"\b(sales?|sold|buyers?)\b|बिक्री", "sales"),
+    (r"\b(prices?|kalimati|market|wholesale)\b|भाउ|मूल्य|कालीमाटी", "market_prices"),
     (r"\b(photos?|inspections?|vision)\b", "disease_checks"),
 ]
 
@@ -185,6 +186,13 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
             elif tool == "sales":
                 r = tools.run(tool, {"crop": crop})
                 lines.append(r.get("error") or f"**Sales{' of ' + crop if crop else ''}:** {_fmt(r['kg'])} kg for Rs {_fmt(r['revenue'])}.")
+            elif tool == "market_prices":
+                r = tools.run(tool, {"crop": crop})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append(f"**{r['market']}, average per kg**")
+                    lines += [f"- {x['name']}: Rs {_fmt(x['price']['avg'])} ({x['price']['date']})" for x in r["crops"]]
             elif tool == "disease_checks":
                 r = tools.run(tool, {})
                 lines.append("**Recent leaf photo checks**")

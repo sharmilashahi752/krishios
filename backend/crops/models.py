@@ -61,9 +61,11 @@ class MarketPrice(models.Model):
     crop = models.ForeignKey(Crop, on_delete=models.CASCADE, related_name="market_prices")
     date = models.DateField()
     market = models.CharField(max_length=80, default="Kalimati (wholesale)")
+    commodity = models.CharField(max_length=80, blank=True, help_text="Variety as the market lists it")
     min_npr_per_kg = models.FloatField()
     max_npr_per_kg = models.FloatField()
     avg_npr_per_kg = models.FloatField()
 
     class Meta:
-        ordering = ["-date"]
+        ordering = ["-date", "commodity"]
+        constraints = [models.UniqueConstraint(fields=["crop", "date", "market", "commodity"], name="unique_market_price")]

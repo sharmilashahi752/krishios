@@ -152,6 +152,9 @@ USE_PGVECTOR = bool(os.environ.get("POSTGRES_DB")) and env_bool("USE_PGVECTOR", 
 # The free address needs no key but is for non-commercial use only.
 WEATHER_API_URL = os.environ.get("WEATHER_API_URL", "https://api.open-meteo.com/v1/forecast")
 
+# --- Market prices (Kalimati) -----------------------------------------------
+MARKET_PRICE_URL = os.environ.get("MARKET_PRICE_URL", "https://kalimatimarket.gov.np/api/daily-prices/en")
+
 # --- Krishi Vision (PyTorch disease model) ----------------------------------
 VISION_MODEL_DIR = BASE_DIR / "ml_models"
 VISION_CONFIDENCE_THRESHOLD = float(os.environ.get("VISION_CONFIDENCE_THRESHOLD", "0.70"))

@@ -9,10 +9,11 @@ def no_gemini(settings):
 
 
 @pytest.fixture(autouse=True)
-def no_weather_calls(monkeypatch):
-    """Tests never call the weather service, and never share a cached forecast."""
+def no_outside_calls(monkeypatch):
+    """Tests never call the weather or market services, and never share a cached reply."""
     from django.core.cache import cache
 
+    from crops import market
     from weather import services
 
     def offline(url):
@@ -20,3 +21,4 @@ def no_weather_calls(monkeypatch):
 
     cache.clear()
     monkeypatch.setattr(services, "fetch_json", offline)
+    monkeypatch.setattr(market, "fetch_json", offline)

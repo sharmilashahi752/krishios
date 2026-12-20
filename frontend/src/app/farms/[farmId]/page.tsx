@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { RecordForm } from "@/components/RecordForm";
 import { Icon, type IconName } from "@/components/Icon";
+import { MarketCard } from "@/components/Market";
 import { WeatherCard } from "@/components/Weather";
 import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -125,6 +126,7 @@ export default function FarmOverview() {
       )}
 
       <WeatherCard />
+      <MarketCard />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card title={tr("Today's focus")} icon="tasks" className="lg:col-span-2" actions={<TextLink href={`${base}/tasks`}>{tr("All tasks")}</TextLink>}>

@@ -16,4 +16,5 @@ class CropAdmin(admin.ModelAdmin):
 
 @admin.register(MarketPrice)
 class MarketPriceAdmin(admin.ModelAdmin):
-    list_display = ["crop", "date", "market", "avg_npr_per_kg"]
+    list_display = ["crop", "commodity", "date", "market", "avg_npr_per_kg"]
+    list_filter = ["crop", "date"]

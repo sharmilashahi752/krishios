@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from accounts.views import MeView, OrganizationViewSet, RegisterView
-from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet
+from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, SaleViewSet,
     StockMovementViewSet, TaskViewSet,
@@ -48,6 +48,7 @@ urlpatterns = [
     path("api/dashboard/", dashboard),
     path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),
     path("api/farms/<int:farm_id>/weather/", farm_weather_view),
+    path("api/farms/<int:farm_id>/market/", farm_market_view),
     path("api/districts/", districts),
     path("api/vision/status/", model_status),
     path("api/copilot/status/", copilot_status),

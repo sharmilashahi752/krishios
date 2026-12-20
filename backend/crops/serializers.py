@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .market import headline
 from .models import Crop, MarketPrice, TaskTemplate
 
 
@@ -12,7 +13,7 @@ class TaskTemplateSerializer(serializers.ModelSerializer):
 class MarketPriceSerializer(serializers.ModelSerializer):
     class Meta:
         model = MarketPrice
-        fields = ["id", "crop", "date", "market", "min_npr_per_kg", "max_npr_per_kg", "avg_npr_per_kg"]
+        fields = ["id", "crop", "date", "market", "commodity", "min_npr_per_kg", "max_npr_per_kg", "avg_npr_per_kg"]
 
 
 class CropSerializer(serializers.ModelSerializer):
@@ -36,8 +37,10 @@ class CropSerializer(serializers.ModelSerializer):
         return None
 
     def get_latest_market_price(self, obj):
-        p = obj.market_prices.first()
-        return MarketPriceSerializer(p).data if p else None
+        """The newest day's average over the varieties, see market.headline."""
+        rows = list(obj.market_prices.all())  # prefetched, newest first
+        rows = [p for p in rows if (p.date, p.market) == (rows[0].date, rows[0].market)]
+        return {"date": rows[0].date, "market": rows[0].market, "avg_npr_per_kg": headline(rows)} if rows else None
 
     def validate_seasons(self, value):
         allowed = set(Crop.Season.values)
