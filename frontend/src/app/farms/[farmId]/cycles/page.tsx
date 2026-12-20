@@ -2,7 +2,7 @@
 import { RecordsSection } from "@/components/RecordsPage";
 import { Status, PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { area, fromHa, kg, npr, num, today, toHa, unitName } from "@/lib/format";
+import { area, day, fromHa, kg, npr, num, today, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Crop, Cycle } from "@/lib/types";
 import { td, tr, type Key } from "@/lib/i18n";
@@ -32,8 +32,8 @@ export default function CyclesPage() {
           { head: tr("Crop"), cell: (c) => <span className="font-medium">{td(c.crop_name)}</span> },
           { head: tr("Field"), cell: (c) => c.field_name ?? "–" },
           { head: tr("Area"), cell: (c) => area(c.area_ha, unit), className: "num" },
-          { head: tr("Start"), cell: (c) => c.start_date, className: "num" },
-          { head: tr("Expected end"), cell: (c) => c.expected_end_date ?? "–", className: "num" },
+          { head: tr("Start"), cell: (c) => day(c.start_date), className: "num" },
+          { head: tr("Expected end"), cell: (c) => (c.expected_end_date ? day(c.expected_end_date) : "–"), className: "num" },
           { head: tr("Planned yield"), cell: (c) => kg(c.planned_yield_kg), className: "num" },
           ...(canEdit ? [{ head: tr("Planned profit"), cell: (c: Cycle) => npr(c.planned_revenue - c.planned_cost), className: "num" }] : []),
           { head: tr("Status"), cell: (c) => <Status tone={tone[c.status as keyof typeof tone]}>{td(c.status)}</Status> },

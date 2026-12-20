@@ -7,7 +7,7 @@ import { axis, C, grid, moneyAxis, tooltip } from "@/components/charts";
 import { Alert, Badge, Button, Card, cx, Loading, PageHeader, Segmented, Select, Stat, Table, Td, TextLink } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { npr, nprShort, pct } from "@/lib/format";
+import { npr, nprShort, pct, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
 import { td, tr } from "@/lib/i18n";
@@ -140,7 +140,7 @@ function FinanceInner() {
           <Select value={planId} onChange={(e) => router.replace(`/farms/${farm.id}/finance?plan=${e.target.value}`)} className="w-auto">
             {usable.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({td(p.status)})
+                {planName(p.name)} ({td(p.status)})
               </option>
             ))}
           </Select>

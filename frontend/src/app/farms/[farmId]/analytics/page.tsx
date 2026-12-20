@@ -5,9 +5,11 @@ import { axis, C, grid, legend, moneyAxis, PALETTE, tooltip } from "@/components
 import { Icon } from "@/components/Icon";
 import { Alert, Badge, Card, cx, Loading, PageHeader, Stat, Table, Td, TextLink } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { area, kg, npr, num, pct } from "@/lib/format";
+import { area, byMonth, kg, monthLabel, planName, npr, num, pct } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import { td, tr, trx } from "@/lib/i18n";
+
+interface Month { month: string; revenue: number; expenses: number; net: number; cumulative: number }
 
 interface Side {
   revenue: number;
@@ -33,7 +35,8 @@ interface Analytics {
     avg_price: number | null;
     unsold_kg: number;
   }[];
-  monthly: { month: string; revenue: number; expenses: number; net: number; cumulative: number }[];
+  monthly: Month[];
+  monthly_bs: Month[];
   expenses_by_category: { category: string; label: string; amount: number }[];
   lessons: { crop: string; kind: string; tone: "green" | "amber" | "red"; text: string }[];
 }
@@ -45,7 +48,7 @@ export default function AnalyticsPage() {
   if (error) return <Alert>{error}</Alert>;
   if (!a) return <Loading />;
 
-  const seasonChart = a.seasons.map((s) => ({ name: s.name, "Planned profit": Math.round(s.planned.profit), "Actual profit": Math.round(s.actual.profit) }));
+  const seasonChart = a.seasons.map((s) => ({ name: planName(s.name), "Planned profit": Math.round(s.planned.profit), "Actual profit": Math.round(s.actual.profit) }));
   const yieldChart = a.crops.map((c) => ({ crop: td(c.crop), Planned: Math.round(c.planned_yield_per_ha ?? 0), Actual: Math.round(c.yield_per_ha ?? 0) }));
 
   return (
@@ -101,16 +104,16 @@ export default function AnalyticsPage() {
           </Card>
 
           <Card title={tr("Cash flow")} icon="wallet">
-            {a.monthly.length === 0 ? (
+            {byMonth(a).length === 0 ? (
               <p className="text-sm text-stone-600">{tr("No expenses or sales recorded yet.")}</p>
             ) : (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={a.monthly}>
+                  <ComposedChart data={byMonth(a)}>
                     <CartesianGrid {...grid} />
-                    <XAxis dataKey="month" {...axis} />
+                    <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
                     <YAxis {...moneyAxis} />
-                    <Tooltip {...tooltip} />
+                    <Tooltip {...tooltip} labelFormatter={(m) => monthLabel(String(m))} />
                     <Legend {...legend} />
                     <Bar dataKey="revenue" name={tr("Sales")} fill={C.brand} radius={[6, 6, 0, 0]} />
                     <Bar dataKey="expenses" name={tr("Expenses")} fill={C.amber} radius={[6, 6, 0, 0]} />
@@ -195,11 +198,11 @@ export default function AnalyticsPage() {
           </Card>
         </div>
 
-        {a.monthly.length > 1 && (
+        {byMonth(a).length > 1 && (
           <Card title={tr("Running balance")} icon="analytics">
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={a.monthly}>
+                <AreaChart data={byMonth(a)}>
                   <defs>
                     <linearGradient id="bal" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor={C.brand} stopOpacity={0.3} />
@@ -207,9 +210,9 @@ export default function AnalyticsPage() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid {...grid} />
-                  <XAxis dataKey="month" {...axis} />
+                  <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
                   <YAxis {...moneyAxis} />
-                  <Tooltip {...tooltip} />
+                  <Tooltip {...tooltip} labelFormatter={(m) => monthLabel(String(m))} />
                   <Area dataKey="cumulative" name={tr("Balance")} stroke={C.brand} strokeWidth={2} fill="url(#bal)" type="monotone" />
                 </AreaChart>
               </ResponsiveContainer>

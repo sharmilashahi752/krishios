@@ -3,7 +3,7 @@ import { RecordsSection } from "@/components/RecordsPage";
 import { PageHeader } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
-import { num, today } from "@/lib/format";
+import { day, num, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr } from "@/lib/i18n";
 
@@ -32,7 +32,7 @@ export default function ActivitiesPage() {
         canEdit={(a) => canEdit || a.recorded_by === user?.id}
         addLabel={tr("Log activity")}
         columns={[
-          { head: tr("Date"), cell: (a) => a.date, className: "num whitespace-nowrap" },
+          { head: tr("Date"), cell: (a) => day(a.date), className: "num whitespace-nowrap" },
           { head: tr("Crop"), cell: (a) => td(a.crop_name) ?? "Whole farm" },
           { head: tr("What was done"), cell: (a) => a.description },
           { head: tr("Hours"), cell: (a) => num(a.labour_hours, 1), className: "num" },

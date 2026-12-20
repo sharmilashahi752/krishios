@@ -78,6 +78,9 @@ The API address defaults to `http://localhost:8000/api`; set
 
 The **English / नेपाली** switch is at the top right of every page. Nepali text lives in
 `frontend/src/lib/i18n`: `ne.ts` for the UI, `ne-server.ts` for text the API sends.
+The Nepali version shows and asks for dates in Bikram Sambat; the database and API
+keep AD dates. The calendar table covers B.S. 2070 to 2087 (`bs.ts` and
+`backend/config/bikram_sambat.py`); dates outside it are shown in AD.
 
 ### 3. Turn on the AI features
 
@@ -125,7 +128,7 @@ cd backend
 pytest
 ```
 
-66 tests: the optimizer against hand-solved problems and 20 random problems;
+82 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model

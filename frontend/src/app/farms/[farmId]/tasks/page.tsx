@@ -6,7 +6,7 @@ import { Status, Button, cx, PageHeader, Select } from "@/components/ui";
 import { patch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
-import { today } from "@/lib/format";
+import { day, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Member, Task } from "@/lib/types";
 import { useCycleOptions } from "@/lib/useCycles";
@@ -65,7 +65,7 @@ export default function TasksPage() {
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                   <Status tone={tone[t.status]}>{STATUS.filter((s) => s.value === t.status).map((s) => tr(s.label))}</Status>
                   <span className={cx("num", t.status !== "done" && isPast(t.due_date) && "font-medium text-red-700")}>
-                    {t.due_date ? tr("Due {date}", { date: t.due_date }) : tr("No due date")}
+                    {t.due_date ? tr("Due {date}", { date: day(t.due_date) }) : tr("No due date")}
                   </span>
                   <span>{t.assigned_to_name ?? tr("Anyone")}</span>
                 </div>

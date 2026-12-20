@@ -4,7 +4,7 @@ import { useState } from "react";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Badge, PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { npr, num, today } from "@/lib/format";
+import { day, npr, num, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr, type Key } from "@/lib/i18n";
@@ -89,7 +89,7 @@ export default function InventoryPage() {
           canAdd={canEdit && (items?.length ?? 0) > 0}
           addLabel={tr("Record stock in/out")}
           columns={[
-            { head: tr("Date"), cell: (m) => m.date, className: "num" },
+            { head: tr("Date"), cell: (m) => day(m.date), className: "num" },
             { head: tr("Item"), cell: (m) => m.item_name },
             { head: tr("Movement"), cell: (m) => (m.kind === "in" ? <Badge tone="green">{tr("In")}</Badge> : m.kind === "out" ? <Badge tone="amber">{tr("Out")}</Badge> : <Badge>{tr("Adjust")}</Badge>) },
             { head: tr("Quantity"), cell: (m) => `${num(m.quantity, 2)} ${td(m.unit)}`, className: "num" },

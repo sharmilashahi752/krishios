@@ -810,6 +810,9 @@ export const ne = {
   "These are today's prices. You will sell months later, so also test a lower price with the slider above.": "यी आजका मूल्य हुन्। तपाईंले केही महिनापछि बेच्नुहुन्छ, त्यसैले माथिको स्लाइडरबाट कम मूल्यमा पनि जाँच्नुहोस्।",
   "Kalimati {price}, {date}": "कालीमाटी {price}, {date}",
   ", {n}% of Kalimati prices": ", कालीमाटी मूल्यको {n}%",
+  Month: "महिना",
+  Year: "साल",
+  "{date} AD": "ई.सं. {date}",
 } as const;
 
 export type Key = keyof typeof ne;

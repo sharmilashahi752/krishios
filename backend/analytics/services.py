@@ -4,6 +4,7 @@ from collections import defaultdict
 from django.db.models import Sum
 from django.utils import timezone
 
+from config import bikram_sambat
 from diary.models import CropCycle, Expense, Harvest, Sale, Task
 from diary.reports import cycle_rows
 from planner.models import Plan
@@ -102,12 +103,13 @@ def lessons(crops):
     return tips
 
 
-def monthly_cashflow(farm):
+def monthly_cashflow(farm, month=lambda d: d.strftime("%Y-%m")):
+    """Money per month, oldest first. `month` turns a date into its month key."""
     months = defaultdict(lambda: {"revenue": 0.0, "expenses": 0.0})
     for e in Expense.objects.filter(farm=farm).only("date", "amount_npr"):
-        months[e.date.strftime("%Y-%m")]["expenses"] += float(e.amount_npr)
+        months[month(e.date)]["expenses"] += float(e.amount_npr)
     for s in Sale.objects.filter(cycle__farm=farm).only("date", "quantity_kg", "price_npr_per_kg"):
-        months[s.date.strftime("%Y-%m")]["revenue"] += s.amount_npr
+        months[month(s.date)]["revenue"] += s.amount_npr
     out, running = [], 0.0
     for m, v in sorted(months.items()):
         running += v["revenue"] - v["expenses"]
@@ -143,6 +145,7 @@ def farm_analytics(farm):
         "seasons": seasons,
         "crops": crops,
         "monthly": monthly_cashflow(farm),
+        "monthly_bs": monthly_cashflow(farm, bikram_sambat.month_key),
         "expenses_by_category": by_cat,
         "lessons": lessons(crops),
         "generated_at": timezone.now(),

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Status, Button, Card, Loading, PageHeader, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { area, npr } from "@/lib/format";
+import { area, day, npr, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
 import { td, tr } from "@/lib/i18n";
@@ -31,9 +31,9 @@ export default function PlansPage() {
           <Table head={[tr("Plan"), tr("Season"), tr("Start"), tr("Land"), tr("Expected profit"), tr("Status"), ""]} empty={plans.length === 0}>
             {plans.map((p) => (
               <tr key={p.id}>
-                <Td className="font-medium">{p.name}</Td>
+                <Td className="font-medium">{planName(p.name)}</Td>
                 <Td className="capitalize">{td(p.season)}</Td>
-                <Td className="num">{p.start_date}</Td>
+                <Td className="num">{day(p.start_date)}</Td>
                 <Td className="num">{area(p.land_ha, unit)}</Td>
                 <Td className="num">{npr(p.expected_profit)}</Td>
                 <Td>

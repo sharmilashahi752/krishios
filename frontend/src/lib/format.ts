@@ -1,3 +1,4 @@
+import { BS_FIRST_YEAR, BS_MONTHS, bsLabel } from "./bs";
 import { getLang, td, tr, type Key } from "./i18n";
 
 // Land units used in Nepal, in hectares.
@@ -35,24 +36,26 @@ export function num(v: number | null | undefined, digits = 0) {
 
 export const kg = (v: number | null | undefined, digits = 0) => tr("{n} kg", { n: num(v, digits) });
 
-// Written out because Chrome ships no Nepali date formats and falls back to English.
-const NE_MONTHS = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
-const neDate = (d: Date) => `${d.getDate()} ${NE_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+// The Nepali version shows dates in Bikram Sambat. They are stored and sent as AD.
+const isoDay = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 /** Dates from the API (ISO timestamps), in the reader's language. */
 export function shortDate(iso: string) {
   const d = new Date(iso);
-  return getLang() === "ne" ? neDate(d) : d.toLocaleDateString();
+  return getLang() === "ne" ? bsLabel(isoDay(d)) : d.toLocaleDateString();
 }
 
 export function dateTime(iso: string) {
   const d = new Date(iso);
-  if (getLang() === "ne") return `${neDate(d)}, ${d.toLocaleTimeString("en-GB", { timeStyle: "short" })}`;
+  if (getLang() === "ne") return `${bsLabel(isoDay(d))}, ${d.toLocaleTimeString("en-GB", { timeStyle: "short" })}`;
   return d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
 const NE_DAYS = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
 const localDay = (date: string) => new Date(`${date}T00:00`); // without a time, JS reads the date as UTC
+
+/** A plain "YYYY-MM-DD" date in full: unchanged in English, "5 पुस 2083" in Nepali. */
+export const day = (date: string) => (getLang() === "ne" ? bsLabel(date) : date);
 
 /** Weekday of a plain "YYYY-MM-DD" date. */
 export function weekday(date: string) {
@@ -62,13 +65,26 @@ export function weekday(date: string) {
 
 /** "21 Dec" of a plain "YYYY-MM-DD" date. */
 export function dayMonth(date: string) {
-  const d = localDay(date);
-  return getLang() === "ne" ? `${d.getDate()} ${NE_MONTHS[d.getMonth()]}` : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return getLang() === "ne" ? bsLabel(date, false) : localDay(date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+/** The API groups money by AD month and by B.S. month; pick the reader's calendar. */
+export const byMonth = <T,>(r: { monthly: T[]; monthly_bs: T[] }) => (getLang() === "ne" ? r.monthly_bs : r.monthly);
+
+/** Label of a "YYYY-MM" month from byMonth(). */
+export function monthLabel(key: string) {
+  const [y, m] = key.split("-").map(Number);
+  return getLang() === "ne" && y >= BS_FIRST_YEAR ? `${BS_MONTHS[m - 1]} ${y}` : key;
+}
+
+/** Plans saved without a name are called "Winter plan 2026-12-20" by the API. */
+export function planName(name: string) {
+  const m = getLang() === "ne" && /^(Winter|Spring|Summer) plan (\d{4}-\d\d-\d\d)$/.exec(name);
+  return m ? `${td(m[1].toLowerCase())} योजना ${bsLabel(m[2])}` : name;
 }
 
 export function today() {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return isoDay(new Date());
 }
 
 export const SEASONS: { value: string; label: Key }[] = [

@@ -6,7 +6,7 @@ import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
 import { del, post, upload } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { dateTime, diseaseName, labelize, pct, shortDate } from "@/lib/format";
+import { dateTime, day, diseaseName, labelize, pct, shortDate } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Crop, Disease, Inspection } from "@/lib/types";
 import { useCycleOptions } from "@/lib/useCycles";
@@ -285,7 +285,7 @@ export default function VisionPage() {
                 <option value="">{tr("Not linked")}</option>
                 {active.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {td(c.crop_name)} – {c.start_date}
+                    {td(c.crop_name)} – {day(c.start_date)}
                     {c.field_name ? ` (${c.field_name})` : ""}
                   </option>
                 ))}

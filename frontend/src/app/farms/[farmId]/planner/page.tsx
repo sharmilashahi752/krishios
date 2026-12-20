@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { DateInput } from "@/components/DateInput";
 import type { FarmMarket } from "@/components/Market";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
@@ -191,7 +192,7 @@ export default function PlannerPage() {
                 </Select>
             </Label>
             <Label label={tr("Start date")}>
-              <Input type="date" value={form.start_date} onChange={set("start_date")} />
+              <DateInput value={form.start_date} required onChange={(d) => setForm({ ...form, start_date: d })} />
             </Label>
             <Label label={tr("Land to plant ({unit})", { unit: unitLabel })} hint={tr("Your fields total {total} {unit}, {irrigated} irrigated.", { total: fromHa(farm.total_area_ha, unit).toFixed(2), unit: unitLabel, irrigated: fromHa(farm.irrigated_area_ha, unit).toFixed(2) })}>
               <Input type="number" step="any" min="0" value={form.land} onChange={set("land")} />

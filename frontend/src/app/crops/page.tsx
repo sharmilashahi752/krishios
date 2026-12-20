@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { Alert, Badge, Button, Card, Loading, Modal, PageHeader, Table, Td } from "@/components/ui";
 import { patch, post } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
-import { npr, num } from "@/lib/format";
+import { day, npr, num } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Crop } from "@/lib/types";
 import { getLang, td, tr } from "@/lib/i18n";
@@ -51,7 +51,7 @@ export default function CropsPage() {
                   <Td>
                     {c.reviewed ? <Badge tone="green">{tr("reviewed")}</Badge> : <Badge tone="amber">{tr("not reviewed")}</Badge>}
                     <div className="mt-1 max-w-48 text-xs text-stone-500">
-                      {c.source_date ? `${c.source_date} · ` : ""}
+                      {c.source_date ? `${day(c.source_date)} · ` : ""}
                       {c.source}
                     </div>
                   </Td>

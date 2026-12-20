@@ -186,7 +186,7 @@ class FarmTools:
                   "data": {"title": title[:150], "due_date": due_date or None, "crop": crop or None},
                   "summary": f"Add task “{title}”" + (f" due {due_date}" if due_date else "")}
         self.actions.append(action)
-        return {"proposed": True, "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
+        return {"proposed": True, "due_date": due_date or None, "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
 
     def propose_expense(self, amount_npr: float, category: str, description: str = "", crop: str = "", date: str = ""):
         if self.role not in EDITORS:
@@ -198,18 +198,21 @@ class FarmTools:
                            "crop": crop or None, "date": date or str(timezone.localdate())},
                   "summary": f"Record expense NPR {float(amount_npr):,.0f} ({category})" + (f" for {crop}" if crop else "")}
         self.actions.append(action)
-        return {"proposed": True, "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
+        return {"proposed": True, "date": action["data"]["date"], "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
 
     # ------------------------------------------------------------ registry
     def run(self, name, args):
         fn = getattr(self, name, None) if name in TOOL_NAMES else None
         if fn is None:
             return {"error": f"Unknown tool {name}"}
+        args = dict(args or {})
+        if args.get("crop"):  # in a Nepali chat the model may send the Nepali name
+            args["crop"] = Crop.objects.filter(name_ne=args["crop"].strip()).values_list("name", flat=True).first() or args["crop"]
         try:
-            result = fn(**(args or {}))
+            result = fn(**args)
         except TypeError as e:
             result = {"error": f"Bad arguments: {e}"}
-        self.calls.append({"tool": name, "args": args or {}, "label": TOOL_LABELS.get(name, name)})
+        self.calls.append({"tool": name, "args": args, "label": TOOL_LABELS.get(name, name)})
         return result
 
 

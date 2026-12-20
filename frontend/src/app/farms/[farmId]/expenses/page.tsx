@@ -2,7 +2,7 @@
 import { RecordsSection } from "@/components/RecordsPage";
 import { PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { npr, today } from "@/lib/format";
+import { day, npr, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr, type Key } from "@/lib/i18n";
 
@@ -40,7 +40,7 @@ export default function ExpensesPage() {
         canAdd={canEdit}
         addLabel={tr("Add expense")}
         columns={[
-          { head: tr("Date"), cell: (e) => e.date, className: "num whitespace-nowrap" },
+          { head: tr("Date"), cell: (e) => day(e.date), className: "num whitespace-nowrap" },
           { head: tr("Category"), cell: (e) => td(e.category_label) },
           { head: tr("Crop"), cell: (e) => td(e.crop_name) ?? <span className="text-stone-400">{tr("Whole farm")}</span> },
           { head: tr("Description"), cell: (e) => td(e.description) || "–" },

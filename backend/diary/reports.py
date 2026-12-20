@@ -4,6 +4,7 @@ from collections import defaultdict
 from django.db.models import Sum
 from django.utils import timezone
 
+from config import bikram_sambat
 from .models import CropCycle, Expense, Harvest, InventoryItem, Sale, Task
 
 
@@ -66,14 +67,17 @@ def farm_report(farm, plan_id=None):
     ]
     unallocated = _f(Expense.objects.filter(farm=farm, cycle__isnull=True).aggregate(s=Sum("amount_npr"))["s"])
 
-    monthly = defaultdict(lambda: {"revenue": 0.0, "expenses": 0.0})
-    for e in expenses:
-        monthly[e.date.strftime("%Y-%m")]["expenses"] += float(e.amount_npr)
     sales = Sale.objects.filter(cycle__farm=farm)
     if plan_id:
         sales = sales.filter(cycle__plan_item__plan_id=plan_id)
-    for s in sales:
-        monthly[s.date.strftime("%Y-%m")]["revenue"] += s.amount_npr
+
+    def by_month(key):
+        months = defaultdict(lambda: {"revenue": 0.0, "expenses": 0.0})
+        for e in expenses:
+            months[key(e.date)]["expenses"] += float(e.amount_npr)
+        for s in sales:
+            months[key(s.date)]["revenue"] += s.amount_npr
+        return [{"month": m, **v} for m, v in sorted(months.items())]
 
     return {
         "farm": farm.id,
@@ -83,7 +87,8 @@ def farm_report(farm, plan_id=None):
                    "profit_variance": actual["profit"] - planned["profit"]},
         "expenses_by_category": by_category,
         "unallocated_expenses": unallocated if not plan_id else None,
-        "monthly": [{"month": m, **v} for m, v in sorted(monthly.items())],
+        "monthly": by_month(lambda d: d.strftime("%Y-%m")),
+        "monthly_bs": by_month(bikram_sambat.month_key),
         "note": "Actual profit uses recorded sales minus expenses linked to each crop cycle. "
                 "Farm-wide expenses not linked to a crop are listed separately.",
     }

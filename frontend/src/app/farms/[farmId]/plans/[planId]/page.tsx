@@ -6,7 +6,7 @@ import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Badge, Button, Card, Label, Loading, Modal, PageHeader, Select, TextLink } from "@/components/ui";
 import { del, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { area, npr, num } from "@/lib/format";
+import { area, day, npr, num, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
 import { td, tr, trx } from "@/lib/i18n";
@@ -47,7 +47,7 @@ export default function PlanDetail() {
   return (
     <>
       <PageHeader
-        title={plan.name}
+        title={planName(plan.name)}
         subtitle={
           <>
             <Badge tone={plan.status === "approved" ? "green" : plan.status === "archived" ? "amber" : "stone"}>{td(plan.status)}</Badge>{" "}
@@ -55,7 +55,7 @@ export default function PlanDetail() {
               plan.approved_by_name
                 ? "{season} season from {date}. Limits: {limits}. Made by {name}, approved by {approver}."
                 : "{season} season from {date}. Limits: {limits}. Made by {name}.",
-              { season: <span className="capitalize">{td(plan.season)}</span>, date: plan.start_date, limits, name: plan.created_by_name ?? "–", approver: plan.approved_by_name },
+              { season: <span className="capitalize">{td(plan.season)}</span>, date: day(plan.start_date), limits, name: plan.created_by_name ?? "–", approver: plan.approved_by_name },
             )}
           </>
         }
@@ -109,7 +109,7 @@ export default function PlanDetail() {
 
       <Modal open={approving} onClose={() => setApproving(false)} title={tr("Approve this plan")}>
         <p className="mb-4 text-sm text-stone-600">
-          {tr("Approving creates a crop cycle for each crop below, with a standard task list starting {date}. You can choose a field for each crop now or later.", { date: plan.start_date })}
+          {tr("Approving creates a crop cycle for each crop below, with a standard task list starting {date}. You can choose a field for each crop now or later.", { date: day(plan.start_date) })}
         </p>
         <div className="space-y-3">
           {planted.map((i) => (

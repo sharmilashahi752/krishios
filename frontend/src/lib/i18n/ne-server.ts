@@ -1,5 +1,6 @@
 // Nepali for text the Django API sends in English: statuses, seeded crops, tasks
 // and diseases, and messages. Anything not listed here is shown as it arrived.
+import { bsLabel } from "../bs";
 import { ne } from "./ne";
 
 const CHEM_EN =
@@ -375,7 +376,7 @@ export const nePatterns: [RegExp, Translate][] = [
   [/^Your role \((\w+)\) cannot do this\.$/, ([role], td) => `तपाईंको भूमिका (${td(role)}) ले यो गर्न मिल्दैन।`],
   [/^The password is too similar to the (.+)\.$/, () => "पासवर्ड तपाईंको नाम वा इमेलसँग धेरै मिल्छ।"],
 
-  [/^Add task “(.+?)”(?: due (\S+))?$/, ([title, due], td) => `काम थप्ने: “${td(title)}”${due ? `, म्याद ${due}` : ""}`],
+  [/^Add task “(.+?)”(?: due (\S+))?$/, ([title, due], td) => `काम थप्ने: “${td(title)}”${due ? `, म्याद ${bsLabel(due)}` : ""}`],
   [/^Record expense NPR (\S+) \((\w+)\)(?: for (.+))?$/, ([n, cat, crop], td) => `खर्च राख्ने: रु ${n} (${EXPENSE_NAMES[cat] ?? td(cat)})${crop ? `, ${td(crop)}` : ""}`],
 ];
 

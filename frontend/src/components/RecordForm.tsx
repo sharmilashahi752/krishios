@@ -3,6 +3,7 @@
 // repeating the same input code.
 import { useState, type FormEvent } from "react";
 
+import { DateInput } from "./DateInput";
 import { Alert, Button, Input, Label, Select, Textarea } from "./ui";
 import { tr } from "@/lib/i18n";
 
@@ -83,6 +84,8 @@ export function RecordForm({
               </Select>
             ) : f.type === "textarea" ? (
               <Textarea rows={3} value={(v as string) ?? ""} required={f.required} onChange={(e) => set(f.name, e.target.value)} />
+            ) : f.type === "date" ? (
+              <DateInput value={(v as string) ?? ""} required={f.required} onChange={(d) => set(f.name, d)} />
             ) : (
               <Input
                 type={f.type ?? "text"}

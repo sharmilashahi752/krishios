@@ -122,6 +122,9 @@ def test_full_season_plan_vs_actual(farm_setup):
     assert row["variance"]["profit"] == pytest.approx(2000 - row["planned"]["profit"])
     assert rep["totals"]["planned"]["profit"] == pytest.approx(plan["expected_profit"])
     full = o.get(f"/api/farms/{fid}/report/").data
+    for key in ("revenue", "expenses"):
+        assert sum(m[key] for m in full["monthly_bs"]) == pytest.approx(sum(m[key] for m in full["monthly"]))
+    assert all(m["month"].startswith("20") and int(m["month"][:4]) >= 2080 for m in full["monthly_bs"])
     assert full["unallocated_expenses"] == pytest.approx(5000)
 
     # approved plans cannot be deleted or approved twice

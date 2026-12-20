@@ -222,3 +222,15 @@ def test_copilot_falls_back_to_backup_model():
     assert resp == "answer" and asked == ["main", "backup"] and left == ["backup"]
     with pytest.raises(RuntimeError):
         _generate(Client(), ["main"], [], None)
+
+
+def test_copilot_accepts_nepali_crop_names(approved):
+    from copilot.tools import FarmTools
+    from crops.models import Crop
+    from farms.models import Farm
+
+    farm = Farm.objects.get(id=approved["farm"])
+    tools = FarmTools(None, farm, "owner")
+    crop = Crop.objects.exclude(name_ne="").first()
+    tools.run("propose_task", {"title": "x", "due_date": "2027-01-24", "crop": crop.name_ne})
+    assert tools.actions[0]["data"]["crop"] == crop.name

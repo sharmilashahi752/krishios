@@ -10,7 +10,7 @@ import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Statu
 import { useAuth } from "@/lib/auth";
 import { del, patch, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { area, fromHa, kg, labelize, npr, num, pct, toHa, unitName } from "@/lib/format";
+import { area, day, fromHa, kg, labelize, npr, num, pct, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Field } from "@/lib/types";
 import { td, tr, trx, type Key } from "@/lib/i18n";
@@ -144,7 +144,7 @@ export default function FarmOverview() {
                     {t.crop && <span className="text-stone-500"> · {td(t.crop)}</span>}
                   </span>
                   {t.assigned_to && <Badge>{t.assigned_to}</Badge>}
-                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? tr("overdue {date}", { date: t.due_date ?? "" }) : tr("today")}</span>
+                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? tr("overdue {date}", { date: t.due_date ? day(t.due_date) : "" }) : tr("today")}</span>
                 </li>
               ))}
             </ul>

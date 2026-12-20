@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 
 import { Alert, Card, cx, Loading, PageHeader, Select, Stat, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { area, kg, npr, nprShort, num } from "@/lib/format";
+import { area, byMonth, day, kg, monthLabel, npr, nprShort, num, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
 import { td, tr } from "@/lib/i18n";
@@ -27,6 +27,7 @@ interface Report {
   expenses_by_category: { category: string; label: string; amount: number }[];
   unallocated_expenses: number | null;
   monthly: { month: string; revenue: number; expenses: number }[];
+  monthly_bs: { month: string; revenue: number; expenses: number }[];
   note: string;
 }
 
@@ -54,7 +55,7 @@ function ReportInner() {
             <option value="">{tr("All crop cycles")}</option>
             {plans?.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {planName(p.name)}
               </option>
             ))}
           </Select>
@@ -96,7 +97,7 @@ function ReportInner() {
                   <Td className="font-medium">
                     {td(c.crop)}
                     <div className="text-xs font-normal text-stone-500">
-                      {c.start_date} · {td(c.status)}
+                      {day(c.start_date)} · {td(c.status)}
                     </div>
                   </Td>
                   <Td className="num whitespace-nowrap">{area(c.area_ha, unit)}</Td>
@@ -163,11 +164,11 @@ function ReportInner() {
             <Card title={tr("Money in and out by month")}>
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={r.monthly} margin={{ left: 20 }}>
+                  <BarChart data={byMonth(r)} margin={{ left: 20 }}>
                     <CartesianGrid stroke="#ebebea" strokeDasharray="4 4" vertical={false} />
-                    <XAxis dataKey="month" fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} />
+                    <XAxis dataKey="month" tickFormatter={monthLabel} fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} />
                     <YAxis fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} tickFormatter={(v) => nprShort(v)} />
-                    <Tooltip formatter={(v) => npr(Number(v))} cursor={{ fill: "#f6f6f5" }} contentStyle={{ borderRadius: 12, border: "1px solid #ebebea", boxShadow: "0 8px 24px -12px rgba(0,0,0,.2)" }} />
+                    <Tooltip labelFormatter={(m) => monthLabel(String(m))} formatter={(v) => npr(Number(v))} cursor={{ fill: "#f6f6f5" }} contentStyle={{ borderRadius: 12, border: "1px solid #ebebea", boxShadow: "0 8px 24px -12px rgba(0,0,0,.2)" }} />
                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13 }} formatter={(v) => <span style={{ color: "#57534e" }}>{v}</span>} />
                     <Bar dataKey="revenue" name={tr("Sales")} fill="#1fa65c" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="expenses" name={tr("Expenses")} fill="#f5b544" radius={[6, 6, 0, 0]} />

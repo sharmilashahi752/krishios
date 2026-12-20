@@ -3,12 +3,15 @@
 Without GEMINI_API_KEY the assistant still works in "offline" mode: it picks
 tools by keywords and answers with the retrieved passages and farm figures,
 clearly labelled, so the system can be demonstrated without internet."""
+import datetime as dt
 import json
 import logging
 import re
 
 from django.conf import settings
 from django.utils import timezone
+
+from config import bikram_sambat
 
 from .models import Message
 from .rag import gemini_client
@@ -30,17 +33,40 @@ Rules:
 - Reply in the same language as the user's latest message: English question -> English answer, Nepali question -> Nepali answer. Being in Nepal does not mean the answer should be in Nepali. Be short, practical and friendly. Use bullet points for steps.
 - Disease identification from a description is uncertain: suggest a photo in Krishi Vision and an expert visit for serious cases."""
 
+BS_RULES = """
+- This farmer uses the Bikram Sambat (B.S.) calendar. Today is {today_bs}. Write every date in B.S., as given in the tool results after the AD date, and leave the AD date out.
+- Tools take AD dates (YYYY-MM-DD). To turn a B.S. date into AD, count from the first day of its month (day 5 is 4 days later): {months}."""
 
-def _system(tools: FarmTools):
+
+def _nepali(text):
+    return bool(re.search(r"[\u0900-\u097F]", text))
+
+
+def _add_bs(text):
+    """Put the B.S. date after every AD date, so the model never has to convert one."""
+    def label(m):
+        try:
+            return f"{m[0]} ({bikram_sambat.label(dt.date.fromisoformat(m[0]))})"
+        except ValueError:
+            return m[0]
+    return re.sub(r"\b\d{4}-\d\d-\d\d\b", label, text)
+
+
+def _system(tools: FarmTools, nepali=False):
     from farms.models import LAND_UNITS_HA
 
     f, u = tools.farm, tools.user
     unit = f.preferred_land_unit
-    return SYSTEM.format(
-        today=timezone.localdate().isoformat(), name=u.first_name or u.username, role=tools.role, farm=f.name,
+    today = timezone.localdate()
+    text = SYSTEM.format(
+        today=today.isoformat(), name=u.first_name or u.username, role=tools.role, farm=f.name,
         location=", ".join(x for x in (f.municipality, f.district) if x) or "Nepal", unit=unit,
         unit_per_ha=1 / LAND_UNITS_HA.get(unit, 1),
     )
+    if nepali:
+        text += BS_RULES.format(today_bs=bikram_sambat.label(today), months=", ".join(
+            f"1 {name} = {start}" for start, name in bikram_sambat.month_starts(today)))
+    return text
 
 
 def _history(conversation, limit=12):
@@ -48,8 +74,9 @@ def _history(conversation, limit=12):
     return msgs
 
 
-def _json(o):
-    return json.loads(json.dumps(o, default=str))
+def _json(o, nepali=False):
+    text = json.dumps(o, default=str)
+    return json.loads(_add_bs(text) if nepali else text)
 
 
 GEMINI_TIMEOUT_MS = 25_000
@@ -73,12 +100,13 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
     from google.genai import types
 
     client = gemini_client()
+    nepali = _nepali(text)
     contents = []
     for m in _history(conversation):
         contents.append(types.Content(role="user" if m.role == "user" else "model", parts=[types.Part.from_text(text=m.content)]))
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=text)]))
     config = types.GenerateContentConfig(
-        system_instruction=_system(tools),
+        system_instruction=_system(tools, nepali),
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.3,
@@ -95,7 +123,7 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
         parts = []
         for c in calls:
             result = tools.run(c.name, dict(c.args or {}))
-            parts.append(types.Part.from_function_response(name=c.name, response={"result": _json(result)}))
+            parts.append(types.Part.from_function_response(name=c.name, response={"result": _json(result, nepali)}))
         contents.append(types.Content(role="user", parts=parts))
     return "I looked up a lot of data but could not finish. Please ask a narrower question."
 
