@@ -14,6 +14,7 @@ from planner.views import PlanViewSet
 from analytics.views import dashboard, farm_analytics_view
 from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
 from vision.views import DiseaseViewSet, InspectionViewSet, model_status
+from weather.views import districts, farm_weather_view
 from accounts.views import platform_stats
 
 router = DefaultRouter()
@@ -46,6 +47,8 @@ urlpatterns = [
     path("api/land-units/", land_units),
     path("api/dashboard/", dashboard),
     path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),
+    path("api/farms/<int:farm_id>/weather/", farm_weather_view),
+    path("api/districts/", districts),
     path("api/vision/status/", model_status),
     path("api/copilot/status/", copilot_status),
     path("api/copilot/search/", knowledge_search),

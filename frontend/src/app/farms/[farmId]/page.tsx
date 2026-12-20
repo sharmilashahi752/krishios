@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { RecordForm } from "@/components/RecordForm";
 import { Icon, type IconName } from "@/components/Icon";
+import { WeatherCard } from "@/components/Weather";
 import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { del, patch, post } from "@/lib/api";
@@ -122,6 +123,8 @@ export default function FarmOverview() {
           {s.low_stock.length > 0 && <Alert tone="amber">{tr("Low stock: {items}", { items: s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${td(i.unit)})`).join(", ") })}</Alert>}
         </div>
       )}
+
+      <WeatherCard />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card title={tr("Today's focus")} icon="tasks" className="lg:col-span-2" actions={<TextLink href={`${base}/tasks`}>{tr("All tasks")}</TextLink>}>

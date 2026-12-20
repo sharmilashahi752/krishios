@@ -247,6 +247,7 @@ export const neServer: Record<string, string> = {
   // Copilot steps
   "Read farm overview": "फार्मको विवरण हेरियो",
   "Checked tasks": "काम हेरियो",
+  "Checked weather": "मौसम हेरियो",
   "Checked expenses": "खर्च हेरियो",
   "Checked crop profitability": "बालीको नाफा हेरियो",
   "Checked season budget": "सिजनको बजेट हेरियो",

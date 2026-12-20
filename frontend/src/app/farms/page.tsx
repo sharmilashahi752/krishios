@@ -9,6 +9,7 @@ import { Badge, Button, Loading, Modal, PageHeader } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { area, LAND_UNITS } from "@/lib/format";
+import { useDistricts } from "@/lib/districts";
 import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
 import { td, tr } from "@/lib/i18n";
@@ -17,6 +18,7 @@ export default function FarmsPage() {
   const user = useRequireUser();
   const { data: farms, reload } = useFetch<Farm[]>(user ? "/farms/" : null);
   const [open, setOpen] = useState(false);
+  const districts = useDistricts(open);
   const ownerOrgs = user?.memberships?.filter((m) => m.role === "owner") ?? [];
 
   return (
@@ -70,12 +72,12 @@ export default function FarmsPage() {
             fields={[
               { name: "organization", label: tr("Farm business"), type: "select", required: true, options: ownerOrgs.map((m) => ({ value: m.organization, label: m.organization_name })) },
               { name: "name", label: tr("Farm name"), required: true },
-              { name: "district", label: tr("District") },
+              { name: "district", label: tr("District"), type: "select", options: districts ?? [], hint: tr("Used for the weather forecast.") },
               { name: "municipality", label: tr("Municipality") },
               { name: "preferred_land_unit", label: tr("Land unit you use"), type: "select", required: true, options: Object.entries(LAND_UNITS).filter(([k]) => k !== "aana").map(([k, v]) => ({ value: k, label: tr(v.label) })) },
             ]}
             initial={{ organization: ownerOrgs[0]?.organization, preferred_land_unit: "ropani" }}
-            onSubmit={(v) => post("/farms/", v)}
+            onSubmit={(v) => post("/farms/", { ...v, district: v.district ?? "" })}
             onDone={() => {
               setOpen(false);
               reload();

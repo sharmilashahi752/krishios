@@ -28,7 +28,12 @@ interface NavGroup {
 
 // The six KrishiOS modules: Decide, Finance, Manage, Vision, Copilot, Analytics.
 const FARM_GROUPS: NavGroup[] = [
-  { items: [{ href: "", label: "Dashboard", icon: "dashboard" }] },
+  {
+    items: [
+      { href: "", label: "Dashboard", icon: "dashboard" },
+      { href: "/weather", label: "Weather", icon: "cloudSun" },
+    ],
+  },
   {
     title: "Krishi Decide",
     icon: "decide",

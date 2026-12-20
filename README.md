@@ -18,6 +18,15 @@ Final-year project, B.Tech IT, Lumbini Technological University.
 | **Krishi Copilot** | Retrieval-augmented assistant: Gemini with function calling over read-only farm tools (tasks, expenses, profitability, budget, stock, sales, disease checks) and hybrid search (vector + BM25) over shared and private documents, with citations. It can *propose* a task or expense; nothing is saved until the user presses Confirm. | `backend/copilot` |
 | **Krishi Analytics** | Season-by-season planned vs actual profit, crop ranking by profit per hectare, yield per hectare vs plan, monthly cash flow and running balance, expense breakdown, and plain-language lessons for the next plan. | `backend/analytics` |
 
+**Weather.** Each farm gets a seven-day forecast for its district and warnings for
+the crops it is growing: heavy rain, cold nights, late blight weather (Hutton
+Criteria), heat, dry weeks, dry calm days, and tasks such as fertilizer or harvest
+that fall on a rainy day. The limits are in `backend/weather/services.py` and still
+need an agronomist's review. Forecasts come from [Open-Meteo](https://open-meteo.com/)
+without a key. Its free service is **for non-commercial use only** and must be
+credited; a paid KrishiOS needs a paid plan or another source. Only the position of
+the district headquarters is sent.
+
 **Roles and tenants.** Every farm business is an organization (tenant). Owner:
 everything including people. Manager: plans, money, records, reports, knowledge
 base. Worker: sees tasks, logs activities, harvests and leaf photos, cannot see
@@ -108,20 +117,21 @@ cd backend
 pytest
 ```
 
-47 tests: the optimizer against hand-solved problems and 20 random problems;
+59 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model
 result, private photo access, feedback roles, quality checks); Copilot (hybrid
 search, private documents, offline answers from records, worker money refusal,
-private chats, confirm-before-save actions).
+private chats, confirm-before-save actions); Weather (districts, warning limits,
+cached forecast during an outage, access).
 
 ## API overview
 
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `organizations/` (+ `members/`, `audit-log/`), `dashboard/`
-- `farms/` (+ `summary/`, `report/?plan=`, `analytics/`), `fields/`, `land-units/`
+- `farms/` (+ `summary/`, `report/?plan=`, `analytics/`, `weather/`), `fields/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
@@ -134,7 +144,7 @@ All under `/api/`, JWT auth (`POST /api/auth/token/`).
 ```
 backend/   Django project (config/) and apps:
            accounts, farms, crops, planner (Decide + Finance), diary (Manage),
-           analytics, vision, copilot
+           analytics, vision, copilot, weather
            ml_models/  trained disease model goes here
 frontend/  Next.js app router pages under src/app, shared UI in src/components
 ml/        disease model training script and Colab notebook

@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "analytics",
     "vision",
     "copilot",
+    "weather",
 ]
 
 MIDDLEWARE = [
@@ -146,6 +147,10 @@ GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flas
 GEMINI_EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 # pgvector is used when running on PostgreSQL with the extension installed.
 USE_PGVECTOR = bool(os.environ.get("POSTGRES_DB")) and env_bool("USE_PGVECTOR", True)
+
+# --- Weather (Open-Meteo) ---------------------------------------------------
+# The free address needs no key but is for non-commercial use only.
+WEATHER_API_URL = os.environ.get("WEATHER_API_URL", "https://api.open-meteo.com/v1/forecast")
 
 # --- Krishi Vision (PyTorch disease model) ----------------------------------
 VISION_MODEL_DIR = BASE_DIR / "ml_models"

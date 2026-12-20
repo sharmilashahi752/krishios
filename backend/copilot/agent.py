@@ -21,7 +21,7 @@ SYSTEM = """You are Krishi Copilot, the assistant inside KrishiOS, a farm manage
 Today is {today}. You are helping {name} ({role}) on the farm "{farm}" ({location}). Land unit they use: {unit} (1 ha = {unit_per_ha:.2f} {unit}).
 
 Rules:
-- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos) call the tools. Never invent farm numbers.
+- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather) call the tools. Never invent farm numbers.
 - For farming advice (diseases, fertilizer, pests, practices) call search_knowledge first and cite passages with their [n] marker. If the knowledge base has nothing, say so and give only cautious general advice.
 - Money is in Nepali rupees; write amounts like "Rs 1,25,000". Convert hectares to {unit} when talking about land.
 - Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
@@ -103,6 +103,7 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
 # ------------------------------------------------------------------ offline
 
 INTENTS = [
+    (r"\b(weather|forecast|rain(y|ing)?|frost)\b|मौसम|वर्षा|पानी पर", "weather"),
     (r"\b(tasks?|todo|to do|schedule[d]?|tomorrow|today)\b|काम", "list_tasks"),
     (r"\b(spent|spend|spending|expenses?|costs?|kharcha)\b|खर्च", "expenses"),
     (r"\b(profit|profitable|roi|earn|earned|income)\b|नाफा", "crop_profitability"),
@@ -139,7 +140,14 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
     for pattern, tool in INTENTS:
         if re.search(pattern, t):
             used = True
-            if tool == "list_tasks":
+            if tool == "weather":
+                r = tools.run(tool, {})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append(f"**Weather in {r['district']}**")
+                    lines += [f"- {d['date']}: {d['temp_min']:.0f} to {d['temp_max']:.0f} °C, rain {d['rain_mm']:g} mm" for d in r["days"]]
+            elif tool == "list_tasks":
                 r = tools.run(tool, {"when": _when(t)})
                 lines.append(f"**Tasks ({r['filter'].replace('_', ' ')})**")
                 lines += [f"- {x['title']}" + (f" (due {x['due']})" if x["due"] else "") + (f", {x['assigned_to']}" if x["assigned_to"] else "")

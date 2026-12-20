@@ -143,6 +143,16 @@ class FarmTools:
              "confidence": round(i.confidence, 3) if i.confidence is not None else None}
             for i in Inspection.objects.filter(farm=self.farm).select_related("crop", "disease")[:10]]}
 
+    def weather(self):
+        from weather.services import farm_weather
+
+        w = farm_weather(self.farm)
+        if w["status"] == "no_district":
+            return {"error": "This farm has no known district, so there is no forecast. Choose the district on the Weather page."}
+        if w["status"] == "unavailable":
+            return {"error": "The weather service could not be reached. Try again in a few minutes."}
+        return w
+
     def search_knowledge(self, query: str):
         from . import rag
 
@@ -208,6 +218,7 @@ DECLARATIONS = [
     {"name": "inventory", "description": "Stock of seeds, fertilizer, pesticide, tools and produce, with low-stock flags.", "parameters": S()},
     {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices. Optional crop.", "parameters": S(crop=STR)},
     {"name": "disease_checks", "description": "Recent Krishi Vision leaf photo results on this farm.", "parameters": S()},
+    {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) and warnings for its crops and tasks. Covers the district headquarters, not the exact field.", "parameters": S()},
     {"name": "search_knowledge", "description": "Search agricultural guides and the farm's documents. Use for any farming advice question; cite results with their cite_as marker.",
      "parameters": {**S(query=STR), "required": ["query"]}},
     {"name": "propose_task", "description": "Propose adding a task. The user must confirm it in the app. due_date as YYYY-MM-DD.",
@@ -220,6 +231,6 @@ TOOL_LABELS = {
     "farm_overview": "Read farm overview", "list_tasks": "Checked tasks", "expenses": "Checked expenses",
     "crop_profitability": "Checked crop profitability", "budget_status": "Checked season budget",
     "check_crop_affordability": "Checked crop budget", "inventory": "Checked inventory", "sales": "Checked sales",
-    "disease_checks": "Checked disease photos", "search_knowledge": "Searched knowledge base",
+    "disease_checks": "Checked disease photos", "weather": "Checked weather", "search_knowledge": "Searched knowledge base",
     "propose_task": "Proposed a task", "propose_expense": "Proposed an expense",
 }

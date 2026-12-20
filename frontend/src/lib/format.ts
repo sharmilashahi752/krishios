@@ -51,6 +51,21 @@ export function dateTime(iso: string) {
   return d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
+const NE_DAYS = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const localDay = (date: string) => new Date(`${date}T00:00`); // without a time, JS reads the date as UTC
+
+/** Weekday of a plain "YYYY-MM-DD" date. */
+export function weekday(date: string) {
+  const d = localDay(date);
+  return getLang() === "ne" ? NE_DAYS[d.getDay()] : d.toLocaleDateString("en-GB", { weekday: "long" });
+}
+
+/** "21 Dec" of a plain "YYYY-MM-DD" date. */
+export function dayMonth(date: string) {
+  const d = localDay(date);
+  return getLang() === "ne" ? `${d.getDate()} ${NE_MONTHS[d.getMonth()]}` : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
 export function today() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
