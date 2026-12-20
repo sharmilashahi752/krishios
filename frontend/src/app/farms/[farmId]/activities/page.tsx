@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { num, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
+import { td, tr } from "@/lib/i18n";
 
 interface Activity {
   id: number;
@@ -23,25 +24,25 @@ export default function ActivitiesPage() {
   const { options } = useCycleOptions(farm.id);
   return (
     <>
-      <PageHeader title="Daily log" subtitle="What was done on the farm each day: spraying, weeding, irrigation, and how many hours it took." />
+      <PageHeader title={tr("Daily log")} subtitle={tr("What was done on the farm each day: spraying, weeding, irrigation, and how many hours it took.")} />
       <RecordsSection<Activity>
         listPath={`/activities/?farm=${farm.id}`}
         apiPath="/activities/"
         canAdd
         canEdit={(a) => canEdit || a.recorded_by === user?.id}
-        addLabel="Log activity"
+        addLabel={tr("Log activity")}
         columns={[
-          { head: "Date", cell: (a) => a.date, className: "num whitespace-nowrap" },
-          { head: "Crop", cell: (a) => a.crop_name ?? "Whole farm" },
-          { head: "What was done", cell: (a) => a.description },
-          { head: "Hours", cell: (a) => num(a.labour_hours, 1), className: "num" },
-          { head: "By", cell: (a) => a.recorded_by_name },
+          { head: tr("Date"), cell: (a) => a.date, className: "num whitespace-nowrap" },
+          { head: tr("Crop"), cell: (a) => td(a.crop_name) ?? "Whole farm" },
+          { head: tr("What was done"), cell: (a) => a.description },
+          { head: tr("Hours"), cell: (a) => num(a.labour_hours, 1), className: "num" },
+          { head: tr("By"), cell: (a) => a.recorded_by_name },
         ]}
         fields={[
-          { name: "date", label: "Date", type: "date", required: true },
-          { name: "cycle", label: "Crop cycle", type: "select", options },
-          { name: "description", label: "What was done", type: "textarea", required: true },
-          { name: "labour_hours", label: "Labour hours", type: "number" },
+          { name: "date", label: tr("Date"), type: "date", required: true },
+          { name: "cycle", label: tr("Crop cycle"), type: "select", options },
+          { name: "description", label: tr("What was done"), type: "textarea", required: true },
+          { name: "labour_hours", label: tr("Labour hours"), type: "number" },
         ]}
         newValues={() => ({ date: today() })}
         fromForm={(v) => ({ ...v, farm: farm.id, labour_hours: v.labour_hours ?? 0 })}

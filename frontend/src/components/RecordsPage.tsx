@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { del, patch, post } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
+import { tr } from "@/lib/i18n";
 
 import { RecordForm, type FieldSpec } from "./RecordForm";
 import { Button, Card, Loading, Modal, Table, Td } from "./ui";
@@ -25,7 +26,7 @@ export function RecordsSection<T extends { id: number }>({
   fromForm = (v) => v,
   canAdd,
   canEdit = () => canAdd,
-  addLabel = "Add",
+  addLabel = tr("Add"),
   actions,
   footer,
   onChange,
@@ -78,7 +79,7 @@ export function RecordsSection<T extends { id: number }>({
                 <Td className="text-right">
                   {canEdit(row) && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>
-                      Edit
+                      {tr("Edit")}
                     </Button>
                   )}
                 </Td>
@@ -88,7 +89,7 @@ export function RecordsSection<T extends { id: number }>({
           {footer?.(data)}
         </>
       )}
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? addLabel : "Edit"}>
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? addLabel : tr("Edit")}>
         {editing !== null && (
           <>
             <RecordForm
@@ -103,12 +104,12 @@ export function RecordsSection<T extends { id: number }>({
                 size="sm"
                 className="mt-2"
                 onClick={async () => {
-                  if (!confirm("Delete this record?")) return;
+                  if (!confirm(tr("Delete this record?"))) return;
                   await del(`${apiPath}${editing.id}/`);
                   done();
                 }}
               >
-                Delete
+                {tr("Delete")}
               </Button>
             )}
           </>

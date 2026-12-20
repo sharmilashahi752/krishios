@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   /* KrishiOS green: used wherever the reference design uses its accent blue. */
   --color-brand-50: #eefbf3;
@@ -38,6 +38,15 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   letter-spacing: -0.006em;
+}
+
+/* Devanagari letters join along a top line, which letter spacing would break,
+   and their vowel signs need more height than Latin text. */
+html[lang="ne"] * {
+  letter-spacing: 0;
+}
+html[lang="ne"] .leading-none {
+  line-height: 1.25;
 }
 
 .num {

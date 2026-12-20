@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
 import { Alert, Button, Input, Label } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { tr } from "@/lib/i18n";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -30,36 +32,39 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-brand-50),transparent_60%)] p-6">
+    <main className="relative flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,var(--color-brand-50),transparent_60%)] p-6">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitch />
+      </div>
       <div className="w-full max-w-[25rem]">
         <div className="mb-7 text-center">
           <Logo className="text-[1.625rem] [&_svg]:h-9 [&_svg]:w-9" />
-          <p className="mt-2 text-[0.9375rem] text-stone-500">Create your farm account. You will be its owner.</p>
+          <p className="mt-2 text-[0.9375rem] text-stone-500">{tr("Create your farm account. You will be its owner.")}</p>
         </div>
         <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-white p-7 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.18)]">
-          <Label label="Your name">
+          <Label label={tr("Your name")}>
             <Input value={form.first_name} onChange={set("first_name")} />
           </Label>
-          <Label label="Farm business name" hint="For example, Sita Vegetable Farm">
+          <Label label={tr("Farm business name")} hint={tr("For example, Sita Vegetable Farm")}>
             <Input value={form.organization_name} onChange={set("organization_name")} required />
           </Label>
-          <Label label="Username">
+          <Label label={tr("Username")}>
             <Input value={form.username} onChange={set("username")} autoComplete="username" required />
           </Label>
-          <Label label="Email (optional)">
+          <Label label={tr("Email (optional)")}>
             <Input type="email" value={form.email} onChange={set("email")} />
           </Label>
-          <Label label="Password" hint="At least 8 characters, not only numbers.">
+          <Label label={tr("Password")} hint={tr("At least 8 characters, not only numbers.")}>
             <Input type="password" value={form.password} onChange={set("password")} autoComplete="new-password" required />
           </Label>
           {error && <Alert>{error}</Alert>}
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Creating…" : "Create account"}
+            {busy ? tr("Creating…") : tr("Create account")}
           </Button>
           <p className="pt-1 text-center text-sm text-stone-500">
-            Already registered?{" "}
+            {tr("Already registered?")}{" "}
             <Link href="/login" className="font-semibold text-brand-600 hover:text-brand-700">
-              Sign in
+              {tr("Sign in")}
             </Link>
           </p>
         </form>

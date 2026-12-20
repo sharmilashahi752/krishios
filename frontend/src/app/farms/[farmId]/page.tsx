@@ -8,9 +8,10 @@ import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Statu
 import { useAuth } from "@/lib/auth";
 import { del, patch, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { area, fromHa, LAND_UNITS, npr, num, pct, toHa } from "@/lib/format";
+import { area, fromHa, kg, labelize, npr, num, pct, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Field } from "@/lib/types";
+import { td, tr, trx, type Key } from "@/lib/i18n";
 
 interface FocusTask { id: number; title: string; due_date: string | null; status: string; overdue: boolean; crop: string | null; assigned_to: string | null }
 interface Summary {
@@ -29,7 +30,7 @@ interface Summary {
   season?: { plan: number; name: string; budget: number; expected_profit: number; expected_revenue: number; spent: number; remaining: number };
 }
 
-const MODULES: { key: string; title: string; text: string; icon: IconName; href: string; editors?: boolean }[] = [
+const MODULES: { key: string; title: Key; text: Key; icon: IconName; href: string; editors?: boolean }[] = [
   { key: "decide", title: "Krishi Decide", text: "Decides what is worth growing.", icon: "decide", href: "/planner", editors: true },
   { key: "finance", title: "Krishi Finance", text: "Evaluates investment, risk and profitability.", icon: "finance", href: "/finance", editors: true },
   { key: "manage", title: "Krishi Manage", text: "Manages the entire seed-to-sale lifecycle.", icon: "manage", href: "/cycles" },
@@ -56,22 +57,22 @@ export default function FarmOverview() {
   const { user } = useAuth();
   const { data: s } = useFetch<Summary>(`/farms/${farm.id}/summary/`);
   const [editing, setEditing] = useState<Field | "new" | null>(null);
-  const unitLabel = LAND_UNITS[unit]?.label ?? unit;
+  const unitLabel = unitName(unit);
   const base = `/farms/${farm.id}`;
   const name = user?.first_name || user?.username || "";
 
   return (
     <>
       <PageHeader
-        title={`Namaste${name ? ", " + name : ""}`}
-        subtitle={`${farm.name} · ${[farm.municipality, farm.district].filter(Boolean).join(", ") || "Location not set"} · ${area(farm.total_area_ha, unit)} in ${farm.fields.length} fields (${area(farm.irrigated_area_ha, unit)} irrigated)`}
+        title={name ? tr("Namaste, {name}", { name }) : tr("Namaste")}
+        subtitle={`${farm.name} · ${[farm.municipality, farm.district].filter(Boolean).join(", ") || tr("Location not set")} · ${tr("{area} in {n} fields ({irrigated} irrigated)", { area: area(farm.total_area_ha, unit), n: farm.fields.length, irrigated: area(farm.irrigated_area_ha, unit) })}`}
         actions={
           <>
             <Link href={`${base}/vision`}>
-              <Button variant="secondary" icon="camera">Check a leaf</Button>
+              <Button variant="secondary" icon="camera">{tr("Check a leaf")}</Button>
             </Link>
             <Link href={`${base}/copilot`}>
-              <Button icon="sparkle">Ask Copilot</Button>
+              <Button icon="sparkle">{tr("Ask Copilot")}</Button>
             </Link>
           </>
         }
@@ -81,18 +82,18 @@ export default function FarmOverview() {
         <section className="mb-4 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="text-[0.8125rem] font-medium text-brand-700">Current season</div>
+              <div className="text-[0.8125rem] font-medium text-brand-700">{tr("Current season")}</div>
               <div className="mt-0.5 text-lg font-semibold">{s.season.name}</div>
-              <div className="mt-1 text-sm text-stone-500">Expected profit {npr(s.season.expected_profit)} on {npr(s.season.expected_revenue)} revenue</div>
+              <div className="mt-1 text-sm text-stone-500">{tr("Expected profit {profit} on {revenue} revenue", { profit: npr(s.season.expected_profit), revenue: npr(s.season.expected_revenue) })}</div>
             </div>
-            <TextLink href={`${base}/finance`}>Investment & risk</TextLink>
+            <TextLink href={`${base}/finance`}>{tr("Investment & risk")}</TextLink>
           </div>
           <div className="mt-4 grid gap-2">
             <div className="flex justify-between text-sm">
               <span className="text-stone-600">
-                Spent <span className="num font-semibold text-ink">{npr(s.season.spent)}</span> of {npr(s.season.budget)} budget
+                {trx("Spent {spent} of {budget} budget", { spent: <span className="num font-semibold text-ink">{npr(s.season.spent)}</span>, budget: npr(s.season.budget) })}
               </span>
-              <span className={cx("num font-medium", s.season.remaining < 0 ? "text-red-600" : "text-brand-700")}>{npr(s.season.remaining)} left</span>
+              <span className={cx("num font-medium", s.season.remaining < 0 ? "text-red-600" : "text-brand-700")}>{tr("{amount} left", { amount: npr(s.season.remaining) })}</span>
             </div>
             <Progress value={s.season.spent / (s.season.budget || 1)} tone={s.season.spent > s.season.budget ? "red" : s.season.spent > 0.85 * s.season.budget ? "amber" : "green"} />
           </div>
@@ -100,65 +101,65 @@ export default function FarmOverview() {
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon="tasks" label="Open tasks" value={s?.open_tasks ?? "–"} sub={s && `${s.due_this_week} due this week`} />
-        <Stat icon="clock" label="Overdue" value={s?.overdue_tasks ?? "–"} tone={s && s.overdue_tasks > 0 ? "bad" : undefined} />
-        <Stat icon="sprout" label="Active crop cycles" value={s?.active_cycles ?? "–"} />
-        <Stat icon="harvest" label="Harvested so far" value={s ? `${num(s.harvest_kg_total)} kg` : "–"} />
+        <Stat icon="tasks" label={tr("Open tasks")} value={s?.open_tasks ?? "–"} sub={s && tr("{n} due this week", { n: s.due_this_week })} />
+        <Stat icon="clock" label={tr("Overdue")} value={s?.overdue_tasks ?? "–"} tone={s && s.overdue_tasks > 0 ? "bad" : undefined} />
+        <Stat icon="sprout" label={tr("Active crop cycles")} value={s?.active_cycles ?? "–"} />
+        <Stat icon="harvest" label={tr("Harvested so far")} value={s ? kg(s.harvest_kg_total) : "–"} />
         {s?.money && (
           <>
-            <Stat icon="expenses" label="Total spent" value={npr(s.money.spent)} />
-            <Stat icon="wallet" label="Sales recorded" value={npr(s.money.revenue)} />
-            <Stat icon="report" label="Profit so far" value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub="Sales minus all recorded expenses" />
-            <Stat icon="vision" label="Disease alerts" value={s.disease_alerts} sub="Last 14 days" tone={s.disease_alerts > 0 ? "bad" : undefined} />
+            <Stat icon="expenses" label={tr("Total spent")} value={npr(s.money.spent)} />
+            <Stat icon="wallet" label={tr("Sales recorded")} value={npr(s.money.revenue)} />
+            <Stat icon="report" label={tr("Profit so far")} value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub={tr("Sales minus all recorded expenses")} />
+            <Stat icon="vision" label={tr("Disease alerts")} value={s.disease_alerts} sub={tr("Last 14 days")} tone={s.disease_alerts > 0 ? "bad" : undefined} />
           </>
         )}
       </div>
 
       {s && (s.low_stock.length > 0 || s.overdue_tasks > 0 || s.disease_alerts > 0) && (
         <div className="mt-4 space-y-2">
-          {s.overdue_tasks > 0 && <Alert tone="red">{s.overdue_tasks} task{s.overdue_tasks > 1 ? "s are" : " is"} overdue. <TextLink href={`${base}/tasks`}>Open tasks</TextLink></Alert>}
-          {s.disease_alerts > 0 && <Alert tone="amber">Krishi Vision found a possible disease in the last two weeks. <TextLink href={`${base}/vision`}>Review photos</TextLink></Alert>}
-          {s.low_stock.length > 0 && <Alert tone="amber">Low stock: {s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${i.unit})`).join(", ")}</Alert>}
+          {s.overdue_tasks > 0 && <Alert tone="red">{tr(s.overdue_tasks > 1 ? "{n} tasks are overdue." : "{n} task is overdue.", { n: s.overdue_tasks })} <TextLink href={`${base}/tasks`}>{tr("Open tasks")}</TextLink></Alert>}
+          {s.disease_alerts > 0 && <Alert tone="amber">{tr("Krishi Vision found a possible disease in the last two weeks.")} <TextLink href={`${base}/vision`}>{tr("Review photos")}</TextLink></Alert>}
+          {s.low_stock.length > 0 && <Alert tone="amber">{tr("Low stock: {items}", { items: s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${td(i.unit)})`).join(", ") })}</Alert>}
         </div>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card title="Today's focus" icon="tasks" className="lg:col-span-2" actions={<TextLink href={`${base}/tasks`}>All tasks</TextLink>}>
+        <Card title={tr("Today's focus")} icon="tasks" className="lg:col-span-2" actions={<TextLink href={`${base}/tasks`}>{tr("All tasks")}</TextLink>}>
           {!s ? (
             <Loading />
           ) : s.focus_tasks.length === 0 ? (
-            <p className="text-sm text-stone-600">Nothing due today. 🎉</p>
+            <p className="text-sm text-stone-600">{tr("Nothing due today. 🎉")}</p>
           ) : (
             <ul className="divide-y divide-line">
               {s.focus_tasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 py-2.5 text-sm">
                   <span className={cx("h-2 w-2 shrink-0 rounded-full", t.overdue ? "bg-red-500" : "bg-brand-500")} />
                   <span className="min-w-0 flex-1 truncate">
-                    {t.title}
-                    {t.crop && <span className="text-stone-500"> · {t.crop}</span>}
+                    {td(t.title)}
+                    {t.crop && <span className="text-stone-500"> · {td(t.crop)}</span>}
                   </span>
                   {t.assigned_to && <Badge>{t.assigned_to}</Badge>}
-                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? `overdue ${t.due_date}` : "today"}</span>
+                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? tr("overdue {date}", { date: t.due_date ?? "" }) : tr("today")}</span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card title="Recent leaf checks" icon="vision" actions={<TextLink href={`${base}/vision`}>Vision</TextLink>}>
+        <Card title={tr("Recent leaf checks")} icon="vision" actions={<TextLink href={`${base}/vision`}>{tr("Vision")}</TextLink>}>
           {!s ? (
             <Loading />
           ) : s.recent_inspections.length === 0 ? (
-            <p className="text-sm text-stone-600">No photos checked yet. Spot something on a leaf? Take a photo.</p>
+            <p className="text-sm text-stone-600">{tr("No photos checked yet. Spot something on a leaf? Take a photo.")}</p>
           ) : (
             <ul className="space-y-2.5 text-sm">
               {s.recent_inspections.map((i) => (
                 <li key={i.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate">
-                    {i.crop ?? "Leaf"} · <span className="font-medium">{i.result || (i.status === "no_model" ? "saved" : i.status)}</span>
+                    {td(i.crop) ?? tr("Leaf")} · <span className="font-medium">{td(labelize(i.result)) || (i.status === "no_model" ? tr("saved") : td(i.status))}</span>
                   </span>
                   <Status tone={i.status === "confident" ? (i.healthy ? "green" : "red") : i.status === "uncertain" ? "amber" : "stone"}>
-                    {i.status === "confident" ? pct(i.confidence) : i.status === "uncertain" ? "unsure" : "no model"}
+                    {i.status === "confident" ? pct(i.confidence) : i.status === "uncertain" ? tr("unsure") : tr("no model")}
                   </Status>
                 </li>
               ))}
@@ -168,11 +169,11 @@ export default function FarmOverview() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Crops in the ground" icon="sprout" actions={<TextLink href={`${base}/cycles`}>Crop cycles</TextLink>}>
+        <Card title={tr("Crops in the ground")} icon="sprout" actions={<TextLink href={`${base}/cycles`}>{tr("Crop cycles")}</TextLink>}>
           {!s ? (
             <Loading />
           ) : s.crops_growing.length === 0 ? (
-            <p className="text-sm text-stone-600">No active crop cycles. {canEdit && "Approve a plan in Krishi Decide to create them."}</p>
+            <p className="text-sm text-stone-600">{tr("No active crop cycles.")} {canEdit && tr("Approve a plan in Krishi Decide to create them.")}</p>
           ) : (
             <ul className="space-y-4">
               {s.crops_growing.map((c) => {
@@ -183,10 +184,10 @@ export default function FarmOverview() {
                   <li key={c.id}>
                     <div className="mb-1.5 flex items-center justify-between text-sm">
                       <span className="font-medium">
-                        {c.crop} <span className="font-normal text-stone-500">· {area(c.area_ha, unit)}</span>
+                        {td(c.crop)} <span className="font-normal text-stone-500">· {area(c.area_ha, unit)}</span>
                       </span>
                       <span className="text-[0.8125rem] text-stone-500">
-                        {done < 0 ? `starts in ${-done} days` : total ? `day ${done} of ${total}` : `day ${done}`} · <span className="capitalize">{c.status}</span>
+                        {done < 0 ? tr("starts in {n} days", { n: -done }) : total ? tr("day {n} of {total}", { n: done, total }) : tr("day {n}", { n: done })} · <span className="capitalize">{td(c.status)}</span>
                       </span>
                     </div>
                     <Progress value={share} tone={share > 1 ? "amber" : "green"} />
@@ -197,21 +198,21 @@ export default function FarmOverview() {
           )}
         </Card>
 
-        <Card title="Fields" icon="farms" actions={canEdit && <Button size="sm" icon="plus" onClick={() => setEditing("new")}>Add field</Button>}>
+        <Card title={tr("Fields")} icon="farms" actions={canEdit && <Button size="sm" icon="plus" onClick={() => setEditing("new")}>{tr("Add field")}</Button>}>
           {farm.fields.length === 0 ? (
-            <p className="text-sm text-stone-600">Add your fields so the planner knows how much land and irrigation you have.</p>
+            <p className="text-sm text-stone-600">{tr("Add your fields so the planner knows how much land and irrigation you have.")}</p>
           ) : (
-            <Table head={["Field", "Area", "Irrigated", "Soil", ""]}>
+            <Table head={[tr("Field"), tr("Area"), tr("Irrigated"), tr("Soil"), ""]}>
               {farm.fields.map((f) => (
                 <tr key={f.id}>
                   <Td className="font-medium">{f.name}</Td>
                   <Td className="num">{area(f.area_ha, unit)}</Td>
-                  <Td>{f.irrigated ? <Badge tone="blue">Yes</Badge> : <Badge>No</Badge>}</Td>
+                  <Td>{f.irrigated ? <Badge tone="blue">{tr("Yes")}</Badge> : <Badge>{tr("No")}</Badge>}</Td>
                   <Td>{f.soil_type || "–"}</Td>
                   <Td className="text-right">
                     {canEdit && (
                       <Button size="sm" variant="ghost" onClick={() => setEditing(f)}>
-                        Edit
+                        {tr("Edit")}
                       </Button>
                     )}
                   </Td>
@@ -223,7 +224,7 @@ export default function FarmOverview() {
       </div>
 
       <section className="mt-6">
-        <h2 className="mb-3 text-[1rem] font-semibold">KrishiOS modules</h2>
+        <h2 className="mb-3 text-[1rem] font-semibold">{tr("KrishiOS modules")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MODULES.filter((m) => canEdit || !m.editors).map((m) => (
             <Link
@@ -235,23 +236,23 @@ export default function FarmOverview() {
                 <Icon name={m.icon} className="h-5 w-5" />
               </span>
               <span>
-                <span className="block font-semibold">{m.title}</span>
-                <span className="block text-sm text-stone-500">{m.text}</span>
+                <span className="block font-semibold">{tr(m.title)}</span>
+                <span className="block text-sm text-stone-500">{tr(m.text)}</span>
               </span>
             </Link>
           ))}
         </div>
       </section>
 
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "Add field" : "Edit field"}>
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? tr("Add field") : tr("Edit field")}>
         {editing !== null && (
           <>
             <RecordForm
               fields={[
-                { name: "name", label: "Field name", required: true },
-                { name: "area", label: `Area (${unitLabel})`, type: "number", required: true },
-                { name: "irrigated", label: "This field has irrigation", type: "checkbox" },
-                { name: "soil_type", label: "Soil type", placeholder: "e.g. sandy loam" },
+                { name: "name", label: tr("Field name"), required: true },
+                { name: "area", label: tr("Area ({unit})", { unit: unitLabel }), type: "number", required: true },
+                { name: "irrigated", label: tr("This field has irrigation"), type: "checkbox" },
+                { name: "soil_type", label: tr("Soil type"), placeholder: tr("e.g. sandy loam") },
               ]}
               initial={
                 editing === "new"
@@ -273,13 +274,13 @@ export default function FarmOverview() {
                 size="sm"
                 className="mt-2"
                 onClick={async () => {
-                  if (!confirm(`Delete field ${editing.name}?`)) return;
+                  if (!confirm(tr("Delete field {name}?", { name: editing.name }))) return;
                   await del(`/fields/${editing.id}/`);
                   setEditing(null);
                   reloadFarm();
                 }}
               >
-                Delete field
+                {tr("Delete field")}
               </Button>
             )}
           </>

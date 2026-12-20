@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
 import { npr, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
+import { td, tr, type Key } from "@/lib/i18n";
 
 interface Expense {
   id: number;
@@ -16,7 +17,7 @@ interface Expense {
   amount_npr: string;
 }
 
-const CATEGORIES = [
+const CATEGORIES: { value: string; label: Key }[] = [
   { value: "seed", label: "Seeds and seedlings" },
   { value: "fertilizer", label: "Fertilizer and compost" },
   { value: "pesticide", label: "Pesticide" },
@@ -32,28 +33,28 @@ export default function ExpensesPage() {
   const { options } = useCycleOptions(farm.id);
   return (
     <>
-      <PageHeader title="Expenses" subtitle="Link each cost to a crop cycle when you can, so KrishiOS can work out each crop's real profit." />
+      <PageHeader title={tr("Expenses")} subtitle={tr("Link each cost to a crop cycle when you can, so KrishiOS can work out each crop's real profit.")} />
       <RecordsSection<Expense>
         listPath={`/expenses/?farm=${farm.id}`}
         apiPath="/expenses/"
         canAdd={canEdit}
-        addLabel="Add expense"
+        addLabel={tr("Add expense")}
         columns={[
-          { head: "Date", cell: (e) => e.date, className: "num whitespace-nowrap" },
-          { head: "Category", cell: (e) => e.category_label },
-          { head: "Crop", cell: (e) => e.crop_name ?? <span className="text-stone-400">Whole farm</span> },
-          { head: "Description", cell: (e) => e.description || "–" },
-          { head: "Amount", cell: (e) => npr(e.amount_npr), className: "num text-right" },
+          { head: tr("Date"), cell: (e) => e.date, className: "num whitespace-nowrap" },
+          { head: tr("Category"), cell: (e) => td(e.category_label) },
+          { head: tr("Crop"), cell: (e) => td(e.crop_name) ?? <span className="text-stone-400">{tr("Whole farm")}</span> },
+          { head: tr("Description"), cell: (e) => td(e.description) || "–" },
+          { head: tr("Amount"), cell: (e) => npr(e.amount_npr), className: "num text-right" },
         ]}
         footer={(rows) => (
-          <p className="mt-3 text-right text-sm font-medium">Total {npr(rows.reduce((s, r) => s + parseFloat(r.amount_npr), 0))}</p>
+          <p className="mt-3 text-right text-sm font-medium">{tr("Total {amount}", { amount: npr(rows.reduce((s, r) => s + parseFloat(r.amount_npr), 0)) })}</p>
         )}
         fields={[
-          { name: "date", label: "Date", type: "date", required: true },
-          { name: "category", label: "Category", type: "select", required: true, options: CATEGORIES },
-          { name: "cycle", label: "Crop cycle", type: "select", options, hint: "Leave empty for whole-farm costs such as tools." },
-          { name: "description", label: "Description" },
-          { name: "amount_npr", label: "Amount (Rs)", type: "number", required: true },
+          { name: "date", label: tr("Date"), type: "date", required: true },
+          { name: "category", label: tr("Category"), type: "select", required: true, options: CATEGORIES.map((c) => ({ ...c, label: tr(c.label) })) },
+          { name: "cycle", label: tr("Crop cycle"), type: "select", options, hint: tr("Leave empty for whole-farm costs such as tools.") },
+          { name: "description", label: tr("Description") },
+          { name: "amount_npr", label: tr("Amount (Rs)"), type: "number", required: true },
         ]}
         newValues={() => ({ date: today(), category: "seed" })}
         fromForm={(v) => ({ ...v, farm: farm.id })}

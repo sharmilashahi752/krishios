@@ -1,0 +1,376 @@
+// Nepali for text the Django API sends in English: statuses, seeded crops, tasks
+// and diseases, and messages. Anything not listed here is shown as it arrived.
+import { ne } from "./ne";
+
+const CHEM_EN =
+  "If spraying is needed, use a fungicide registered in Nepal for this disease and follow the label dose and waiting period. Ask your local Agriculture Knowledge Centre.";
+const CHEM_NE =
+  "विषादी छर्नैपरे यो रोगका लागि नेपालमा दर्ता भएको ढुसीनाशक प्रयोग गर्नुहोस्, लेबलमा लेखिएको मात्रा र पर्खनुपर्ने अवधि पालना गर्नुहोस्। नजिकको कृषि ज्ञान केन्द्रमा सोध्नुहोस्।";
+
+export const neServer: Record<string, string> = {
+  // Statuses, roles, seasons, drivers
+  planned: ne.Planned,
+  growing: ne.Growing,
+  harvesting: ne.Harvesting,
+  closed: ne.Closed,
+  draft: "मस्यौदा",
+  approved: "स्वीकृत",
+  archived: "अभिलेखमा",
+  ready: "तयार",
+  processing: "तयार हुँदै",
+  failed: "भएन",
+  uncertain: ne.unsure,
+  confident: ne.Confident,
+  owner: "मालिक",
+  manager: "व्यवस्थापक",
+  worker: "कामदार",
+  admin: "एडमिन",
+  member: "सदस्य",
+  Owner: "मालिक",
+  Manager: "व्यवस्थापक",
+  Worker: "कामदार",
+  Admin: "एडमिन",
+  Member: "सदस्य",
+  winter: "हिउँदे",
+  spring: "वसन्ते",
+  summer: "गर्मी/वर्षे",
+  low: ne.Low,
+  medium: ne.Medium,
+  high: ne.High,
+  price: "मूल्य",
+  yield: "उत्पादन",
+  cost: "लागत",
+  create: "थपियो",
+  update: "सच्याइयो",
+  delete: "मेटाइयो",
+  seed: ne.Seed,
+  fertilizer: ne.Fertilizer,
+  pesticide: ne.Pesticide,
+  tool: ne.Tool,
+  produce: ne.Produce,
+  other: ne.Other,
+
+  // Stock units
+  kg: "केजी",
+  litre: "लिटर",
+  packet: "प्याकेट",
+
+  // Record types in the change log
+  plan: "योजना",
+  task: "काम",
+  expense: "खर्च",
+  sale: "बिक्री",
+  harvest: "टिपाइ",
+  field: "खेत",
+  farm: "फार्म",
+  activity: "दैनिक काम",
+  membership: "सदस्यता",
+  cropcycle: "बाली चक्र",
+  inventoryitem: "भण्डारको सामान",
+  stockmovement: "सामान आउने–जाने",
+  inspection: "पात जाँच",
+  knowledgedocument: "कागजात",
+
+  // Crops (seed_crops)
+  Tomato: "गोलभेडा",
+  Potato: "आलु",
+  Cucumber: "काँक्रो",
+  Cabbage: "बन्दा",
+  Cauliflower: "काउली",
+
+  // Standard tasks (seed_crops)
+  "Prepare nursery beds": "नर्सरी ब्याड तयार गर्ने",
+  "Prepare nursery": "नर्सरी तयार गर्ने",
+  "Prepare field": "खेत तयार गर्ने",
+  "Prepare field and apply compost": "खेत तयार गर्ने र कम्पोस्ट मल हाल्ने",
+  "Prepare field and pits": "खेत र खाडल तयार गर्ने",
+  "Transplant seedlings": "बेर्ना सार्ने",
+  "Stake plants": "बोटलाई थाँक्रा दिने",
+  "Top-dress fertilizer": "थप मल (टप ड्रेस) दिने",
+  "Scout for blight and pests": "डढुवा र किरा लागे–नलागेको हेर्ने",
+  "Scout for late blight": "पछौटे डढुवा लागे–नलागेको हेर्ने",
+  "Scout for downy mildew": "डाउनी मिल्ड्यु लागे–नलागेको हेर्ने",
+  "Scout for diamondback moth": "इँटाबुट्टे पुतली लागे–नलागेको हेर्ने",
+  "Start harvest": "टिप्न सुरु गर्ने",
+  Harvest: "बाली टिप्ने",
+  "Plant seed tubers": "बीउ आलु रोप्ने",
+  "Earth up": "उकेरा दिने",
+  "Sow seeds": "बीउ छर्ने",
+  "Set up trellis": "थाँक्रो लगाउने",
+  "Harvest heads": "बन्दा टिप्ने",
+  "Blanch curds": "काउलीको फूल पातले छोप्ने",
+  "Harvest curds": "काउली टिप्ने",
+
+  // Diseases (seed_diseases)
+  Healthy: "स्वस्थ",
+  "Early blight": "अगौटे डढुवा",
+  "Late blight": "पछौटे डढुवा",
+  "Septoria leaf spot": "सेप्टोरिया थोप्ले रोग",
+  "Bacterial spot": "ब्याक्टेरियाको थोप्ले रोग",
+  "Leaf mould": "पातको ढुसी रोग",
+  "Yellow leaf curl virus": "पात पहेँलिने र खुम्चिने भाइरस",
+  "Mosaic virus": "मोजाइक भाइरस",
+  "Target spot": "टार्गेट स्पट (गोलो थोप्ले रोग)",
+  "Spider mites": "रातो माकुरो (सुलसुले)",
+  "Downy mildew": "डाउनी मिल्ड्यु",
+  "Powdery mildew": "धुले ढुसी",
+  "Black rot": "कालो कुहिने रोग",
+  "Alternaria leaf spot": "अल्टरनेरिया थोप्ले रोग",
+
+  "No disease symptoms detected on the leaf.": "पातमा रोगको लक्षण देखिएन।",
+  "Keep scouting the crop every few days.": "केही-केही दिनमा बाली हेर्दै गर्नुहोस्।",
+  "Keep scouting the crop.": "बाली हेर्दै गर्नुहोस्।",
+  "Keep scouting, especially in cool wet weather.": "बाली हेर्दै गर्नुहोस्, खासगरी चिसो र ओसिलो मौसममा।",
+  "Continue good field hygiene.": "खेत सफा राख्दै जानुहोस्।",
+
+  "Brown spots with dark concentric rings (target pattern), often with a yellow halo, starting on older lower leaves.":
+    "तलका पुराना पातबाट सुरु भएर भित्र-भित्र गोलो घेरा भएका खैरा दाग, प्रायः वरिपरि पहेँलो घेरासहित।",
+  "Remove and destroy badly affected lower leaves. Avoid wetting leaves when watering.":
+    "धेरै रोग लागेका तलका पात हटाएर नष्ट गर्नुहोस्। पानी हाल्दा पात नभिजाउनुहोस्।",
+  "Rotate away from tomato, potato and other nightshades for 2–3 years. Mulch to stop soil splashing. Stake plants for air flow.":
+    "२–३ वर्ष गोलभेडा, आलु र त्यही परिवारका बाली नलगाउनुहोस्। माटो उछिट्टिन नदिन छापो हाल्नुहोस्। हावा खेल्न बोटलाई थाँक्रा दिनुहोस्।",
+  "Large, dark, water-soaked patches on leaves and stems, white fuzzy growth under leaves in humid weather. Spreads very fast in cool, wet weather.":
+    "पात र डाँठमा पानीले भिजेजस्ता ठूला काला दाग, ओसिलो मौसममा पातमुनि सेतो भुवादार ढुसी। चिसो र ओसिलो मौसममा धेरै छिटो फैलिन्छ।",
+  "Act the same day: remove and bury or burn infected plants, do not compost them.":
+    "त्यही दिन काम गर्नुहोस्: रोगी बोट उखेलेर गाड्नुहोस् वा जलाउनुहोस्, कम्पोस्टमा नहाल्नुहोस्।",
+  "Use healthy seedlings, avoid overhead irrigation, give wide spacing, and watch closely in cool foggy or rainy spells.":
+    "स्वस्थ बेर्ना लगाउनुहोस्, माथिबाट पानी नहाल्नुहोस्, बोटको दूरी बढी राख्नुहोस्, र चिसो, कुहिरो वा झरीमा राम्ररी हेर्नुहोस्।",
+  "Many small round spots with grey centres and dark edges, tiny black dots in the centre, on lower leaves first.":
+    "पहिले तलका पातमा बीचमा खरानी रङ र किनारा गाढा भएका धेरै साना गोला दाग, बीचमा मसिना काला थोप्ला।",
+  "Remove infected lower leaves and keep foliage dry.": "रोग लागेका तलका पात हटाउनुहोस् र पात सुक्खा राख्नुहोस्।",
+  "Crop rotation, remove crop debris after harvest, mulch, and control weeds of the nightshade family.":
+    "बाली चक्र अपनाउनुहोस्, टिपेपछि बालीका अवशेष हटाउनुहोस्, छापो हाल्नुहोस्, र गोलभेडा परिवारका झार नियन्त्रण गर्नुहोस्।",
+  "Small dark, greasy-looking spots on leaves and fruit, sometimes with yellow halos; spots may merge and leaves drop.":
+    "पात र फलमा साना, गाढा, चिल्लो देखिने दाग, कहिलेकाहीँ पहेँलो घेरासहित; दाग जोडिन र पात झर्न सक्छ।",
+  "Remove infected plants early, avoid working in the field when plants are wet. Copper sprays can slow spread; follow the label.":
+    "रोगी बोट चाँडै हटाउनुहोस्, बोट भिजेको बेला खेतमा काम नगर्नुहोस्। कपरयुक्त विषादीले फैलिन ढिलो गराउन सक्छ; लेबल पालना गर्नुहोस्।",
+  "Use clean, certified seed and healthy transplants. Rotate crops and avoid overhead watering.":
+    "सफा, प्रमाणित बीउ र स्वस्थ बेर्ना लगाउनुहोस्। बाली फेर्नुहोस् र माथिबाट पानी नहाल्नुहोस्।",
+  "Pale yellow patches on the upper leaf surface with olive-green to brown velvety mould underneath. Common in tunnels.":
+    "पातको माथिल्लो भागमा फिका पहेँला दाग र मुनि हरियो-खैरो मखमली ढुसी। टनेलमा धेरै देखिन्छ।",
+  "Improve ventilation in tunnels and reduce humidity. Remove affected leaves.":
+    "टनेलमा हावा खेल्ने बनाउनुहोस् र ओस घटाउनुहोस्। रोगी पात हटाउनुहोस्।",
+  "Ventilate plastic houses, avoid dense planting, and water in the morning.":
+    "प्लास्टिक घरमा हावा खेलाउनुहोस्, बाक्लो नरोप्नुहोस्, र बिहान पानी हाल्नुहोस्।",
+  "Young leaves curl upwards, turn yellow at the edges and stay small; plants are stunted and flower poorly.":
+    "कलिला पात माथितिर खुम्चिन्छन्, किनारा पहेँलो हुन्छ र साना रहन्छन्; बोट बढ्दैन र फूल कम लाग्छ।",
+  "There is no cure. Pull out and destroy infected plants early and control whiteflies (yellow sticky traps, approved insecticides).":
+    "यसको उपचार छैन। रोगी बोट चाँडै उखेलेर नष्ट गर्नुहोस् र सेतो झिँगा नियन्त्रण गर्नुहोस् (पहेँलो टाँसिने पासो, स्वीकृत कीटनाशक)।",
+  "Use tolerant varieties, insect-proof nursery net, and remove weeds that host whiteflies.":
+    "रोग सहने जात र नर्सरीमा किरा नछिर्ने जाली प्रयोग गर्नुहोस्, र सेतो झिँगा बस्ने झार हटाउनुहोस्।",
+  "Light and dark green mottling (mosaic) on leaves, leaves may be distorted or fern-like.":
+    "पातमा हल्का र गाढा हरियो छिरबिरे दाग, पात बाङ्गिने वा उन्युजस्तो हुन सक्छ।",
+  "No cure. Remove infected plants. Wash hands and tools with soap after handling them.":
+    "उपचार छैन। रोगी बोट हटाउनुहोस्। छोएपछि हात र औजार साबुनले धुनुहोस्।",
+  "Use clean seed, avoid tobacco use while handling plants, and disinfect tools.":
+    "सफा बीउ लगाउनुहोस्, बोट छुँदा सुर्ती प्रयोग नगर्नुहोस्, र औजार निर्मलीकरण गर्नुहोस्।",
+  "Brown spots with light centres and rings on leaves, can also affect fruit.":
+    "पातमा बीचमा हल्का रङ र घेरा भएका खैरा दाग, फलमा पनि लाग्न सक्छ।",
+  "Remove affected leaves, improve air flow.": "रोगी पात हटाउनुहोस्, हावा खेल्ने बनाउनुहोस्।",
+  "Rotate crops and remove debris after harvest.": "बाली फेर्नुहोस् र टिपेपछि अवशेष हटाउनुहोस्।",
+  "Fine yellow speckles on leaves, fine webbing underneath; leaves turn bronze and dry in hot, dry weather.":
+    "पातमा मसिना पहेँला थोप्ला, मुनि मसिनो जालो; गर्मी र सुक्खामा पात खैरो भएर सुक्छ।",
+  "Spray water under leaves, remove badly infested leaves, use a registered miticide if needed.":
+    "पातमुनि पानी छर्नुहोस्, धेरै लागेका पात हटाउनुहोस्, चाहिए दर्ता भएको सुलसुले नाशक प्रयोग गर्नुहोस्।",
+  "Avoid water stress and dusty conditions; encourage natural predators.":
+    "पानीको कमी र धुलो हुन नदिनुहोस्; मित्रजीवलाई जोगाउनुहोस्।",
+  "Dark brown spots with concentric rings on older leaves; leaves yellow and die early.":
+    "पुराना पातमा भित्र-भित्र घेरा भएका गाढा खैरा दाग; पात पहेँलो भई चाँडै मर्छ।",
+  "Keep plants well-fed (stress makes it worse).": "बोटलाई पर्याप्त मल दिनुहोस् (कमजोर बोटमा रोग बढ्छ)।",
+  "Rotate crops and remove volunteer potatoes and debris.": "बाली फेर्नुहोस्, आफैँ उम्रेका आलु र अवशेष हटाउनुहोस्।",
+  "Dark water-soaked patches on leaves with pale green edges, white mould under leaves in humid weather; tubers get brown rot.":
+    "पातमा किनारा फिका हरियो भएका, पानीले भिजेजस्ता काला दाग, ओसिलो मौसममा पातमुनि सेतो ढुसी; आलुको दाना खैरो भई कुहिन्छ।",
+  "Act immediately; it can destroy a field in days. Remove infected plants.":
+    "तुरुन्तै काम गर्नुहोस्; केही दिनमै पूरै खेत नष्ट हुन सक्छ। रोगी बोट हटाउनुहोस्।",
+  "Plant certified seed tubers, earth up well, and remove haulms before harvest if the disease is present.":
+    "प्रमाणित बीउ आलु रोप्नुहोस्, राम्ररी उकेरा दिनुहोस्, र रोग लागेको भए खन्नुअघि बोट काटेर हटाउनुहोस्।",
+  "Angular yellow patches limited by leaf veins on the upper side, grey-purple fuzz underneath; leaves die quickly.":
+    "पातको माथिल्लो भागमा नसाले छेकिएका कुना परेका पहेँला दाग, मुनि खैरो-प्याजी भुवा; पात छिट्टै मर्छ।",
+  "Remove badly affected leaves, improve air flow and avoid evening irrigation.":
+    "धेरै रोग लागेका पात हटाउनुहोस्, हावा खेल्ने बनाउनुहोस् र साँझ पानी नहाल्नुहोस्।",
+  "Trellis plants, use wider spacing and tolerant varieties, and water in the morning.":
+    "थाँक्रो लगाउनुहोस्, दूरी बढी राख्नुहोस्, रोग सहने जात लगाउनुहोस्, र बिहान पानी हाल्नुहोस्।",
+  "White powdery patches on upper leaf surfaces and stems; leaves yellow and dry.":
+    "पातको माथिल्लो भाग र डाँठमा सेतो धुलोजस्ता दाग; पात पहेँलो भई सुक्छ।",
+  "Remove the worst leaves.": "सबैभन्दा धेरै रोग लागेका पात हटाउनुहोस्।",
+  "Avoid excess nitrogen, give good spacing and sunlight.": "नाइट्रोजन मल बढी नहाल्नुहोस्, राम्रो दूरी र घाम पुग्ने बनाउनुहोस्।",
+  "V-shaped yellow areas starting from leaf edges, with blackened veins.": "पातको किनारबाट सुरु हुने V आकारका पहेँला भाग, नसा कालो।",
+  "Remove and destroy infected plants and leaves; do not work in wet fields. Copper sprays may slow spread.":
+    "रोगी बोट र पात हटाएर नष्ट गर्नुहोस्; भिजेको खेतमा काम नगर्नुहोस्। कपरयुक्त विषादीले फैलिन ढिलो गराउन सक्छ।",
+  "Use disease-free seed (hot-water treated) and transplants, rotate away from cabbage-family crops for 2–3 years.":
+    "रोगमुक्त (तातो पानीले उपचार गरेको) बीउ र बेर्ना लगाउनुहोस्, २–३ वर्ष बन्दा परिवारका बाली नलगाउनुहोस्।",
+  "Round brown to black spots with concentric rings on outer leaves.": "बाहिरी पातमा भित्र-भित्र घेरा भएका गोला, खैरा वा काला दाग।",
+  "Remove affected leaves.": "रोगी पात हटाउनुहोस्।",
+  "Rotate crops, use clean seed and remove crop debris.": "बाली फेर्नुहोस्, सफा बीउ लगाउनुहोस् र बालीका अवशेष हटाउनुहोस्।",
+  "V-shaped yellow areas from the leaf edge with black veins; curds may rot.":
+    "पातको किनारबाट V आकारका पहेँला भाग, नसा कालो; काउलीको फूल कुहिन सक्छ।",
+  "Remove infected plants; avoid overhead irrigation. Copper sprays may slow spread.":
+    "रोगी बोट हटाउनुहोस्; माथिबाट पानी नहाल्नुहोस्। कपरयुक्त विषादीले फैलिन ढिलो गराउन सक्छ।",
+  "Use hot-water treated seed, healthy transplants and a 2–3 year rotation.":
+    "तातो पानीले उपचार गरेको बीउ र स्वस्थ बेर्ना लगाउनुहोस्, र २–३ वर्षको बाली चक्र अपनाउनुहोस्।",
+  "Yellow patches on upper leaf surface with white-grey growth underneath, mostly on seedlings and young plants.":
+    "पातको माथिल्लो भागमा पहेँला दाग र मुनि सेतो-खरानी ढुसी, प्रायः बेर्ना र साना बोटमा।",
+  "Thin dense nursery beds and improve air flow.": "बाक्लो नर्सरी ब्याड पातलो बनाउनुहोस् र हावा खेल्ने बनाउनुहोस्।",
+  "Avoid crowded, wet nurseries; water in the morning.": "नर्सरी बाक्लो र भिजेको नबनाउनुहोस्; बिहान पानी हाल्नुहोस्।",
+  "General extension guidance (starter text, review with a plant protection expert)":
+    "सामान्य कृषि प्रसार सल्लाह (सुरुको पाठ, बाली संरक्षण विज्ञसँग जाँच्नुपर्ने)",
+
+  // Photo checks
+  "The photo is very small. Take it closer, at full resolution.": "फोटो धेरै सानो छ। नजिकबाट, पूरा गुणस्तरमा खिच्नुहोस्।",
+  "The photo is too dark. Take it in daylight.": "फोटो धेरै अँध्यारो छ। दिनको उज्यालोमा खिच्नुहोस्।",
+  "The photo is over-exposed. Avoid direct sun or flash.": "फोटो धेरै चम्किलो छ। सिधा घाम वा फ्ल्यासबाट बच्नुहोस्।",
+  "The photo looks blurry. Hold the phone steady and tap to focus on the leaf.":
+    "फोटो धमिलो छ। फोन नहल्लाई समात्नुहोस् र पातमा फोकस गर्न छुनुहोस्।",
+  "Little leaf area is visible. Fill the frame with one affected leaf.": "पात थोरै मात्र देखिन्छ। रोग लागेको एउटा पातले फोटो भर्नुहोस्।",
+  "The file is not a readable image.": "यो फाइल फोटोको रूपमा पढ्न सकिएन।",
+  "Model not available.": "मोडेल उपलब्ध छैन।",
+  "No trained model found in ml_models/ (disease_model.pt and labels.json).": "ml_models/ मा तालिम दिइएको मोडेल भेटिएन (disease_model.pt र labels.json)।",
+  "Two diagnoses are almost equally likely.": "दुई वटा रोग उस्तै सम्भावित देखिन्छन्।",
+  "The photo quality is poor.": "फोटोको गुणस्तर कमजोर छ।",
+
+  // Planner, finance and reports
+  "Crop data is inactive.": "यो बालीको विवरण अहिले प्रयोगमा छैन।",
+  "Needs irrigation, and no field is irrigated.": "सिँचाइ चाहिन्छ, तर कुनै खेतमा सिँचाइ छैन।",
+  "Shares the irrigated land with other irrigated crops.": "सिञ्चित जग्गा अरू बालीसँग बाँड्छ।",
+  "Left out by the farmer.": "किसानले नै हटाएको।",
+  "Optimal plan found.": "सबैभन्दा राम्रो योजना भेटियो।",
+  "No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing.":
+    "यी अनुमानमा कुनै बालीबाट नाफा हुने देखिँदैन, त्यसैले केही नलगाउनु नै राम्रो हुन्छ।",
+  "No plan fits these limits. Lower the minimum areas or raise budget, water or labour.":
+    "यी सीमाभित्र कुनै योजना मिलेन। न्यूनतम क्षेत्रफल घटाउनुहोस् वा बजेट, पानी वा श्रम बढाउनुहोस्।",
+  "The solver result broke a resource limit, so it was rejected.": "हिसाबको नतिजाले स्रोतको सीमा नाघ्यो, त्यसैले अस्वीकार गरियो।",
+  "Scenario analysis of this plan's assumptions, not a prediction of future prices.":
+    "यो योजनाका अनुमानको विश्लेषण हो, भविष्यको मूल्यको भविष्यवाणी होइन।",
+  "Actual profit uses recorded sales minus expenses linked to each crop cycle. Farm-wide expenses not linked to a crop are listed separately.":
+    "वास्तविक नाफा राखिएको बिक्रीबाट हरेक बाली चक्रसँग जोडिएको खर्च घटाएर निकालिएको हो। बालीसँग नजोडिएको पूरै फार्मको खर्च छुट्टै देखाइएको छ।",
+
+  // Copilot steps
+  "Read farm overview": "फार्मको विवरण हेरियो",
+  "Checked tasks": "काम हेरियो",
+  "Checked expenses": "खर्च हेरियो",
+  "Checked crop profitability": "बालीको नाफा हेरियो",
+  "Checked season budget": "सिजनको बजेट हेरियो",
+  "Checked crop budget": "बालीको बजेट हेरियो",
+  "Checked inventory": "भण्डार हेरियो",
+  "Checked sales": "बिक्री हेरियो",
+  "Checked disease photos": "रोगका फोटो हेरियो",
+  "Searched knowledge base": "ज्ञान भण्डार खोजियो",
+  "Proposed a task": "काम प्रस्ताव गरियो",
+  "Proposed an expense": "खर्च प्रस्ताव गरियो",
+  "No text found (scanned PDFs need OCR first).": "पाठ भेटिएन (स्क्यान गरिएको PDF लाई पहिले OCR चाहिन्छ)।",
+
+  // Errors
+  "This field is required.": "यो भर्नैपर्छ।",
+  "This field may not be blank.": "यो खाली छोड्न मिल्दैन।",
+  "This field may not be null.": "यो खाली छोड्न मिल्दैन।",
+  "A valid number is required.": "सही अङ्क राख्नुहोस्।",
+  "Enter a valid email address.": "सही इमेल राख्नुहोस्।",
+  "This username is taken.": "यो प्रयोगकर्ता नाम अरूले लिइसकेको छ।",
+  "This password is too common.": "यो पासवर्ड धेरै सामान्य छ।",
+  "This password is entirely numeric.": "पासवर्डमा अङ्क मात्र छ।",
+  "This password is too short. It must contain at least 8 characters.": "पासवर्ड धेरै छोटो छ। कम्तीमा ८ अक्षर चाहिन्छ।",
+  "Not found.": "भेटिएन।",
+  "You do not have permission to perform this action.": "तपाईंलाई यो काम गर्ने अनुमति छैन।",
+  "Approved plans cannot be deleted. Archive them instead.": "स्वीकृत योजना मेटाउन मिल्दैन। बरु अभिलेखमा राख्नुहोस्।",
+  "Only draft plans can be approved.": "मस्यौदा योजना मात्र स्वीकृत गर्न मिल्छ।",
+  "Each crop can appear only once.": "हरेक बाली एक पटक मात्र राख्न मिल्छ।",
+  "This belongs to a different farm.": "यो अर्को फार्मको हो।",
+  "This crop cycle is on another farm.": "यो बाली चक्र अर्को फार्मको हो।",
+  "This person is not a member of this farm's organization.": "यो मानिस यस फार्म व्यवसायको सदस्य होइन।",
+  "Amount must be more than zero.": "रकम शून्यभन्दा बढी हुनुपर्छ।",
+  "Area must be more than zero.": "क्षेत्रफल शून्यभन्दा बढी हुनुपर्छ।",
+  "Quantity must be more than zero.": "परिमाण शून्यभन्दा बढी हुनुपर्छ।",
+  "Quantity and price must be more than zero.": "परिमाण र मूल्य शून्यभन्दा बढी हुनुपर्छ।",
+  "Only stock in with a unit cost can be recorded as an expense.": "प्रति एकाइ मूल्य राखेर आएको सामान मात्र खर्चमा थप्न मिल्छ।",
+  "Workers can only change a task's status and notes.": "कामदारले कामको अवस्था र टिपोट मात्र बदल्न सक्छन्।",
+  "This task is assigned to someone else.": "यो काम अरूलाई दिइएको छ।",
+  "You can only change activities you recorded.": "आफूले राखेको काम मात्र बदल्न सक्नुहुन्छ।",
+  "You are not a member of this organization.": "तपाईं यस फार्म व्यवसायको सदस्य हुनुहुन्न।",
+  "You are no longer a member of this farm.": "तपाईं अब यस फार्मको सदस्य हुनुहुन्न।",
+  "Set a password for the new account.": "नयाँ खाताका लागि पासवर्ड राख्नुहोस्।",
+  "You cannot change your own membership.": "आफ्नै सदस्यता बदल्न मिल्दैन।",
+  "Photo must be smaller than 8 MB.": "फोटो ८ MB भन्दा सानो हुनुपर्छ।",
+  "Only platform admins can manage shared documents.": "साझा कागजात प्लेटफर्म एडमिनले मात्र चलाउन सक्छन्।",
+  "Type a question.": "प्रश्न लेख्नुहोस्।",
+  "Please keep questions under 2000 characters.": "प्रश्न २००० अक्षरभन्दा छोटो राख्नुहोस्।",
+  "This proposal was already handled.": "यो प्रस्ताव पहिल्यै टुङ्गिसक्यो।",
+
+  // Form field names used in front of an error
+  username: ne.Username,
+  password: ne.Password,
+  email: "इमेल",
+  name: ne.Name,
+  title: ne.Title,
+  date: ne.Date,
+  crop: ne.Crop,
+  cycle: ne["Crop cycle"],
+  quantity: ne.Quantity,
+  "quantity kg": ne.Quantity,
+  "amount npr": ne.Amount,
+  "area ha": ne.Area,
+  "start date": ne["Start date"],
+  "assigned to": ne["Assign to"],
+  "organization name": ne["Farm business name"],
+  role: ne.Role,
+  image: ne.Photo,
+  message: "प्रश्न",
+};
+
+type Translate = (groups: string[], td: (text: string) => string) => string;
+
+/** Messages with names or numbers in them. The first match wins. */
+export const nePatterns: [RegExp, Translate][] = [
+  // "<disease advice> <the standard spraying advice>"
+  [new RegExp(`^(.+) ${CHEM_EN.replace(/\./g, "\\.")}$`), ([advice], td) => `${td(advice)} ${CHEM_NE}`],
+  // Model labels after labelize(): "Tomato · Early blight"
+  [/^(Tomato|Potato|Cucumber|Cabbage|Cauliflower) · (.+)$/, ([crop, disease], td) => `${td(crop)} · ${td(LABEL_NAMES[disease] ?? disease)}`],
+
+  [/^Bought (\S+) (\S+) (.+)$/, ([n, unit, item], td) => `${item} ${n} ${td(unit)} किनेको`],
+
+  [/^Not usually grown in the (\w+) season\.$/, ([season], td) => `${td(season)} सिजनमा प्रायः लगाइँदैन।`],
+  [/^(.+) is not suitable here, so it cannot have a minimum area\.$/, ([crop], td) => `${td(crop)} यहाँ मिल्दैन, त्यसैले न्यूनतम क्षेत्रफल राख्न मिल्दैन।`],
+  [/^(.+): minimum area is larger than the allowed maximum\.$/, ([crop], td) => `${td(crop)}: न्यूनतम क्षेत्रफल अधिकतमभन्दा ठूलो छ।`],
+  // Tasks created from a plan: "Cabbage: Transplant seedlings"
+  [/^(Tomato|Potato|Cucumber|Cabbage|Cauliflower): (.+)$/, ([crop, task], td) => `${td(crop)}: ${td(task)}`],
+
+  [/^The model is only (\S+) sure \(needs (\S+)\)\.$/, ([got, need]) => `मोडेल ${got} मात्र पक्का छ (${need} चाहिन्छ)।`],
+  [/^The model thinks this is (.+), but you selected (.+)\.$/, ([a, b], td) => `मोडेललाई यो ${td(a)} जस्तो लाग्छ, तर तपाईंले ${td(b)} छान्नुभएको छ।`],
+
+  [
+    /^(.+) yield was (\S+) (below|above) plan \((\S+) vs (\S+) kg\/ha\)\. Use (\S+) kg\/ha in the next plan\.$/,
+    ([crop, pct, dir, got, plan, use], td) =>
+      `${td(crop)}को उत्पादन योजनाभन्दा ${pct} ${dir === "below" ? "कम" : "बढी"} भयो (योजना ${plan}, वास्तविक ${got} केजी/हेक्टर)। अर्को योजनामा ${use} केजी/हेक्टर राख्नुहोस्।`,
+  ],
+  [/^(.+) lost money \((\S+) NPR\)\. Check costs and price before planting it again\.$/, ([crop, n], td) => `${td(crop)}मा घाटा भयो (रु ${n})। फेरि लगाउनुअघि लागत र मूल्य जाँच्नुहोस्।`],
+  [
+    /^(\S+) kg of (.+) was harvested but not recorded as sold\. Record sales, damage or home use so profit is accurate\.$/,
+    ([n, crop], td) => `${n} केजी ${td(crop)} टिपियो तर बिक्रीमा राखिएको छैन। नाफा सही देखिन बिक्री, बिग्रेको वा घरमा खाएको राख्नुहोस्।`,
+  ],
+  [/^(.+) earned the most per hectare \(NPR (\S+)\/ha\)\.$/, ([crop, n], td) => `${td(crop)}ले प्रति हेक्टर सबैभन्दा बढी कमायो (रु ${n}/हेक्टर)।`],
+
+  [/^Only (\S+) (.+) in stock\.$/, ([n, unit]) => `मौज्दात ${n} ${unit} मात्र छ।`],
+  [/^Your role \((\w+)\) cannot do this\.$/, ([role], td) => `तपाईंको भूमिका (${td(role)}) ले यो गर्न मिल्दैन।`],
+  [/^The password is too similar to the (.+)\.$/, () => "पासवर्ड तपाईंको नाम वा इमेलसँग धेरै मिल्छ।"],
+
+  [/^Add task “(.+?)”(?: due (\S+))?$/, ([title, due], td) => `काम थप्ने: “${td(title)}”${due ? `, म्याद ${due}` : ""}`],
+  [/^Record expense NPR (\S+) \((\w+)\)(?: for (.+))?$/, ([n, cat, crop], td) => `खर्च राख्ने: रु ${n} (${EXPENSE_NAMES[cat] ?? td(cat)})${crop ? `, ${td(crop)}` : ""}`],
+];
+
+const EXPENSE_NAMES: Record<string, string> = {
+  seed: ne["Seeds and seedlings"],
+  fertilizer: ne["Fertilizer and compost"],
+  labour: ne.Labour,
+  irrigation: ne.Irrigation,
+  equipment: ne["Equipment and tools"],
+  transport: ne.Transport,
+};
+
+// Class names from the model that differ from the disease library's names.
+const LABEL_NAMES: Record<string, string> = {
+  healthy: "Healthy",
+  "Leaf Mold": "Leaf mould",
+  "Target Spot": "Target spot",
+  "Tomato Yellow Leaf Curl Virus": "Yellow leaf curl virus",
+  "Tomato mosaic virus": "Mosaic virus",
+  "Spider mites Two-spotted spider mite": "Spider mites",
+};

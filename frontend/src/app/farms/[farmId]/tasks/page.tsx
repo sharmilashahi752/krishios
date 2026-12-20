@@ -10,8 +10,9 @@ import { today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Member, Task } from "@/lib/types";
 import { useCycleOptions } from "@/lib/useCycles";
+import { td, tr, type Key } from "@/lib/i18n";
 
-const STATUS = [
+const STATUS: { value: string; label: Key }[] = [
   { value: "todo", label: "To do" },
   { value: "doing", label: "In progress" },
   { value: "done", label: "Done" },
@@ -38,13 +39,13 @@ export default function TasksPage() {
   return (
     <>
       <PageHeader
-        title="Tasks"
-        subtitle={canEdit ? "Plan the work and assign it to your team." : "Your work on the farm. Mark tasks as you go."}
+        title={tr("Tasks")}
+        subtitle={canEdit ? tr("Plan the work and assign it to your team.") : tr("Your work on the farm. Mark tasks as you go.")}
         actions={
           <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="w-auto">
-            <option value="open">All open tasks</option>
-            <option value="mine">Mine and unassigned</option>
-            <option value="done">Done</option>
+            <option value="open">{tr("All open tasks")}</option>
+            <option value="mine">{tr("Mine and unassigned")}</option>
+            <option value="done">{tr("Done")}</option>
           </Select>
         }
       />
@@ -54,19 +55,19 @@ export default function TasksPage() {
         apiPath="/tasks/"
         canAdd={canEdit}
         canEdit={() => canEdit}
-        addLabel="Add task"
+        addLabel={tr("Add task")}
         columns={[
           {
-            head: "Task",
+            head: tr("Task"),
             cell: (t) => (
               <div>
-                <div className="font-medium">{t.title}</div>
+                <div className="font-medium">{td(t.title)}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
-                  <Status tone={tone[t.status]}>{STATUS.find((s) => s.value === t.status)?.label}</Status>
+                  <Status tone={tone[t.status]}>{STATUS.filter((s) => s.value === t.status).map((s) => tr(s.label))}</Status>
                   <span className={cx("num", t.status !== "done" && isPast(t.due_date) && "font-medium text-red-700")}>
-                    {t.due_date ? `Due ${t.due_date}` : "No due date"}
+                    {t.due_date ? tr("Due {date}", { date: t.due_date }) : tr("No due date")}
                   </span>
-                  <span>{t.assigned_to_name ?? "Anyone"}</span>
+                  <span>{t.assigned_to_name ?? tr("Anyone")}</span>
                 </div>
                 {t.notes && <div className="mt-1 text-xs text-stone-500">{t.notes}</div>}
               </div>
@@ -80,16 +81,16 @@ export default function TasksPage() {
                 <div className="flex justify-end gap-1">
                   {t.status === "todo" && (
                     <Button size="sm" variant="secondary" onClick={() => setStatus(t, "doing")}>
-                      Start
+                      {tr("Start")}
                     </Button>
                   )}
                   {t.status !== "done" ? (
                     <Button size="sm" onClick={() => setStatus(t, "done")}>
-                      Done
+                      {tr("Done")}
                     </Button>
                   ) : (
                     <Button size="sm" variant="ghost" onClick={() => setStatus(t, "todo")}>
-                      Reopen
+                      {tr("Reopen")}
                     </Button>
                   )}
                 </div>
@@ -97,12 +98,12 @@ export default function TasksPage() {
           },
         ]}
         fields={[
-          { name: "title", label: "Task", required: true },
-          { name: "cycle", label: "Crop cycle", type: "select", options: cycleOptions },
-          { name: "due_date", label: "Due date", type: "date" },
-          { name: "assigned_to", label: "Assign to", type: "select", options: (members ?? []).map((m) => ({ value: m.user.id, label: `${m.user.first_name || m.user.username} (${m.role})` })) },
-          { name: "status", label: "Status", type: "select", required: true, options: STATUS },
-          { name: "notes", label: "Notes", type: "textarea" },
+          { name: "title", label: tr("Task"), required: true },
+          { name: "cycle", label: tr("Crop cycle"), type: "select", options: cycleOptions },
+          { name: "due_date", label: tr("Due date"), type: "date" },
+          { name: "assigned_to", label: tr("Assign to"), type: "select", options: (members ?? []).map((m) => ({ value: m.user.id, label: `${m.user.first_name || m.user.username} (${td(m.role)})` })) },
+          { name: "status", label: tr("Status"), type: "select", required: true, options: STATUS.map((s) => ({ ...s, label: tr(s.label) })) },
+          { name: "notes", label: tr("Notes"), type: "textarea" },
         ]}
         newValues={() => ({ due_date: today(), status: "todo" })}
         fromForm={(v) => ({ ...v, farm: farm.id })}

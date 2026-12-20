@@ -7,6 +7,7 @@ import { useFarm } from "@/lib/farm";
 import { npr, num, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import { useCycleOptions } from "@/lib/useCycles";
+import { td, tr, type Key } from "@/lib/i18n";
 
 interface Item {
   id: number;
@@ -32,8 +33,15 @@ interface Movement {
   note: string;
 }
 
-const CATS = ["seed", "fertilizer", "pesticide", "tool", "produce", "other"].map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) }));
-const KINDS = [
+const CATS: { value: string; label: Key }[] = [
+  { value: "seed", label: "Seed" },
+  { value: "fertilizer", label: "Fertilizer" },
+  { value: "pesticide", label: "Pesticide" },
+  { value: "tool", label: "Tool" },
+  { value: "produce", label: "Produce" },
+  { value: "other", label: "Other" },
+];
+const KINDS: { value: string; label: Key }[] = [
   { value: "in", label: "Stock in (bought or produced)" },
   { value: "out", label: "Stock out (used or sold)" },
   { value: "adjust", label: "Count correction (+/−)" },
@@ -48,26 +56,26 @@ export default function InventoryPage() {
 
   return (
     <>
-      <PageHeader title="Inventory" subtitle="Seeds, fertilizer, pesticide and tools in store. Stock goes up when you buy and down when you use it on a crop." />
+      <PageHeader title={tr("Inventory")} subtitle={tr("Seeds, fertilizer, pesticide and tools in store. Stock goes up when you buy and down when you use it on a crop.")} />
       <div className="space-y-6">
         <RecordsSection<Item>
           key={`items${version}`}
-          title="Items in store"
+          title={tr("Items in store")}
           listPath={`/inventory/?farm=${farm.id}`}
           apiPath="/inventory/"
           canAdd={canEdit}
-          addLabel="Add item"
+          addLabel={tr("Add item")}
           columns={[
-            { head: "Item", cell: (i) => <span className="font-medium">{i.name}</span> },
-            { head: "Category", cell: (i) => i.category },
-            { head: "In stock", cell: (i) => `${num(i.quantity, 2)} ${i.unit}`, className: "num" },
-            { head: "", cell: (i) => i.low_stock && <Badge tone="amber">Low stock</Badge> },
+            { head: tr("Item"), cell: (i) => <span className="font-medium">{i.name}</span> },
+            { head: tr("Category"), cell: (i) => td(i.category) },
+            { head: tr("In stock"), cell: (i) => `${num(i.quantity, 2)} ${td(i.unit)}`, className: "num" },
+            { head: "", cell: (i) => i.low_stock && <Badge tone="amber">{tr("Low stock")}</Badge> },
           ]}
           fields={[
-            { name: "name", label: "Name", required: true },
-            { name: "category", label: "Category", type: "select", required: true, options: CATS },
-            { name: "unit", label: "Unit", required: true, placeholder: "kg, litre, packet…" },
-            { name: "low_stock_level", label: "Warn me when stock falls to", type: "number" },
+            { name: "name", label: tr("Name"), required: true },
+            { name: "category", label: tr("Category"), type: "select", required: true, options: CATS.map((c) => ({ ...c, label: tr(c.label) })) },
+            { name: "unit", label: tr("Unit"), required: true, placeholder: tr("kg, litre, packet…") },
+            { name: "low_stock_level", label: tr("Warn me when stock falls to"), type: "number" },
           ]}
           newValues={() => ({ category: "fertilizer", unit: "kg" })}
           fromForm={(v) => ({ ...v, farm: farm.id, low_stock_level: v.low_stock_level ?? 0 })}
@@ -75,28 +83,28 @@ export default function InventoryPage() {
         />
         <RecordsSection<Movement>
           key={`mov${version}`}
-          title="Stock movements"
+          title={tr("Stock movements")}
           listPath={`/stock-movements/?item__farm=${farm.id}`}
           apiPath="/stock-movements/"
           canAdd={canEdit && (items?.length ?? 0) > 0}
-          addLabel="Record stock in/out"
+          addLabel={tr("Record stock in/out")}
           columns={[
-            { head: "Date", cell: (m) => m.date, className: "num" },
-            { head: "Item", cell: (m) => m.item_name },
-            { head: "Movement", cell: (m) => (m.kind === "in" ? <Badge tone="green">In</Badge> : m.kind === "out" ? <Badge tone="amber">Out</Badge> : <Badge>Adjust</Badge>) },
-            { head: "Quantity", cell: (m) => `${num(m.quantity, 2)} ${m.unit}`, className: "num" },
-            { head: "Unit cost", cell: (m) => (m.unit_cost_npr ? npr(m.unit_cost_npr, 2) : "–"), className: "num" },
-            { head: "Note", cell: (m) => m.note || (m.expense ? "Added to expenses" : "") },
+            { head: tr("Date"), cell: (m) => m.date, className: "num" },
+            { head: tr("Item"), cell: (m) => m.item_name },
+            { head: tr("Movement"), cell: (m) => (m.kind === "in" ? <Badge tone="green">{tr("In")}</Badge> : m.kind === "out" ? <Badge tone="amber">{tr("Out")}</Badge> : <Badge>{tr("Adjust")}</Badge>) },
+            { head: tr("Quantity"), cell: (m) => `${num(m.quantity, 2)} ${td(m.unit)}`, className: "num" },
+            { head: tr("Unit cost"), cell: (m) => (m.unit_cost_npr ? npr(m.unit_cost_npr, 2) : "–"), className: "num" },
+            { head: tr("Note"), cell: (m) => m.note || (m.expense ? tr("Added to expenses") : "") },
           ]}
           fields={[
-            { name: "item", label: "Item", type: "select", required: true, options: (items ?? []).map((i) => ({ value: i.id, label: `${i.name} (${num(i.quantity, 2)} ${i.unit})` })) },
-            { name: "kind", label: "Movement", type: "select", required: true, options: KINDS },
-            { name: "date", label: "Date", type: "date", required: true },
-            { name: "quantity", label: "Quantity", type: "number", required: true },
-            { name: "unit_cost_npr", label: "Unit cost (Rs)", type: "number", hint: "For purchases." },
-            { name: "record_expense", label: "Also add this purchase to expenses", type: "checkbox" },
-            { name: "cycle", label: "Used on crop cycle", type: "select", options },
-            { name: "note", label: "Note" },
+            { name: "item", label: tr("Item"), type: "select", required: true, options: (items ?? []).map((i) => ({ value: i.id, label: `${i.name} (${num(i.quantity, 2)} ${td(i.unit)})` })) },
+            { name: "kind", label: tr("Movement"), type: "select", required: true, options: KINDS.map((k) => ({ ...k, label: tr(k.label) })) },
+            { name: "date", label: tr("Date"), type: "date", required: true },
+            { name: "quantity", label: tr("Quantity"), type: "number", required: true },
+            { name: "unit_cost_npr", label: tr("Unit cost (Rs)"), type: "number", hint: tr("For purchases.") },
+            { name: "record_expense", label: tr("Also add this purchase to expenses"), type: "checkbox" },
+            { name: "cycle", label: tr("Used on crop cycle"), type: "select", options },
+            { name: "note", label: tr("Note") },
           ]}
           newValues={() => ({ date: today(), kind: "in", item: items?.[0]?.id })}
           onChange={bump}

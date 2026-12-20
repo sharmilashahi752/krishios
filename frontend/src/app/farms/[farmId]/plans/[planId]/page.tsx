@@ -9,6 +9,7 @@ import { useFarm } from "@/lib/farm";
 import { area, npr, num } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
+import { td, tr, trx } from "@/lib/i18n";
 
 export default function PlanDetail() {
   const { planId } = useParams<{ planId: string }>();
@@ -21,6 +22,15 @@ export default function PlanDetail() {
 
   if (!plan) return <Loading />;
   const planted = plan.items.filter((i) => i.area_ha > 1e-6);
+
+  const limits = [
+    tr("{area}, budget {budget}", { area: area(plan.land_ha, unit), budget: npr(plan.budget_npr) }),
+    plan.water_m3 != null && tr(", water {n}", { n: tr("{n} m³", { n: num(plan.water_m3) }) }),
+    plan.labour_days != null && tr(", labour {n}", { n: tr("{n} person-days", { n: num(plan.labour_days) }) }),
+    plan.max_share < 1 && tr(", max {n}% per crop", { n: Math.round(plan.max_share * 100) }),
+  ]
+    .filter(Boolean)
+    .join("");
 
   async function approve() {
     setError(null);
@@ -40,33 +50,34 @@ export default function PlanDetail() {
         title={plan.name}
         subtitle={
           <>
-            <Badge tone={plan.status === "approved" ? "green" : plan.status === "archived" ? "amber" : "stone"}>{plan.status}</Badge>{" "}
-            <span className="capitalize">{plan.season}</span> season from {plan.start_date}. Limits: {area(plan.land_ha, unit)}, budget {npr(plan.budget_npr)}
-            {plan.water_m3 != null && `, water ${num(plan.water_m3)} m³`}
-            {plan.labour_days != null && `, labour ${num(plan.labour_days)} person-days`}
-            {plan.max_share < 1 && `, max ${Math.round(plan.max_share * 100)}% per crop`}. Made by {plan.created_by_name}
-            {plan.approved_by_name && `, approved by ${plan.approved_by_name}`}.
+            <Badge tone={plan.status === "approved" ? "green" : plan.status === "archived" ? "amber" : "stone"}>{td(plan.status)}</Badge>{" "}
+            {trx(
+              plan.approved_by_name
+                ? "{season} season from {date}. Limits: {limits}. Made by {name}, approved by {approver}."
+                : "{season} season from {date}. Limits: {limits}. Made by {name}.",
+              { season: <span className="capitalize">{td(plan.season)}</span>, date: plan.start_date, limits, name: plan.created_by_name ?? "–", approver: plan.approved_by_name },
+            )}
           </>
         }
         actions={
           <>
             <Button variant="secondary" icon="finance" onClick={() => router.push(`/farms/${farm.id}/finance?plan=${plan.id}`)}>
-              Risk analysis
+              {tr("Risk analysis")}
             </Button>
             {plan.status === "draft" && (
               <>
                 <Button
                   variant="danger"
                   onClick={async () => {
-                    if (!confirm("Delete this draft plan?")) return;
+                    if (!confirm(tr("Delete this draft plan?"))) return;
                     await del(`/plans/${plan.id}/`);
                     router.push(`/farms/${farm.id}/plans`);
                   }}
                 >
-                  Delete
+                  {tr("Delete")}
                 </Button>
                 <Button onClick={() => setApproving(true)} disabled={planted.length === 0}>
-                  Approve plan
+                  {tr("Approve plan")}
                 </Button>
               </>
             )}
@@ -78,7 +89,7 @@ export default function PlanDetail() {
                   reload();
                 }}
               >
-                Archive
+                {tr("Archive")}
               </Button>
             )}
           </>
@@ -87,26 +98,28 @@ export default function PlanDetail() {
       {plan.status === "approved" && (
         <div className="mb-6">
           <Alert tone="green">
-            This plan is approved. Its crop cycles and tasks are in <TextLink href={`/farms/${farm.id}/cycles`}>Crop cycles</TextLink>. Compare it with what really happened in{" "}
-            <TextLink href={`/farms/${farm.id}/report?plan=${plan.id}`}>Plan vs actual</TextLink>.
+            {trx("This plan is approved. Its crop cycles and tasks are in {cycles}. Compare it with what really happened in {report}.", {
+              cycles: <TextLink href={`/farms/${farm.id}/cycles`}>{tr("Crop cycles")}</TextLink>,
+              report: <TextLink href={`/farms/${farm.id}/report?plan=${plan.id}`}>{tr("Plan vs actual")}</TextLink>,
+            })}
           </Alert>
         </div>
       )}
       <PlanResultView result={plan} unit={unit} />
 
-      <Modal open={approving} onClose={() => setApproving(false)} title="Approve this plan">
+      <Modal open={approving} onClose={() => setApproving(false)} title={tr("Approve this plan")}>
         <p className="mb-4 text-sm text-stone-600">
-          Approving creates a crop cycle for each crop below, with a standard task list starting {plan.start_date}. You can choose a field for each crop now or later.
+          {tr("Approving creates a crop cycle for each crop below, with a standard task list starting {date}. You can choose a field for each crop now or later.", { date: plan.start_date })}
         </p>
         <div className="space-y-3">
           {planted.map((i) => (
-            <Label key={i.crop} label={`${i.crop_name} – ${area(i.area_ha, unit)}`}>
+            <Label key={i.crop} label={`${td(i.crop_name)} – ${area(i.area_ha, unit)}`}>
               <Select value={fields[i.crop] ?? ""} onChange={(e) => setFields({ ...fields, [i.crop]: e.target.value })}>
-                <option value="">Choose field later</option>
+                <option value="">{tr("Choose field later")}</option>
                 {farm.fields.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name} ({area(f.area_ha, unit)}
-                    {f.irrigated ? ", irrigated" : ""})
+                    {f.irrigated ? tr(", irrigated") : ""})
                   </option>
                 ))}
               </Select>
@@ -116,9 +129,9 @@ export default function PlanDetail() {
         {error && <div className="mt-3"><Alert>{error}</Alert></div>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setApproving(false)}>
-            Cancel
+            {tr("Cancel")}
           </Button>
-          <Button onClick={approve}>Approve and create cycles</Button>
+          <Button onClick={approve}>{tr("Approve and create cycles")}</Button>
         </div>
       </Modal>
     </>

@@ -1,4 +1,6 @@
 // Small fetch wrapper for the Django REST API (JWT in localStorage).
+import { td, tr } from "./i18n";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
 const ACCESS = "krishios.access";
@@ -20,17 +22,17 @@ export function hasToken() {
 
 export class ApiError extends Error {
   constructor(public status: number, public data: unknown) {
-    super(formatError(data) || `Request failed (${status})`);
+    super(formatError(data) || tr("Request failed ({status})", { status }));
   }
 }
 
 function formatError(data: unknown): string {
   if (!data) return "";
-  if (typeof data === "string") return data;
+  if (typeof data === "string") return td(data);
   if (Array.isArray(data)) return data.map(formatError).join(" ");
   if (typeof data === "object") {
     return Object.entries(data as Record<string, unknown>)
-      .map(([k, v]) => (k === "detail" || k === "non_field_errors" ? formatError(v) : `${k.replaceAll("_", " ")}: ${formatError(v)}`))
+      .map(([k, v]) => (k === "detail" || k === "non_field_errors" ? formatError(v) : `${td(k.replaceAll("_", " "))}: ${formatError(v)}`))
       .join(" ");
   }
   return String(data);

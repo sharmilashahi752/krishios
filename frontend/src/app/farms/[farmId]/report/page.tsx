@@ -5,9 +5,10 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 
 import { Alert, Card, cx, Loading, PageHeader, Select, Stat, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
-import { area, npr, num } from "@/lib/format";
+import { area, kg, npr, nprShort, num } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
+import { td, tr } from "@/lib/i18n";
 
 interface Side {
   yield_kg?: number;
@@ -41,16 +42,16 @@ function ReportInner() {
   const { data: plans } = useFetch<Plan[]>(`/plans/?farm=${farm.id}&status=approved`);
   const { data: r } = useFetch<Report>(`/farms/${farm.id}/report/${plan ? `?plan=${plan}` : ""}`);
 
-  const chart = r?.cycles.map((c) => ({ crop: c.crop, "Planned profit": Math.round(c.planned.profit), "Actual profit": Math.round(c.actual.profit) })) ?? [];
+  const chart = r?.cycles.map((c) => ({ crop: td(c.crop), "Planned profit": Math.round(c.planned.profit), "Actual profit": Math.round(c.actual.profit) })) ?? [];
 
   return (
     <>
       <PageHeader
-        title="Plan vs actual"
-        subtitle="How the season really went compared with the plan. Use what you learn here to adjust prices, yields and costs in your next plan."
+        title={tr("Plan vs actual")}
+        subtitle={tr("How the season really went compared with the plan. Use what you learn here to adjust prices, yields and costs in your next plan.")}
         actions={
           <Select value={plan} onChange={(e) => router.replace(`/farms/${farm.id}/report${e.target.value ? `?plan=${e.target.value}` : ""}`)} className="w-auto">
-            <option value="">All crop cycles</option>
+            <option value="">{tr("All crop cycles")}</option>
             {plans?.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -62,56 +63,56 @@ function ReportInner() {
       {!r ? (
         <Loading />
       ) : r.cycles.length === 0 ? (
-        <Alert tone="blue">No crop cycles yet. Approve a plan to start tracking.</Alert>
+        <Alert tone="blue">{tr("No crop cycles yet. Approve a plan to start tracking.")}</Alert>
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Planned profit" value={npr(r.totals.planned.profit)} />
-            <Stat label="Actual profit so far" value={npr(r.totals.actual.profit)} tone={r.totals.actual.profit >= 0 ? "good" : "bad"} />
-            <Stat label="Difference" value={<Diff v={r.totals.profit_variance} />} />
-            <Stat label="Harvested" value={`${num(r.totals.actual.harvested_kg)} kg`} sub={`planned ${num(r.totals.planned.yield_kg)} kg`} />
+            <Stat label={tr("Planned profit")} value={npr(r.totals.planned.profit)} />
+            <Stat label={tr("Actual profit so far")} value={npr(r.totals.actual.profit)} tone={r.totals.actual.profit >= 0 ? "good" : "bad"} />
+            <Stat label={tr("Difference")} value={<Diff v={r.totals.profit_variance} />} />
+            <Stat label={tr("Harvested")} value={kg(r.totals.actual.harvested_kg)} sub={tr("planned {n} kg", { n: num(r.totals.planned.yield_kg) })} />
           </div>
 
-          <Card title="Profit by crop">
+          <Card title={tr("Profit by crop")}>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chart} margin={{ left: 20 }}>
                   <CartesianGrid stroke="#ebebea" strokeDasharray="4 4" vertical={false} />
                   <XAxis dataKey="crop" fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} />
-                  <YAxis fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                  <YAxis fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} tickFormatter={(v) => nprShort(v)} />
                   <Tooltip formatter={(v) => npr(Number(v))} cursor={{ fill: "#f6f6f5" }} contentStyle={{ borderRadius: 12, border: "1px solid #ebebea", boxShadow: "0 8px 24px -12px rgba(0,0,0,.2)" }} />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13 }} formatter={(v) => <span style={{ color: "#57534e" }}>{v}</span>} />
-                  <Bar dataKey="Planned profit" fill="#aeeac6" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="Actual profit" fill="#1fa65c" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Planned profit" name={tr("Planned profit")} fill="#aeeac6" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Actual profit" name={tr("Actual profit")} fill="#1fa65c" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
-          <Card title="Crop by crop">
-            <Table head={["Crop", "Area", "", "Yield", "Price / kg", "Revenue", "Cost", "Profit"]}>
+          <Card title={tr("Crop by crop")}>
+            <Table head={[tr("Crop"), tr("Area"), "", tr("Yield"), tr("Price / kg"), tr("Revenue"), tr("Cost"), tr("Profit")]}>
               {r.cycles.map((c) => (
                 <tr key={c.cycle}>
                   <Td className="font-medium">
-                    {c.crop}
+                    {td(c.crop)}
                     <div className="text-xs font-normal text-stone-500">
-                      {c.start_date} · {c.status}
+                      {c.start_date} · {td(c.status)}
                     </div>
                   </Td>
                   <Td className="num whitespace-nowrap">{area(c.area_ha, unit)}</Td>
                   <Td className="text-xs leading-6 text-stone-500">
-                    Plan
+                    {tr("Plan")}
                     <br />
-                    Actual
+                    {tr("Actual")}
                     <br />
-                    Difference
+                    {tr("Difference")}
                   </Td>
                   <Td className="num whitespace-nowrap leading-6">
-                    {num(c.planned.yield_kg)} kg
+                    {kg(c.planned.yield_kg)}
                     <br />
-                    {num(c.actual.harvested_kg)} kg
+                    {kg(c.actual.harvested_kg)}
                     <br />
-                    <span className="text-stone-500">{num(c.variance.yield_kg)} kg</span>
+                    <span className="text-stone-500">{kg(c.variance.yield_kg)}</span>
                   </Td>
                   <Td className="num whitespace-nowrap leading-6">
                     {c.planned.price_per_kg != null ? npr(c.planned.price_per_kg, 1) : "–"}
@@ -142,34 +143,34 @@ function ReportInner() {
                 </tr>
               ))}
             </Table>
-            <p className="mt-3 text-xs text-stone-500">{r.note}</p>
+            <p className="mt-3 text-xs text-stone-500">{td(r.note)}</p>
           </Card>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card title="Where the money went">
-              <Table head={["Category", "Amount"]}>
+            <Card title={tr("Where the money went")}>
+              <Table head={[tr("Category"), tr("Amount")]}>
                 {r.expenses_by_category.map((e) => (
                   <tr key={e.category}>
-                    <Td>{e.label}</Td>
+                    <Td>{td(e.label)}</Td>
                     <Td className="num text-right">{npr(e.amount)}</Td>
                   </tr>
                 ))}
               </Table>
               {r.unallocated_expenses != null && r.unallocated_expenses > 0 && (
-                <p className="mt-3 text-sm text-stone-600">Whole-farm costs not linked to a crop: {npr(r.unallocated_expenses)}</p>
+                <p className="mt-3 text-sm text-stone-600">{tr("Whole-farm costs not linked to a crop: {amount}", { amount: npr(r.unallocated_expenses) })}</p>
               )}
             </Card>
-            <Card title="Money in and out by month">
+            <Card title={tr("Money in and out by month")}>
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={r.monthly} margin={{ left: 20 }}>
                     <CartesianGrid stroke="#ebebea" strokeDasharray="4 4" vertical={false} />
                     <XAxis dataKey="month" fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} />
-                    <YAxis fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                    <YAxis fontSize={12} axisLine={false} tickLine={false} tick={{ fill: "#78716c" }} tickFormatter={(v) => nprShort(v)} />
                     <Tooltip formatter={(v) => npr(Number(v))} cursor={{ fill: "#f6f6f5" }} contentStyle={{ borderRadius: 12, border: "1px solid #ebebea", boxShadow: "0 8px 24px -12px rgba(0,0,0,.2)" }} />
                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13 }} formatter={(v) => <span style={{ color: "#57534e" }}>{v}</span>} />
-                    <Bar dataKey="revenue" name="Sales" fill="#1fa65c" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="expenses" name="Expenses" fill="#f5b544" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="revenue" name={tr("Sales")} fill="#1fa65c" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="expenses" name={tr("Expenses")} fill="#f5b544" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

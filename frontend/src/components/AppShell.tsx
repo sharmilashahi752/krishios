@@ -5,21 +5,23 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { useAuth } from "@/lib/auth";
 import type { Farm } from "@/lib/types";
+import { td, tr, type Key } from "@/lib/i18n";
 
 import { Icon, type IconName } from "./Icon";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo, LogoMark } from "./Logo";
 import { cx } from "./ui";
 
 interface NavItem {
   href: string;
-  label: string;
+  label: Key;
   icon: IconName;
   editorsOnly?: boolean;
   staffOnly?: boolean;
 }
 
 interface NavGroup {
-  title?: string;
+  title?: Key;
   icon?: IconName;
   items: NavItem[];
 }
@@ -105,7 +107,7 @@ function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem;
     <Link
       href={href}
       onClick={onNavigate}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? tr(item.label) : undefined}
       className={cx(
         "group flex items-center gap-3 rounded-xl px-3 py-[0.5625rem] text-[0.9375rem] transition",
         collapsed && "justify-center px-0",
@@ -115,7 +117,7 @@ function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem;
       )}
     >
       <Icon name={item.icon} className={cx("h-[1.1875rem] w-[1.1875rem] shrink-0", active ? "text-white" : "text-stone-600 group-hover:text-ink")} />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="truncate">{tr(item.label)}</span>}
     </Link>
   );
 }
@@ -137,8 +139,8 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
           <button
             onClick={() => setCollapsed(!collapsed)}
             className="hidden rounded-lg p-1.5 hover:bg-stone-100 hover:text-ink md:block"
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? tr("Expand sidebar") : tr("Collapse sidebar")}
+            aria-label={collapsed ? tr("Expand sidebar") : tr("Collapse sidebar")}
           >
             <Icon name={collapsed ? "expand" : "collapse"} />
           </button>
@@ -170,7 +172,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
                     ) : (
                       <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-stone-400">
                         {g.icon && <Icon name={g.icon} className="h-3.5 w-3.5" />}
-                        {g.title}
+                        {tr(g.title)}
                       </div>
                     ))}
                   <div className="space-y-0.5">
@@ -197,11 +199,11 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
           {!collapsed && (
             <div className="min-w-0 flex-1 truncate text-sm">
               <span className="font-medium">{name.split(" ")[0]}</span>
-              <span className="text-stone-500"> · {role.charAt(0).toUpperCase() + role.slice(1)}</span>
+              <span className="text-stone-500"> · {td(role.charAt(0).toUpperCase() + role.slice(1))}</span>
             </div>
           )}
           <div className={cx("flex items-center text-stone-500", collapsed && "flex-col")}>
-            <button onClick={logout} className="rounded-lg p-1.5 hover:bg-stone-100 hover:text-ink" title="Sign out" aria-label="Sign out">
+            <button onClick={logout} className="rounded-lg p-1.5 hover:bg-stone-100 hover:text-ink" title={tr("Sign out")} aria-label={tr("Sign out")}>
               <Icon name="logout" />
             </button>
           </div>
@@ -211,19 +213,19 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
   );
 }
 
-const SEGMENT_LABELS: Record<string, string> = Object.fromEntries(FARM_NAV.filter((n) => n.href).map((n) => [n.href.slice(1), n.label]));
+const SEGMENT_LABELS: Record<string, Key> = Object.fromEntries(FARM_NAV.filter((n) => n.href).map((n) => [n.href.slice(1), n.label]));
 
 function Breadcrumb({ farm }: { farm?: Farm }) {
   const pathname = usePathname();
   const crumbs: { label: string; href?: string }[] = [];
   const global = GLOBAL_NAV.find((n) => n.href !== "/farms" && pathname.startsWith(n.href));
-  if (global) crumbs.push({ label: global.label });
+  if (global) crumbs.push({ label: tr(global.label) });
   else {
-    crumbs.push({ label: "My farms", href: "/farms" });
+    crumbs.push({ label: tr("My farms"), href: "/farms" });
     if (farm) {
       const rest = pathname.split("/").slice(3);
       crumbs.push({ label: farm.name, href: rest.length ? `/farms/${farm.id}` : undefined });
-      if (rest[0]) crumbs.push({ label: SEGMENT_LABELS[rest[0]] ?? rest[0], href: rest[1] ? `/farms/${farm.id}/${rest[0]}` : undefined });
+      if (rest[0]) crumbs.push({ label: SEGMENT_LABELS[rest[0]] ? tr(SEGMENT_LABELS[rest[0]]) : rest[0], href: rest[1] ? `/farms/${farm.id}/${rest[0]}` : undefined });
       if (rest[1]) crumbs.push({ label: `#${rest[1]}` });
     }
   }
@@ -277,19 +279,22 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-[4.75rem] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
-          <button onClick={() => setMobileOpen(true)} className="rounded-full border border-line bg-white p-2 md:hidden" aria-label="Open menu">
+          <button onClick={() => setMobileOpen(true)} className="rounded-full border border-line bg-white p-2 md:hidden" aria-label={tr("Open menu")}>
             <Icon name="menu" />
           </button>
           {pathname !== "/farms" && (
             <button
               onClick={() => router.back()}
               className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-stone-50 md:flex"
-              aria-label="Back"
+              aria-label={tr("Back")}
             >
               <Icon name="chevronLeft" />
             </button>
           )}
           <Breadcrumb farm={farm} />
+          <div className="ml-auto">
+            <LanguageSwitch />
+          </div>
         </header>
         <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6">{children}</main>
       </div>

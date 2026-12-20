@@ -59,6 +59,9 @@ npm run dev                       # http://localhost:3000
 The API address defaults to `http://localhost:8000/api`; set
 `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to change it.
 
+The **English / नेपाली** switch is at the top right of every page. Nepali text lives in
+`frontend/src/lib/i18n`: `ne.ts` for the UI, `ne-server.ts` for text the API sends.
+
 ### 3. Turn on the AI features
 
 **Krishi Copilot (Gemini).** Get a free key at https://aistudio.google.com/apikey

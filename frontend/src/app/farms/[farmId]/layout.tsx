@@ -8,6 +8,7 @@ import { useRequireUser } from "@/lib/auth";
 import { FarmProvider } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 export default function FarmLayout({ children }: { children: ReactNode }) {
   const user = useRequireUser();
@@ -18,7 +19,7 @@ export default function FarmLayout({ children }: { children: ReactNode }) {
     <AppShell farm={farm ?? undefined}>
       {error ? (
         <div className="max-w-3xl">
-          <Alert>This farm was not found, or you are not a member of it.</Alert>
+          <Alert>{tr("This farm was not found, or you are not a member of it.")}</Alert>
         </div>
       ) : !farm ? (
         <Loading />

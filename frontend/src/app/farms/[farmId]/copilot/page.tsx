@@ -8,6 +8,7 @@ import { api, del, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
 import type { ChatMessage, Citation, Conversation } from "@/lib/types";
+import { td, tr, type Key } from "@/lib/i18n";
 
 interface CopilotStatus {
   gemini: boolean;
@@ -16,7 +17,7 @@ interface CopilotStatus {
   documents: number;
 }
 
-const SUGGESTIONS_EDITOR = [
+const SUGGESTIONS_EDITOR: Key[] = [
   "Which tasks are scheduled for tomorrow?",
   "How much have I spent on tomato so far?",
   "Which crop was most profitable last season?",
@@ -24,7 +25,7 @@ const SUGGESTIONS_EDITOR = [
   "Why are my tomato leaves turning yellow?",
   "How do I prevent late blight in potato?",
 ];
-const SUGGESTIONS_WORKER = [
+const SUGGESTIONS_WORKER: Key[] = [
   "Which tasks are scheduled for tomorrow?",
   "What are my tasks this week?",
   "Why are my tomato leaves turning yellow?",
@@ -50,7 +51,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
             {[...new Set(m.tool_calls.map((t) => t.label))].map((l) => (
               <span key={l} className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[0.75rem] text-stone-500">
                 <Icon name="check" className="h-3 w-3 text-brand-500" />
-                {l}
+                {td(l)}
               </span>
             ))}
           </div>
@@ -62,18 +63,18 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
         {m.actions.map((a) => (
           <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 px-4 py-3 text-sm">
             <Icon name={a.type === "task" ? "tasks" : "expenses"} className="h-4 w-4 text-amber-700" />
-            <span className="flex-1 font-medium text-amber-900">{a.summary}</span>
+            <span className="flex-1 font-medium text-amber-900">{td(a.summary)}</span>
             {a.status === "pending" ? (
               <>
                 <Button size="sm" icon="check" onClick={() => onAction(m, a.id, "confirm")}>
-                  Confirm
+                  {tr("Confirm")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => onAction(m, a.id, "reject")}>
-                  Dismiss
+                  {tr("Dismiss")}
                 </Button>
               </>
             ) : (
-              <Badge tone={a.status === "confirmed" ? "green" : "stone"}>{a.status === "confirmed" ? "Saved" : "Dismissed"}</Badge>
+              <Badge tone={a.status === "confirmed" ? "green" : "stone"}>{a.status === "confirmed" ? tr("Saved") : tr("Dismissed")}</Badge>
             )}
           </div>
         ))}
@@ -90,7 +91,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
                   <span className="font-semibold text-brand-700">{c.n}</span>
                   <span className="truncate">
                     {c.title}
-                    {c.page ? `, p. ${c.page}` : ""}
+                    {c.page ? `, ${tr("p. {n}", { n: c.page })}` : ""}
                   </span>
                 </button>
               ))}
@@ -191,28 +192,28 @@ export default function CopilotPage() {
     <div className="flex h-[calc(100vh-6.875rem)] min-h-[32.5rem] gap-4">
       <aside className="hidden w-64 shrink-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:flex">
         <Button icon="plus" className="w-full" onClick={() => setActive(null)}>
-          New chat
+          {tr("New chat")}
         </Button>
         <div className="mt-3 flex-1 space-y-0.5 overflow-y-auto">
           {!convs ? (
             <Loading />
           ) : convs.length === 0 ? (
-            <p className="px-2 py-4 text-center text-sm text-stone-500">No chats yet</p>
+            <p className="px-2 py-4 text-center text-sm text-stone-500">{tr("No chats yet")}</p>
           ) : (
             convs.map((c) => (
               <div key={c.id} className={cx("group flex items-center rounded-xl", active === c.id ? "bg-brand-50" : "hover:bg-stone-50")}>
                 <button onClick={() => setActive(c.id)} className={cx("min-w-0 flex-1 truncate px-3 py-2 text-left text-sm", active === c.id ? "font-medium text-brand-800" : "text-stone-700")}>
-                  {c.title || "New chat"}
+                  {c.title || tr("New chat")}
                 </button>
                 <button
                   onClick={async () => {
-                    if (!confirm("Delete this chat?")) return;
+                    if (!confirm(tr("Delete this chat?"))) return;
                     await del(`/conversations/${c.id}/`);
                     if (active === c.id) setActive(null);
                     reload();
                   }}
                   className="mr-1 hidden rounded-lg p-1.5 text-stone-400 hover:bg-white hover:text-red-500 group-hover:block"
-                  aria-label="Delete chat"
+                  aria-label={tr("Delete chat")}
                 >
                   <Icon name="trash" className="h-3.5 w-3.5" />
                 </button>
@@ -224,9 +225,9 @@ export default function CopilotPage() {
           <div className="mt-2 space-y-1 border-t border-line px-2 pt-3 text-[0.75rem] text-stone-500">
             <div className="flex items-center gap-1.5">
               <span className={cx("h-2 w-2 rounded-full", status.gemini ? "bg-brand-500" : "bg-amber-400")} />
-              {status.gemini ? status.model : "Offline mode (no Gemini key)"}
+              {status.gemini ? status.model : tr("Offline mode (no Gemini key)")}
             </div>
-            <div>{status.documents} documents · {status.vector_store}</div>
+            <div>{tr("{n} documents", { n: status.documents })} · {status.vector_store}</div>
           </div>
         )}
       </aside>
@@ -238,12 +239,12 @@ export default function CopilotPage() {
               <Icon name="copilot" className="h-4 w-4" />
             </span>
             <div>
-              <div className="text-[0.9375rem] font-semibold">Krishi Copilot</div>
-              <div className="text-xs text-stone-500">Answers from your farm records and agricultural guides</div>
+              <div className="text-[0.9375rem] font-semibold">{tr("Krishi Copilot")}</div>
+              <div className="text-xs text-stone-500">{tr("Answers from your farm records and agricultural guides")}</div>
             </div>
           </div>
           <Button size="sm" variant="secondary" icon="plus" className="lg:hidden" onClick={() => setActive(null)}>
-            New
+            {tr("New")}
           </Button>
         </div>
 
@@ -253,12 +254,12 @@ export default function CopilotPage() {
               <span className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-[0_10px_30px_-10px_rgba(22,137,74,0.6)]">
                 <Icon name="sparkle" className="h-7 w-7" />
               </span>
-              <h2 className="text-xl font-semibold">How can I help on {farm.name}?</h2>
-              <p className="mt-1 text-sm text-stone-500">Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.</p>
+              <h2 className="text-xl font-semibold">{tr("How can I help on {farm}?", { farm: farm.name })}</h2>
+              <p className="mt-1 text-sm text-stone-500">{tr("Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.")}</p>
               <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
                 {(canEdit ? SUGGESTIONS_EDITOR : SUGGESTIONS_WORKER).map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/40">
-                    {s}
+                  <button key={s} onClick={() => send(tr(s))} className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/40">
+                    {tr(s)}
                   </button>
                 ))}
               </div>
@@ -276,7 +277,7 @@ export default function CopilotPage() {
                 <span className="h-2 w-2 animate-bounce rounded-full bg-brand-400 [animation-delay:-0.15s]" />
                 <span className="h-2 w-2 animate-bounce rounded-full bg-brand-400" />
               </span>
-              Looking at your farm records…
+              {tr("Looking at your farm records…")}
             </div>
           )}
           <div ref={end} />
@@ -290,14 +291,14 @@ export default function CopilotPage() {
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKey}
               rows={1}
-              placeholder="Ask in English or नेपाली…"
+              placeholder={tr("Ask in English or नेपाली…")}
               className="max-h-40 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[0.9375rem] outline-none placeholder:text-stone-400"
             />
-            <Button type="submit" icon="send" disabled={busy || !text.trim()} aria-label="Send">
-              Send
+            <Button type="submit" icon="send" disabled={busy || !text.trim()} aria-label={tr("Send")}>
+              {tr("Send")}
             </Button>
           </div>
-          <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-400">Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.</p>
+          <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-400">{tr("Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.")}</p>
         </form>
       </section>
     </div>

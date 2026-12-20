@@ -10,6 +10,7 @@ import { useFarm } from "@/lib/farm";
 import { npr, nprShort, pct } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Plan } from "@/lib/types";
+import { td, tr } from "@/lib/i18n";
 
 interface Scenario {
   revenue: number;
@@ -118,9 +119,9 @@ function FinanceInner() {
   if (plans && usable.length === 0)
     return (
       <>
-        <PageHeader title="Investment & risk" />
+        <PageHeader title={tr("Investment & risk")} />
         <Alert tone="blue">
-          Make a crop plan first. Krishi Finance analyses the plan&apos;s investment and risk. <TextLink href={`/farms/${farm.id}/planner`}>Open the crop planner</TextLink>
+          {tr("Make a crop plan first. Krishi Finance analyses the plan's investment and risk.")} <TextLink href={`/farms/${farm.id}/planner`}>{tr("Open the crop planner")}</TextLink>
         </Alert>
       </>
     );
@@ -128,18 +129,18 @@ function FinanceInner() {
   const sc = sim?.scenario;
   const mc = sim?.monte_carlo;
   const histogram = mc?.histogram.map((b) => ({ label: nprShort((b.from + b.to) / 2), mid: (b.from + b.to) / 2, count: b.count })) ?? [];
-  const tornado = f?.sensitivity.rows.map((r) => ({ name: `${r.crop} ${r.driver}`, low: Math.round(r.low), high: Math.round(r.high) })) ?? [];
+  const tornado = f?.sensitivity.rows.map((r) => ({ name: `${td(r.crop)} ${td(r.driver)}`, low: Math.round(r.low), high: Math.round(r.high) })) ?? [];
 
   return (
     <>
       <PageHeader
-        title="Investment & risk"
-        subtitle="See how much you invest, how much you could earn, and what happens if prices fall, yields drop or costs rise, before you spend money."
+        title={tr("Investment & risk")}
+        subtitle={tr("See how much you invest, how much you could earn, and what happens if prices fall, yields drop or costs rise, before you spend money.")}
         actions={
           <Select value={planId} onChange={(e) => router.replace(`/farms/${farm.id}/finance?plan=${e.target.value}`)} className="w-auto">
             {usable.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({p.status})
+                {p.name} ({td(p.status)})
               </option>
             ))}
           </Select>
@@ -150,53 +151,53 @@ function FinanceInner() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Stat icon="wallet" label="Investment" value={npr(f.investment)} sub={`Budget ${npr(f.budget)}`} />
-            <Stat icon="harvest" label="Expected revenue" value={npr(f.base.revenue)} />
-            <Stat icon="report" label="Expected profit" value={npr(f.base.profit)} tone={f.base.profit >= 0 ? "good" : "bad"} />
-            <Stat icon="analytics" label="Expected ROI" value={pct(f.base.roi)} sub="Profit ÷ investment" />
-            <Stat icon="finance" label="Unused budget" value={npr(f.unused_budget)} sub="Reserve for surprises" />
+            <Stat icon="wallet" label={tr("Investment")} value={npr(f.investment)} sub={tr("Budget {amount}", { amount: npr(f.budget) })} />
+            <Stat icon="harvest" label={tr("Expected revenue")} value={npr(f.base.revenue)} />
+            <Stat icon="report" label={tr("Expected profit")} value={npr(f.base.profit)} tone={f.base.profit >= 0 ? "good" : "bad"} />
+            <Stat icon="analytics" label={tr("Expected ROI")} value={pct(f.base.roi)} sub={tr("Profit ÷ investment")} />
+            <Stat icon="finance" label={tr("Unused budget")} value={npr(f.unused_budget)} sub={tr("Reserve for surprises")} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-5">
-            <Card title="Risk simulator" icon="finance" className="lg:col-span-2">
-              <p className="-mt-2 mb-4 text-sm text-stone-500">Change the assumptions to see how profit changes.</p>
+            <Card title={tr("Risk simulator")} icon="finance" className="lg:col-span-2">
+              <p className="-mt-2 mb-4 text-sm text-stone-500">{tr("Change the assumptions to see how profit changes.")}</p>
               <div className="space-y-5">
-                <Slider label="Market price change" value={price} onChange={setPrice} min={-50} max={50} />
-                <Slider label="Harvest yield change" value={yld} onChange={setYld} min={-50} max={50} />
-                <Slider label="Production cost change" value={cost} onChange={setCost} min={-30} max={50} invert />
+                <Slider label={tr("Market price change")} value={price} onChange={setPrice} min={-50} max={50} />
+                <Slider label={tr("Harvest yield change")} value={yld} onChange={setYld} min={-50} max={50} />
+                <Slider label={tr("Production cost change")} value={cost} onChange={setCost} min={-30} max={50} invert />
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" onClick={() => preset(-20, -15, 10)}>
-                  Adverse scenario
+                  {tr("Adverse scenario")}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => preset(10, 10, -5)}>
-                  Favourable scenario
+                  {tr("Favourable scenario")}
                 </Button>
                 <Button size="sm" variant="ghost" icon="refresh" onClick={() => preset(0, 0, 0)}>
-                  Reset
+                  {tr("Reset")}
                 </Button>
               </div>
               {sc && (
                 <div className={cx("mt-5 space-y-2 rounded-xl border border-line bg-stone-50/60 p-4 transition", busy && "opacity-60")}>
                   <div className="flex justify-between text-sm">
-                    <span className="text-stone-600">Estimated revenue</span>
+                    <span className="text-stone-600">{tr("Estimated revenue")}</span>
                     <span className="num font-medium">{npr(sc.revenue)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-stone-600">Estimated expenses</span>
+                    <span className="text-stone-600">{tr("Estimated expenses")}</span>
                     <span className="num font-medium">{npr(sc.expenses)}</span>
                   </div>
                   <div className="flex items-end justify-between border-t border-line pt-2">
-                    <span className="text-sm font-semibold">Estimated net return</span>
+                    <span className="text-sm font-semibold">{tr("Estimated net return")}</span>
                     <span className={cx("num text-[1.375rem] font-semibold", sc.profit >= 0 ? "text-brand-600" : "text-red-500")}>{npr(sc.profit)}</span>
                   </div>
-                  <p className="text-xs text-stone-500">Scenario analysis, not a prediction of future market prices.</p>
+                  <p className="text-xs text-stone-500">{tr("Scenario analysis, not a prediction of future market prices.")}</p>
                 </div>
               )}
             </Card>
 
             <Card
-              title="What could happen: 5,000 simulated seasons"
+              title={tr("What could happen: 5,000 simulated seasons")}
               icon="analytics"
               className="lg:col-span-3"
               actions={
@@ -204,9 +205,9 @@ function FinanceInner() {
                   value={risk}
                   onChange={setRisk}
                   options={[
-                    { value: "low", label: "Calm market" },
-                    { value: "normal", label: "Normal" },
-                    { value: "high", label: "Volatile" },
+                    { value: "low", label: tr("Calm market") },
+                    { value: "normal", label: tr("Normal") },
+                    { value: "high", label: tr("Volatile") },
                   ]}
                 />
               }
@@ -217,19 +218,19 @@ function FinanceInner() {
                 <>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-xl border border-line p-3">
-                      <div className="text-xs text-stone-500">Chance of a loss</div>
+                      <div className="text-xs text-stone-500">{tr("Chance of a loss")}</div>
                       <div className={cx("num mt-1 text-xl font-semibold", mc.prob_loss > 0.2 ? "text-red-500" : mc.prob_loss > 0.05 ? "text-amber-600" : "text-brand-600")}>{pct(mc.prob_loss, 1)}</div>
                     </div>
                     <div className="rounded-xl border border-line p-3">
-                      <div className="text-xs text-stone-500">Typical profit (median)</div>
+                      <div className="text-xs text-stone-500">{tr("Typical profit (median)")}</div>
                       <div className="num mt-1 text-xl font-semibold">{npr(mc.p50)}</div>
                     </div>
                     <div className="rounded-xl border border-line p-3">
-                      <div className="text-xs text-stone-500">Bad season (1 in 10)</div>
+                      <div className="text-xs text-stone-500">{tr("Bad season (1 in 10)")}</div>
                       <div className="num mt-1 text-xl font-semibold">{npr(mc.p10)}</div>
                     </div>
                     <div className="rounded-xl border border-line p-3">
-                      <div className="text-xs text-stone-500">Good season (1 in 10)</div>
+                      <div className="text-xs text-stone-500">{tr("Good season (1 in 10)")}</div>
                       <div className="num mt-1 text-xl font-semibold">{npr(mc.p90)}</div>
                     </div>
                   </div>
@@ -239,7 +240,7 @@ function FinanceInner() {
                         <CartesianGrid {...grid} />
                         <XAxis dataKey="label" {...axis} interval={4} />
                         <YAxis {...axis} width={40} />
-                        <Tooltip cursor={tooltip.cursor} contentStyle={tooltip.contentStyle} formatter={(v) => [`${v} seasons`, "Count"]} labelFormatter={(l) => `Profit ≈ Rs ${l}`} />
+                        <Tooltip cursor={tooltip.cursor} contentStyle={tooltip.contentStyle} formatter={(v) => [tr("{n} seasons", { n: Number(v) }), tr("Count")]} labelFormatter={(l) => tr("Profit ≈ Rs {amount}", { amount: String(l) })} />
                         <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                           {histogram.map((b, i) => (
                             <Cell key={i} fill={b.mid < 0 ? C.red : C.brand} fillOpacity={b.mid < 0 ? 0.75 : 0.85} />
@@ -249,7 +250,7 @@ function FinanceInner() {
                     </ResponsiveContainer>
                   </div>
                   <p className="mt-2 text-xs text-stone-500">
-                    Each run draws random changes in market price (shared and per crop), yield and cost around your scenario. In the worst 5% of seasons the average result is {npr(mc.expected_shortfall_5)}.
+                    {tr("Each run draws random changes in market price (shared and per crop), yield and cost around your scenario. In the worst 5% of seasons the average result is {amount}.", { amount: npr(mc.expected_shortfall_5) })}
                   </p>
                 </>
               )}
@@ -257,12 +258,12 @@ function FinanceInner() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card title="How much room for error?" icon="alert">
+            <Card title={tr("How much room for error?")} icon="alert">
               <ul className="space-y-4">
                 {[
-                  { label: "Prices can fall", v: f.break_even.price_drop, text: "before you stop making a profit" },
-                  { label: "Yields can drop", v: f.break_even.yield_drop, text: "before you stop making a profit" },
-                  { label: "Costs can rise", v: f.break_even.cost_rise, text: "before you stop making a profit" },
+                  { label: tr("Prices can fall"), v: f.break_even.price_drop, text: tr("before you stop making a profit") },
+                  { label: tr("Yields can drop"), v: f.break_even.yield_drop, text: tr("before you stop making a profit") },
+                  { label: tr("Costs can rise"), v: f.break_even.cost_rise, text: tr("before you stop making a profit") },
                 ].map((r) => (
                   <li key={r.label}>
                     <div className="flex items-baseline justify-between text-sm">
@@ -277,10 +278,10 @@ function FinanceInner() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-xs text-stone-500">Less than 20% room means a normal bad season could wipe out the profit. Consider a safer crop mix or a smaller area.</p>
+              <p className="mt-4 text-xs text-stone-500">{tr("Less than 20% room means a normal bad season could wipe out the profit. Consider a safer crop mix or a smaller area.")}</p>
             </Card>
 
-            <Card title="What moves your profit most" icon="report">
+            <Card title={tr("What moves your profit most")} icon="report">
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={tornado} layout="vertical" stackOffset="sign" margin={{ left: 10 }}>
@@ -289,27 +290,27 @@ function FinanceInner() {
                     <YAxis type="category" dataKey="name" {...axis} width={130} />
                     <ReferenceLine x={0} stroke="#d6d3d1" />
                     <Tooltip {...tooltip} />
-                    <Bar dataKey="low" name={`Worse by ${f.sensitivity.step * 100}%`} fill={C.red} fillOpacity={0.7} radius={[4, 0, 0, 4]} stackId="s" />
-                    <Bar dataKey="high" name={`Better by ${f.sensitivity.step * 100}%`} fill={C.brand} radius={[0, 4, 4, 0]} stackId="s" />
+                    <Bar dataKey="low" name={tr("Worse by {n}%", { n: f.sensitivity.step * 100 })} fill={C.red} fillOpacity={0.7} radius={[4, 0, 0, 4]} stackId="s" />
+                    <Bar dataKey="high" name={tr("Better by {n}%", { n: f.sensitivity.step * 100 })} fill={C.brand} radius={[0, 4, 4, 0]} stackId="s" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-2 text-xs text-stone-500">Profit change when one crop&apos;s price, yield or cost moves 20%. Watch the top rows most closely.</p>
+              <p className="mt-2 text-xs text-stone-500">{tr("Profit change when one crop's price, yield or cost moves 20%. Watch the top rows most closely.")}</p>
             </Card>
           </div>
 
           {sc && (
-            <Card title="Profit by crop in this scenario" icon="sprout">
+            <Card title={tr("Profit by crop in this scenario")} icon="sprout">
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sc.crops.map((c) => ({ crop: c.crop, Revenue: Math.round(c.revenue), Cost: Math.round(c.cost), Profit: Math.round(c.profit) }))}>
+                  <BarChart data={sc.crops.map((c) => ({ crop: td(c.crop), Revenue: Math.round(c.revenue), Cost: Math.round(c.cost), Profit: Math.round(c.profit) }))}>
                     <CartesianGrid {...grid} />
                     <XAxis dataKey="crop" {...axis} />
                     <YAxis {...moneyAxis} />
                     <Tooltip {...tooltip} />
-                    <Bar dataKey="Revenue" fill={C.brandSoft} radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Cost" fill={C.amber} radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Profit" fill={C.brand} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Revenue" name={tr("Revenue")} fill={C.brandSoft} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Cost" name={tr("Cost")} fill={C.amber} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Profit" name={tr("Profit")} fill={C.brand} radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -317,19 +318,19 @@ function FinanceInner() {
           )}
 
           {f.budget_tracking && (
-            <Card title="Budget vs spent" icon="expenses" actions={<TextLink href={`/farms/${farm.id}/expenses`}>Expenses</TextLink>}>
+            <Card title={tr("Budget vs spent")} icon="expenses" actions={<TextLink href={`/farms/${farm.id}/expenses`}>{tr("Expenses")}</TextLink>}>
               <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat label="Season budget" value={npr(f.budget_tracking.budget)} />
-                <Stat label="Spent on crops" value={npr(f.budget_tracking.spent_on_crops)} />
-                <Stat label="Whole-farm costs" value={npr(f.budget_tracking.spent_farm_wide)} />
-                <Stat label="Remaining" value={npr(f.budget_tracking.remaining_budget)} tone={f.budget_tracking.remaining_budget >= 0 ? "good" : "bad"} />
+                <Stat label={tr("Season budget")} value={npr(f.budget_tracking.budget)} />
+                <Stat label={tr("Spent on crops")} value={npr(f.budget_tracking.spent_on_crops)} />
+                <Stat label={tr("Whole-farm costs")} value={npr(f.budget_tracking.spent_farm_wide)} />
+                <Stat label={tr("Remaining")} value={npr(f.budget_tracking.remaining_budget)} tone={f.budget_tracking.remaining_budget >= 0 ? "good" : "bad"} />
               </div>
-              <Table head={["Crop", "Status", "Planned cost", "Spent", "Used", "Remaining"]}>
+              <Table head={[tr("Crop"), tr("Status"), tr("Planned cost"), tr("Spent"), tr("Used"), tr("Remaining")]}>
                 {f.budget_tracking.cycles.map((c) => (
                   <tr key={c.cycle}>
-                    <Td className="font-medium">{c.crop}</Td>
+                    <Td className="font-medium">{td(c.crop)}</Td>
                     <Td>
-                      <Badge>{c.status}</Badge>
+                      <Badge>{td(c.status)}</Badge>
                     </Td>
                     <Td className="num">{npr(c.planned_cost)}</Td>
                     <Td className="num">{npr(c.spent)}</Td>
@@ -347,7 +348,7 @@ function FinanceInner() {
               </Table>
             </Card>
           )}
-          <p className="text-xs text-stone-500">{f.note}</p>
+          <p className="text-xs text-stone-500">{td(f.note)}</p>
         </div>
       )}
     </>

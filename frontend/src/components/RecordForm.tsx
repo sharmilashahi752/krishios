@@ -4,6 +4,7 @@
 import { useState, type FormEvent } from "react";
 
 import { Alert, Button, Input, Label, Select, Textarea } from "./ui";
+import { tr } from "@/lib/i18n";
 
 export type FieldSpec = {
   name: string;
@@ -19,7 +20,7 @@ export type FieldSpec = {
 export function RecordForm({
   fields,
   initial,
-  submitLabel = "Save",
+  submitLabel = tr("Save"),
   onSubmit,
   onDone,
 }: {
@@ -69,11 +70,11 @@ export function RecordForm({
             </label>
           );
         return (
-          <Label key={f.name} label={f.label + (f.required ? "" : " (optional)")} hint={f.hint}>
+          <Label key={f.name} label={f.required ? f.label : tr("{label} (optional)", { label: f.label })} hint={f.hint}>
             {f.type === "select" ? (
               <Select value={(v as string) ?? ""} required={f.required} onChange={(e) => set(f.name, e.target.value)}>
                 {!f.required && <option value="">—</option>}
-                {f.required && v === undefined && <option value="">Choose…</option>}
+                {f.required && v === undefined && <option value="">{tr("Choose…")}</option>}
                 {f.options?.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -98,7 +99,7 @@ export function RecordForm({
       {error && <Alert>{error}</Alert>}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="submit" disabled={busy}>
-          {busy ? "Saving…" : submitLabel}
+          {busy ? tr("Saving…") : submitLabel}
         </Button>
       </div>
     </form>

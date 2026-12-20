@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import { Icon, type IconName } from "./Icon";
+import { tr } from "@/lib/i18n";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -139,7 +140,7 @@ export function Table({ head, children, empty }: { head: ReactNode[]; children: 
         </thead>
         <tbody className="divide-y divide-line [&>tr:hover]:bg-stone-50/70 [&>tr]:transition-colors">{children}</tbody>
       </table>
-      {empty && <p className="py-8 text-center text-sm text-stone-500">Nothing recorded yet.</p>}
+      {empty && <p className="py-8 text-center text-sm text-stone-500">{tr("Nothing recorded yet.")}</p>}
     </div>
   );
 }
@@ -162,7 +163,7 @@ export function Loading() {
   return (
     <div className="flex items-center justify-center gap-2 py-10 text-sm text-stone-500">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-500" />
-      Loading…
+      {tr("Loading…")}
     </div>
   );
 }
@@ -174,7 +175,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       <div className={cx("w-full rounded-3xl border border-line bg-white p-6 shadow-2xl", wide ? "max-w-3xl" : "max-w-lg")} onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-stone-600 hover:bg-stone-50 hover:text-ink" aria-label="Close">
+          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-stone-600 hover:bg-stone-50 hover:text-ink" aria-label={tr("Close")}>
             <Icon name="close" className="h-4 w-4" />
           </button>
         </div>

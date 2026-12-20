@@ -11,6 +11,7 @@ import { useRequireUser } from "@/lib/auth";
 import { area, LAND_UNITS } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
+import { td, tr } from "@/lib/i18n";
 
 export default function FarmsPage() {
   const user = useRequireUser();
@@ -22,15 +23,15 @@ export default function FarmsPage() {
     <AppShell>
       <div className="w-full">
         <PageHeader
-          title="My farms"
-          subtitle="Each farm keeps its own fields, plans and records. Only members of your farm business can see them."
-          actions={ownerOrgs.length > 0 && <Button icon="plus" onClick={() => setOpen(true)}>New farm</Button>}
+          title={tr("My farms")}
+          subtitle={tr("Each farm keeps its own fields, plans and records. Only members of your farm business can see them.")}
+          actions={ownerOrgs.length > 0 && <Button icon="plus" onClick={() => setOpen(true)}>{tr("New farm")}</Button>}
         />
         {!farms ? (
           <Loading />
         ) : farms.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center text-stone-500">
-            No farms yet. {ownerOrgs.length > 0 ? "Add your first farm to get started." : "Ask your farm owner to add you."}
+            {tr("No farms yet.")} {ownerOrgs.length > 0 ? tr("Add your first farm to get started.") : tr("Ask your farm owner to add you.")}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -47,14 +48,14 @@ export default function FarmsPage() {
                     </span>
                     <div>
                       <h2 className="text-[1rem] font-semibold">{f.name}</h2>
-                      <p className="text-sm text-stone-500">{[f.municipality, f.district].filter(Boolean).join(", ") || "Location not set"}</p>
+                      <p className="text-sm text-stone-500">{[f.municipality, f.district].filter(Boolean).join(", ") || tr("Location not set")}</p>
                     </div>
                   </div>
-                  <Badge tone="green">{f.my_role.charAt(0).toUpperCase() + f.my_role.slice(1)}</Badge>
+                  <Badge tone="green">{td(f.my_role)}</Badge>
                 </div>
                 <div className="mt-5 flex items-center gap-3 border-t border-line pt-4 text-sm">
                   <span className="text-ink">
-                    <span className="font-semibold">{f.fields.length}</span> <span className="text-stone-500">fields</span>
+                    <span className="font-semibold">{f.fields.length}</span> <span className="text-stone-500">{tr("fields")}</span>
                   </span>
                   <span className="h-4 w-px bg-line" />
                   <span className="font-semibold">{area(f.total_area_ha, f.preferred_land_unit)}</span>
@@ -64,14 +65,14 @@ export default function FarmsPage() {
             ))}
           </div>
         )}
-        <Modal open={open} onClose={() => setOpen(false)} title="Add a farm">
+        <Modal open={open} onClose={() => setOpen(false)} title={tr("Add a farm")}>
           <RecordForm
             fields={[
-              { name: "organization", label: "Farm business", type: "select", required: true, options: ownerOrgs.map((m) => ({ value: m.organization, label: m.organization_name })) },
-              { name: "name", label: "Farm name", required: true },
-              { name: "district", label: "District" },
-              { name: "municipality", label: "Municipality" },
-              { name: "preferred_land_unit", label: "Land unit you use", type: "select", required: true, options: Object.entries(LAND_UNITS).filter(([k]) => k !== "aana").map(([k, v]) => ({ value: k, label: v.label })) },
+              { name: "organization", label: tr("Farm business"), type: "select", required: true, options: ownerOrgs.map((m) => ({ value: m.organization, label: m.organization_name })) },
+              { name: "name", label: tr("Farm name"), required: true },
+              { name: "district", label: tr("District") },
+              { name: "municipality", label: tr("Municipality") },
+              { name: "preferred_land_unit", label: tr("Land unit you use"), type: "select", required: true, options: Object.entries(LAND_UNITS).filter(([k]) => k !== "aana").map(([k, v]) => ({ value: k, label: tr(v.label) })) },
             ]}
             initial={{ organization: ownerOrgs[0]?.organization, preferred_land_unit: "ropani" }}
             onSubmit={(v) => post("/farms/", v)}
