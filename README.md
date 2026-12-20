@@ -31,7 +31,9 @@ the district headquarters is sent.
 next to the farm's own break-even and last sale price (owners and managers only). The
 market's public address gives only the current day, so KrishiOS saves each day it sees
 and the chart grows from there. A day is saved when someone opens the page or the
-dashboard; for a complete history run `python manage.py fetch_market_prices` daily.
+dashboard; for a complete history run `python manage.py fetch_market_prices` daily. The crop
+planner can fill its prices from today's list, times the share the farmer receives
+(50% to start with, a rough figure to replace with the farm's own).
 
 **Roles and tenants.** Every farm business is an organization (tenant). Owner:
 everything including people. Manager: plans, money, records, reports, knowledge

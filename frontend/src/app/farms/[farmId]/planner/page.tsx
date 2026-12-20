@@ -2,11 +2,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import type { FarmMarket } from "@/components/Market";
 import { PlanResultView } from "@/components/planner/PlanResultView";
-import { Alert, Button, Card, Input, Label, PageHeader, Select, Table, Td } from "@/components/ui";
+import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { fromHa, npr, SEASONS, today, toHa, unitName } from "@/lib/format";
+import { dayMonth, fromHa, npr, SEASONS, today, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Crop, Plan, PlanResult } from "@/lib/types";
 import { getLang, td, tr } from "@/lib/i18n";
@@ -26,6 +27,15 @@ interface Scenario {
   result: PlanResult;
 }
 
+type PriceSource = "default" | "market";
+
+// Farmers get less than the Kalimati price: traders say it roughly doubles on the
+// way there (Kathmandu Post, 8 Apr 2022). A starting point, the farmer sets their own.
+const DEFAULT_SHARE = "50";
+
+/** What the farm would get for a crop at today's Kalimati price. */
+const farmPrice = (kalimati: number, share: string) => String(Number(((kalimati * Number(share)) / 100).toFixed(2)));
+
 function guessSeason() {
   const m = new Date().getMonth() + 1;
   return m >= 10 || m <= 1 ? "winter" : m <= 5 ? "spring" : "summer";
@@ -35,7 +45,11 @@ export default function PlannerPage() {
   const { farm, unit } = useFarm();
   const router = useRouter();
   const { data: crops } = useFetch<Crop[]>("/crops/?active=true");
+  const { data: market } = useFetch<FarmMarket>(`/farms/${farm.id}/market/`);
   const unitLabel = unitName(unit);
+  const kalimati = useMemo(() => new Map(market?.crops.flatMap((c) => (c.price ? [[c.crop, c.price] as const] : []))), [market]);
+  const [source, setSource] = useState<PriceSource>("default");
+  const [share, setShare] = useState(DEFAULT_SHARE);
 
   const [form, setForm] = useState({
     name: "",
@@ -72,6 +86,17 @@ export default function PlannerPage() {
   const unreviewed = useMemo(() => crops?.filter((c) => !c.reviewed) ?? [], [crops]);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   const setRow = (i: number, patch: Partial<CropRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+
+  /** Refill the price column. Crops without a Kalimati price keep the KrishiOS figure. */
+  function fillPrices(from: PriceSource, part: string) {
+    setSource(from);
+    setShare(part);
+    setResult(null); // it was worked out from the old prices
+    setRows(rows.map((r) => {
+      const k = from === "market" ? kalimati.get(r.crop.id) : undefined;
+      return { ...r, price: k ? farmPrice(k.avg, part) : String(r.crop.expected_price_npr_per_kg) };
+    }));
+  }
 
   function payload() {
     const factor = 1 + Number(form.price_change || 0) / 100;
@@ -127,6 +152,7 @@ export default function PlannerPage() {
     const label = [
       tr("Budget {budget}, land {land} {unit}", { budget: npr(Number(form.budget)), land: form.land, unit: unitLabel }),
       pc ? tr(", prices {change}%", { change: `${pc > 0 ? "+" : ""}${pc}` }) : "",
+      source === "market" ? tr(", {n}% of Kalimati prices", { n: share }) : "",
       form.max_share !== "100" ? tr(", max {n}% per crop", { n: form.max_share }) : "",
     ].join("");
     setScenarios([...scenarios, { label, result }]);
@@ -190,6 +216,26 @@ export default function PlannerPage() {
 
         <div className="space-y-6 min-w-0">
           <Card title={tr("Crops and assumptions")} actions={<span className="text-xs text-stone-500">{tr("Per hectare, edit to match your farm")}</span>}>
+            {kalimati.size > 0 && (
+              <div className="mb-4 grid gap-4 rounded-xl border border-line p-4 lg:grid-cols-2">
+                <div>
+                  <div className="mb-1.5 text-sm font-medium text-stone-700">{tr("Fill the prices from")}</div>
+                  <Segmented
+                    value={source}
+                    onChange={(v) => fillPrices(v, share)}
+                    options={[{ value: "default", label: tr("KrishiOS figures") }, { value: "market", label: tr("Today's Kalimati prices") }]}
+                  />
+                </div>
+                {source === "market" && (
+                  <>
+                    <Label label={tr("You receive {n}% of the Kalimati price", { n: share })} hint={tr("Transport, commission and traders take the rest. 50% is a rough start, set it from your own sales.")}>
+                      <input type="range" min="20" max="100" step="5" value={share} onChange={(e) => fillPrices("market", e.target.value)} className="w-full accent-brand-600" />
+                    </Label>
+                    <p className="text-xs text-stone-500 lg:col-span-2">{tr("These are today's prices. You will sell months later, so also test a lower price with the slider above.")}</p>
+                  </>
+                )}
+              </div>
+            )}
             <Table head={[tr("Use"), tr("Crop"), tr("Price (Rs/kg)"), tr("Yield (kg/ha)"), tr("Cost (Rs/ha)"), tr("Min ({unit})", { unit: unitLabel }), tr("Max ({unit})", { unit: unitLabel })]}>
               {rows.map((r, i) => (
                 <tr key={r.crop.id}>
@@ -203,6 +249,9 @@ export default function PlannerPage() {
                   {(["price", "yield", "cost", "min", "max"] as const).map((k) => (
                     <Td key={k}>
                       <Input type="number" step="any" min="0" className="min-w-24 px-2 py-1" value={r[k]} onChange={(e) => setRow(i, { [k]: e.target.value })} />
+                      {k === "price" && kalimati.has(r.crop.id) && (
+                        <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>
+                      )}
                     </Td>
                   ))}
                 </tr>

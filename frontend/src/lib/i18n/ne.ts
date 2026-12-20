@@ -802,6 +802,14 @@ export const ne = {
   "Kalimati Fruits and Vegetable Market Development Board": "कालीमाटी फलफूल तथा तरकारी बजार विकास समिति",
   "Kalimati prices for your crops": "तपाईंको बालीको कालीमाटी मूल्य",
   "All prices": "सबै मूल्य",
+  "Fill the prices from": "मूल्य कहाँबाट भर्ने",
+  "KrishiOS figures": "KrishiOS को मूल्य",
+  "Today's Kalimati prices": "आजको कालीमाटी मूल्य",
+  "You receive {n}% of the Kalimati price": "तपाईंले कालीमाटी मूल्यको {n}% पाउनुहुन्छ",
+  "Transport, commission and traders take the rest. 50% is a rough start, set it from your own sales.": "बाँकी ढुवानी, कमिसन र व्यापारीमा जान्छ। ५०% मोटामोटी अनुमान हो, आफ्नो बिक्री हेरेर मिलाउनुहोस्।",
+  "These are today's prices. You will sell months later, so also test a lower price with the slider above.": "यी आजका मूल्य हुन्। तपाईंले केही महिनापछि बेच्नुहुन्छ, त्यसैले माथिको स्लाइडरबाट कम मूल्यमा पनि जाँच्नुहोस्।",
+  "Kalimati {price}, {date}": "कालीमाटी {price}, {date}",
+  ", {n}% of Kalimati prices": ", कालीमाटी मूल्यको {n}%",
 } as const;
 
 export type Key = keyof typeof ne;
