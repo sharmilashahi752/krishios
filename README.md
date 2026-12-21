@@ -111,8 +111,10 @@ pip install -r requirements-ai.txt --index-url https://download.pytorch.org/whl/
 
 Without a model, photos are still stored and quality-checked, and the page says
 the model is not installed instead of guessing. PlantVillage photos have plain
-backgrounds, so expect lower accuracy on field photos; add PlantDoc or your own
-photos (same folder naming as the disease library labels) and retrain.
+backgrounds, and field photos are much harder: on 942 PlantDoc field photos
+(tomato and potato, CC BY 4.0) the current model was right only 25% of the time
+(`ml/test_on_field_photos.py`, results in `ml/field_photo_results.json`).
+Retrain with field photos such as PlantDoc's before trusting it on a farm.
 
 ### 4. PostgreSQL + pgvector (recommended for deployment)
 
