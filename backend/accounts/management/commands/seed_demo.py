@@ -66,11 +66,9 @@ class Command(BaseCommand):
             c.save()
 
         tasks = list(Task.objects.filter(farm=farm).order_by("due_date"))
-        for t in tasks[: len(tasks) // 2]:
+        # The crops are being harvested, so every task up to the harvest is done.
+        for t in tasks:
             t.status = Task.Status.DONE
-            t.assigned_to = ram
-            t.save()
-        for t in tasks[len(tasks) // 2:]:
             t.assigned_to = ram
             t.save()
 
