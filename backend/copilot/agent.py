@@ -164,7 +164,7 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
     lines = []
     from crops.models import Crop
 
-    crop = next((c for c in Crop.objects.values_list("name", flat=True) if c.lower() in t), "")
+    crop = next((c for c, ne in Crop.objects.values_list("name", "name_ne") if c.lower() in t or (ne and ne in text)), "")
     used = False
     for pattern, tool in INTENTS:
         if re.search(pattern, t):

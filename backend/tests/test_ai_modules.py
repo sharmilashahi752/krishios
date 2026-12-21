@@ -234,3 +234,15 @@ def test_copilot_accepts_nepali_crop_names(approved):
     crop = Crop.objects.exclude(name_ne="").first()
     tools.run("propose_task", {"title": "x", "due_date": "2027-01-24", "crop": crop.name_ne})
     assert tools.actions[0]["data"]["crop"] == crop.name
+
+def test_offline_copilot_finds_nepali_crop_names(approved):
+    """Found in the Copilot test: offline mode gave the whole farm's spending for a Nepali question about one crop."""
+    from copilot.agent import answer_offline
+    from copilot.tools import FarmTools
+    from crops.models import Crop
+    from farms.models import Farm
+
+    farm = Farm.objects.get(id=approved["farm"])
+    crop = Crop.objects.exclude(name_ne="").first()
+    text = answer_offline(None, FarmTools(None, farm, "owner"), f"मैले {crop.name_ne}मा कति खर्च गरें?")
+    assert f"Spent on {crop.name}" in text
