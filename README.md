@@ -131,7 +131,7 @@ cd backend
 pytest
 ```
 
-87 tests: the optimizer against hand-solved problems and 20 random problems;
+88 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model
