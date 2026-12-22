@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 import { Icon, type IconName } from "./Icon";
 import { tr } from "@/lib/i18n";
@@ -17,7 +17,8 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
       {...p}
       className={cx(
         "inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "h-8 px-3 text-[0.8125rem]" : "h-10 px-4 text-sm",
+        // Bigger on phones so they are easy to tap.
+        size === "sm" ? "h-10 px-3.5 text-[0.8125rem] sm:h-8 sm:px-3" : "h-11 px-4 text-sm sm:h-10",
         variant === "primary" && "bg-brand-500 text-white shadow-[0_4px_12px_-4px_rgba(22,137,74,0.6)] hover:bg-brand-600",
         variant === "secondary" && "border border-line bg-white text-ink hover:bg-stone-50",
         variant === "danger" && "bg-red-500 text-white hover:bg-red-600",
@@ -33,7 +34,7 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
 
 export function Card({ title, icon, actions, children, className }: { title?: ReactNode; icon?: IconName; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", className)}>
+    <section className={cx("min-w-0 rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5", className)}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && (
@@ -119,16 +120,34 @@ export function Stat({ label, value, sub, tone, icon }: { label: string; value: 
         {icon && <Icon name={icon} className="h-[1.125rem] w-[1.125rem] text-stone-500" />}
         {label}
       </div>
-      <div className={cx("num mt-3 text-[1.75rem] font-semibold leading-none tracking-tight", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
+      <div className={cx("num mt-3 text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-[1.75rem] sm:leading-none", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
       {sub && <div className="mt-2 text-[0.8125rem] text-stone-500">{sub}</div>}
     </div>
   );
 }
 
-export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
+/** On phones (below 640 px) each row becomes a small card with the column name
+ * beside each value, so nothing is hidden off the right edge. Pass stack={false}
+ * for a table that should keep its columns (it then scrolls sideways). */
+export function Table({ head, children, empty, stack = true }: { head: ReactNode[]; children: ReactNode; empty?: boolean; stack?: boolean }) {
+  const ref = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    const table = ref.current;
+    if (!table || !stack) return;
+    const label = () => {
+      const names = [...table.querySelectorAll("thead th")].map((th) => th.textContent?.trim() ?? "");
+      table.querySelectorAll("tbody > tr").forEach((tr) =>
+        [...tr.children].forEach((td, i) => td.setAttribute("data-label", (td as HTMLTableCellElement).colSpan > 1 ? "" : names[i] ?? "")),
+      );
+    };
+    label();
+    const obs = new MutationObserver(label);
+    obs.observe(table, { childList: true, subtree: true, characterData: true });
+    return () => obs.disconnect();
+  }, [stack]);
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="w-full text-[0.875rem]">
+    <div className="-mx-4 overflow-x-auto sm:-mx-5">
+      <table ref={ref} className={cx("w-full text-[0.875rem]", stack && "stack-table")}>
         <thead>
           <tr className="border-y border-line text-left text-stone-500">
             {head.map((h, i) => (
@@ -187,7 +206,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-sm font-medium text-brand-600 hover:text-brand-700">
+    <Link href={href} className="inline-block py-2 text-sm font-medium text-brand-600 hover:text-brand-700 sm:py-0">
       {children} ›
     </Link>
   );
@@ -196,12 +215,12 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
 /** Pill segmented control, like the "All · 7D · 14D · 30D" range picker in the reference. */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
   return (
-    <div className="inline-flex rounded-full border border-line bg-white p-1">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-white p-1">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={cx("rounded-full px-3.5 py-1 text-[0.8125rem] font-medium transition", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
+          className={cx("shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition sm:py-1", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
         >
           {o.label}
         </button>
