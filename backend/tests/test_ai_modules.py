@@ -246,3 +246,49 @@ def test_offline_copilot_finds_nepali_crop_names(approved):
     crop = Crop.objects.exclude(name_ne="").first()
     text = answer_offline(None, FarmTools(None, farm, "owner"), f"मैले {crop.name_ne}मा कति खर्च गरें?")
     assert f"Spent on {crop.name}" in text
+
+
+def test_copilot_sends_guide_passages_and_keeps_only_cited_sources(approved, monkeypatch):
+    """Found in the Copilot test: general questions were answered from the model's memory
+    without searching the guides, and unrelated sources were listed under answers."""
+    from copilot import agent
+
+    sent = []
+
+    class Resp:
+        function_calls = None
+        text = "Keep a reserve of 10–20% of the budget [1]."
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            sent.append((contents, config))
+            return Resp()
+
+    class Client:
+        models = Models()
+
+    call_command("seed_knowledge", verbosity=0)
+    monkeypatch.setattr(agent, "gemini_client", lambda: Client())
+    owner, fid = approved["owner"], approved["farm"]
+    conv = owner.post("/api/conversations/", {"farm": fid}, format="json").data
+    r = owner.post(f"/api/conversations/{conv['id']}/ask/", {"message": "How much of my budget should I keep in reserve?"}, format="json")
+    assert r.status_code == 200 and r.data["mode"] == "gemini"
+    question = sent[0][0][-1].parts
+    assert len(question) == 2 and "10–20%" in question[1].text  # the finance guide passage went with the question
+    assert "General advice, not from the KrishiOS guides" in sent[0][1].system_instruction
+    assert [c["n"] for c in r.data["citations"]] == [1]  # only the cited source is listed
+    found = r.data["tool_calls"][0]["found"]
+    assert r.data["tool_calls"][0]["tool"] == "search_knowledge" and len(found) > 1
+
+
+def test_profit_per_season_lists_that_seasons_crops(approved):
+    """Found in the Copilot test: winter crops were reported as part of the spring season."""
+    from analytics.services import season_rows
+    from diary.models import CropCycle
+    from farms.models import Farm
+
+    farm = Farm.objects.get(id=approved["farm"])
+    for s in season_rows(farm):
+        in_plan = set(CropCycle.objects.filter(plan_item__plan_id=s["plan"]).values_list("crop__name", flat=True))
+        assert {c["crop"] for c in s["crops"]} == in_plan
+        assert sum(c["planned_profit"] for c in s["crops"]) == pytest.approx(s["planned"]["profit"])

@@ -214,7 +214,11 @@ class FarmTools:
             result = fn(**args)
         except TypeError as e:
             result = {"error": f"Bad arguments: {e}"}
-        self.calls.append({"tool": name, "args": args, "label": TOOL_LABELS.get(name, name)})
+        call = {"tool": name, "args": args, "label": TOOL_LABELS.get(name, name)}
+        if name == "search_knowledge" and isinstance(result, dict):
+            ns = {int(r["cite_as"][1:-1]) for r in result.get("results", [])}
+            call["found"] = [{k: c[k] for k in ("n", "chunk", "title", "excerpt")} for c in self.citations if c["n"] in ns]
+        self.calls.append(call)
         return result
 
 
@@ -228,7 +232,7 @@ DECLARATIONS = [
      "parameters": S(when={"type": "string", "enum": ["today", "tomorrow", "this_week", "overdue", "mine", "open", "done"]})},
     {"name": "expenses", "description": "Money spent (NPR), by category and by crop. Optional crop name and last N days.",
      "parameters": S(crop=STR, days={"type": "integer"})},
-    {"name": "crop_profitability", "description": "Actual revenue, cost, profit, ROI and yield per crop and per season (planned vs actual).", "parameters": S()},
+    {"name": "crop_profitability", "description": "Actual revenue, cost, profit, ROI and yield. 'crops' adds up every season; for one season use that season's own 'crops' list (planned vs actual).", "parameters": S()},
     {"name": "budget_status", "description": "Season budget of the latest approved plan: spent vs planned per crop and remaining budget.", "parameters": S()},
     {"name": "check_crop_affordability", "description": "Whether a crop can be grown with the remaining budget and free land. area_ha optional.",
      "parameters": {**S(crop=STR, area_ha=NUM), "required": ["crop"]}},

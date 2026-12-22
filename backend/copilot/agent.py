@@ -25,7 +25,11 @@ Today is {today}. You are helping {name} ({role}) on the farm "{farm}" ({locatio
 
 Rules:
 - For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather, market prices) call the tools. Never invent farm numbers.
-- For farming advice (diseases, fertilizer, pests, practices) call search_knowledge first and cite passages with their [n] marker. If the knowledge base has nothing, say so and give only cautious general advice.
+- For farming and money advice (diseases, fertilizer, pests, practices, budgeting, risk) answer from the KrishiOS guide passages. Passages found for the question are given with it; call search_knowledge for more.
+- The passages given with the question were found with the farmer's own words, and the guides are in English. If none fits, call search_knowledge with an English query before saying the guides do not cover something.
+- Put a passage's [n] marker only after a sentence that the passage itself says. Never put [n] on farm figures from the tools. Give figures (percentages, doses, spacing, days) exactly as the passage gives them, never your own.
+- If you add anything the passages do not say, put it under a separate heading "General advice, not from the KrishiOS guides" (in Nepali: "KrishiOS गाइडमा नभएको सामान्य सल्लाह"), with no [n] markers, at most three short points.
+- The guides cover these crops: {crops}. If the question is about another crop or a topic no passage covers, say first that the KrishiOS guides do not cover it, then give at most three short general points and suggest the local Agriculture Knowledge Centre. Do not write a long guide from memory.
 - Money is in Nepali rupees; write amounts like "Rs 1,25,000". Convert hectares to {unit} when talking about land.
 - Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
 - You cannot change records directly. To add a task or an expense, call propose_task or propose_expense; the farmer confirms it in the app.
@@ -53,6 +57,7 @@ def _add_bs(text):
 
 
 def _system(tools: FarmTools, nepali=False):
+    from crops.models import Crop
     from farms.models import LAND_UNITS_HA
 
     f, u = tools.farm, tools.user
@@ -62,6 +67,7 @@ def _system(tools: FarmTools, nepali=False):
         today=today.isoformat(), name=u.first_name or u.username, role=tools.role, farm=f.name,
         location=", ".join(x for x in (f.municipality, f.district) if x) or "Nepal", unit=unit,
         unit_per_ha=1 / LAND_UNITS_HA.get(unit, 1),
+        crops=", ".join(Crop.objects.filter(active=True).values_list("name", flat=True)) or "none",
     )
     if nepali:
         text += BS_RULES.format(today_bs=bikram_sambat.label(today), months=", ".join(
@@ -104,7 +110,18 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
     contents = []
     for m in _history(conversation):
         contents.append(types.Content(role="user" if m.role == "user" else "model", parts=[types.Part.from_text(text=m.content)]))
-    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=text)]))
+    # Search the guides for every question, so general questions are answered from
+    # them and not from the model's memory. The model decides if they are relevant.
+    query = text
+    if nepali:  # the guides are in English: add the English crop names to the search
+        from crops.models import Crop
+        query += " " + " ".join(n for n, ne in Crop.objects.values_list("name", "name_ne") if ne and ne in text)
+    found = tools.run("search_knowledge", {"query": query})["results"]
+    parts = [types.Part.from_text(text=text)]
+    if found:
+        parts.append(types.Part.from_text(text="KrishiOS guide passages found for this question (they may be unrelated; cite one only for what it says):\n\n"
+                                          + "\n\n".join(f"{r['cite_as']} {r['title']}: {r['text']}" for r in found)))
+    contents.append(types.Content(role="user", parts=parts))
     config = types.GenerateContentConfig(
         system_instruction=_system(tools, nepali),
         tools=[types.Tool(function_declarations=[types.FunctionDeclaration(**d) for d in DECLARATIONS])],
@@ -256,8 +273,10 @@ def reply(conversation, user, role, text: str):
         tools = FarmTools(user, conversation.farm, role)
         content = answer_offline(conversation, tools, text, reason="Gemini could not be reached") + f"\n\n_(Gemini request failed: {str(e)[:150]})_"
     Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text)
+    # Show only the sources the answer cites; the search call keeps the full list found.
+    cited = [c for c in tools.citations if f"[{c['n']}]" in content]
     msg = Message.objects.create(conversation=conversation, role=Message.Role.ASSISTANT, content=content,
-                                 citations=tools.citations, tool_calls=tools.calls, actions=tools.actions, mode=mode)
+                                 citations=cited, tool_calls=tools.calls, actions=tools.actions, mode=mode)
     if not conversation.title:
         conversation.title = text[:80]
     conversation.save()

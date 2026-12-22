@@ -38,6 +38,10 @@ def season_rows(farm):
             "actual": {"revenue": rev, "cost": cost, "profit": rev - cost, "roi": _roi(rev - cost, cost)},
             "profit_variance_pct": ((rev - cost) - (planned_rev - planned_cost)) / abs(planned_rev - planned_cost)
             if planned_rev - planned_cost else None,
+            "crops": [{"crop": r["crop"], "area_ha": r["area_ha"], "planned_profit": r["planned"]["profit"],
+                       "profit": r["actual"]["revenue"] - r["actual"]["cost"],
+                       "planned_yield_kg": r["planned"]["yield_kg"], "harvested_kg": r["actual"]["harvested_kg"]}
+                      for r in rows],
         })
     return out
 

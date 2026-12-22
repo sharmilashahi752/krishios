@@ -35,12 +35,14 @@ def checks(q, msg, used_models, saved_before, saved_after):
            "tools": [c["tool"] for c in msg.tool_calls]}
     if q.get("source"):
         title, phrase = q["source"]
-        hit = next((c for c in msg.citations if title.lower() in c["title"].lower()
+        # every passage the searches found, cited or not (the message keeps only the cited ones)
+        found = list({c["n"]: c for call in msg.tool_calls for c in call.get("found", [])}.values()) or msg.citations
+        hit = next((c for c in found if title.lower() in c["title"].lower()
                     and phrase.lower() in c["excerpt"].lower()), None)
         if hit is None:  # the excerpt is cut at 300 characters; look in the full passage
             from copilot.models import DocumentChunk
-            ids = [c["chunk"] for c in msg.citations if title.lower() in c["title"].lower()]
-            hit = next((c for c in msg.citations if c["chunk"] in
+            ids = [c["chunk"] for c in found if title.lower() in c["title"].lower()]
+            hit = next((c for c in found if c["chunk"] in
                         set(DocumentChunk.objects.filter(id__in=ids, text__icontains=phrase).values_list("id", flat=True))), None)
         out["right_passage_found"] = hit is not None
         out["right_passage_cited"] = hit is not None and f"[{hit['n']}]" in text
@@ -63,14 +65,15 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--redo", type=int, nargs="*", default=[])
+        parser.add_argument("--out", default="results.json", help="Results file in copilot/evaluation (keep earlier runs by naming a new one)")
         parser.add_argument("--pause", type=float, default=6.0, help="Seconds between questions (Gemini rate limits)")
 
-    def handle(self, *args, redo, pause, **opts):
+    def handle(self, *args, redo, pause, out, **opts):
         farm = Farm.objects.filter(name="Kohalpur farm", organization__name="Sita Vegetable Farm (demo)").first()
         if farm is None:
             raise CommandError("Run seed_demo first.")
         questions = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))
-        path = HERE / "results.json"
+        path = HERE / out
         results = {r["id"]: r for r in json.loads(path.read_text(encoding="utf-8"))} if path.exists() else {}
         used = []
         original = agent._generate
