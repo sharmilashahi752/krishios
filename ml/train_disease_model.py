@@ -58,6 +58,7 @@ def parse():
     p.add_argument("--max-per-class", type=int, default=0, help="Cap images per class (0 = all)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--version", default=time.strftime("mnv3-%Y%m%d"))
+    p.add_argument("--resume", action="store_true", help="Continue from OUT/checkpoint.pt (saved after every epoch)")
     return p.parse_args()
 
 
@@ -167,16 +168,25 @@ def main():
     loss_fn = nn.CrossEntropyLoss(label_smoothing=0.05)
     scaler = torch.amp.GradScaler(enabled=device == "cuda")
 
-    best, best_state = -1.0, None
-    for epoch in range(a.epochs):
+    best, best_state, start = -1.0, None, 0
+    ckpt = Path(a.out) / "checkpoint.pt"
+    saved = torch.load(ckpt, map_location=device, weights_only=False) if a.resume and ckpt.exists() else None
+    if saved:
+        model.load_state_dict(saved["model"])
+        best, best_state, start = saved["best"], saved["best_state"], saved["epoch"] + 1
+        print(f"Resuming after epoch {start}")
+    for epoch in range(start, a.epochs):
         frozen = epoch < a.freeze_epochs
         for p in model.features.parameters():
             p.requires_grad = not frozen
-        if epoch in (0, a.freeze_epochs):
+        if epoch in (0, a.freeze_epochs) or epoch == start:
             params = [p for p in model.parameters() if p.requires_grad]
             lr = a.lr if frozen else a.lr / 10
             opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
             sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, (a.freeze_epochs if frozen else a.epochs - a.freeze_epochs)))
+            if saved and epoch == start and epoch not in (0, a.freeze_epochs):
+                opt.load_state_dict(saved["opt"])
+                sched.load_state_dict(saved["sched"])
         model.train()
         t0, total, correct, running = time.time(), 0, 0, 0.0
         for x, y in train_dl:
@@ -198,6 +208,10 @@ def main():
               f"train acc {correct / total:.3f} val acc {vacc:.3f} ({time.time() - t0:.0f}s)")
         if vacc > best:
             best, best_state = vacc, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        # A laptop may sleep or lose power during a long CPU run: keep every epoch.
+        ckpt.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"epoch": epoch, "model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                    "best": best, "best_state": best_state}, ckpt)
 
     model.load_state_dict(best_state)
     vl, vy = predict(model, val_dl, device)

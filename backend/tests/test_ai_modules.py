@@ -292,3 +292,22 @@ def test_profit_per_season_lists_that_seasons_crops(approved):
         in_plan = set(CropCycle.objects.filter(plan_item__plan_id=s["plan"]).values_list("crop__name", flat=True))
         assert {c["crop"] for c in s["crops"]} == in_plan
         assert sum(c["planned_profit"] for c in s["crops"]) == pytest.approx(s["planned"]["profit"])
+
+
+def test_vision_rule_compares_only_the_chosen_crop():
+    """The farmer says which crop it is: only that crop's diseases compete, and a photo
+    the model does not see as that crop, or a crop it does not know, gets "not sure"."""
+    import numpy as np
+
+    labels = ["Potato___Late_blight", "Tomato___Early_blight", "Tomato___Late_blight", "Tomato___healthy"]
+    r = {"threshold": 0.7, "margin": 0.15, "crop_min": 0.5, "tta": False}
+    # 40% potato, but among tomato diseases early blight is clearly ahead (0.48 / 0.6 = 80%)
+    status, top, reasons = classifier.decide(np.array([0.4, 0.48, 0.06, 0.06]), labels, "Tomato", True, r)
+    assert top[0]["label"] == "Tomato___Early_blight" and top[0]["confidence"] == pytest.approx(0.8)
+    assert all(t["label"].startswith("Tomato") for t in top) and status == "confident"
+    status, _, reasons = classifier.decide(np.array([0.7, 0.27, 0.02, 0.01]), labels, "Tomato", True, r)
+    assert status == "uncertain" and any("does not look much like Tomato" in x for x in reasons)
+    status, top, reasons = classifier.decide(np.array([0.25] * 4), labels, "Cucumber", True, r)
+    assert status == "uncertain" and top == [] and "does not cover Cucumber" in reasons[0]
+    status, _, reasons = classifier.decide(np.array([0.0, 0.9, 0.05, 0.05]), labels, "Tomato", False, r)
+    assert status == "uncertain" and "The photo quality is poor." in reasons

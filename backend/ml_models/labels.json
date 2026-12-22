@@ -1,5 +1,15 @@
 {
   "classes": [
+    "Cabbage___Alternaria_leaf_spot",
+    "Cabbage___Black_rot",
+    "Cabbage___Downy_mildew",
+    "Cabbage___healthy",
+    "Cauliflower___Black_rot",
+    "Cauliflower___Downy_mildew",
+    "Cauliflower___healthy",
+    "Cucumber___Anthracnose",
+    "Cucumber___Downy_mildew",
+    "Cucumber___healthy",
     "Potato___Early_blight",
     "Potato___Late_blight",
     "Potato___healthy",
@@ -13,7 +23,7 @@
     "Tomato___Tomato_mosaic_virus",
     "Tomato___healthy"
   ],
-  "version": "mnv3-field-20261221",
+  "version": "mnv3-5crops-20261222",
   "architecture": "mobilenet_v3_large",
   "input_size": 224,
   "mean": [
@@ -26,35 +36,80 @@
     0.224,
     0.225
   ],
-  "temperature": 0.6583873629570007,
-  "test_accuracy": 0.9343575239181519,
-  "val_accuracy": 0.9329608678817749,
-  "images": 7205,
+  "temperature": 0.5977033376693726,
+  "test_accuracy": 0.9520000219345093,
+  "val_accuracy": 0.9498860836029053,
+  "images": 8838,
   "thresholds": [
     {
       "threshold": 0.5,
-      "coverage": 0.9678770899772644,
-      "accuracy_when_confident": 0.9494949579238892
+      "coverage": 0.9862856864929199,
+      "accuracy_when_confident": 0.9559675455093384
     },
     {
       "threshold": 0.6,
-      "coverage": 0.9427374005317688,
-      "accuracy_when_confident": 0.9644444584846497
+      "coverage": 0.9577142596244812,
+      "accuracy_when_confident": 0.9677804112434387
     },
     {
       "threshold": 0.7,
-      "coverage": 0.910614550113678,
-      "accuracy_when_confident": 0.9785276055335999
+      "coverage": 0.9291428327560425,
+      "accuracy_when_confident": 0.9766297936439514
     },
     {
       "threshold": 0.8,
-      "coverage": 0.8645251393318176,
-      "accuracy_when_confident": 0.9838449358940125
+      "coverage": 0.9028571248054504,
+      "accuracy_when_confident": 0.9835442900657654
     },
     {
       "threshold": 0.9,
-      "coverage": 0.7905027866363525,
-      "accuracy_when_confident": 0.9946996569633484
+      "coverage": 0.8514285683631897,
+      "accuracy_when_confident": 0.9892617464065552
     }
-  ]
+  ],
+  "rule": {
+    "margin": 0.15,
+    "crop_min": 0.0,
+    "tta": true,
+    "threshold": 0.99,
+    "crop_thresholds": {
+      "cabbage": 0.99,
+      "cauliflower": 0.5,
+      "cucumber": 0.5,
+      "potato": 0.95,
+      "tomato": 0.97
+    },
+    "chosen_on": "658 cal field photos",
+    "target": 0.9,
+    "target_reached": {
+      "cabbage": true,
+      "cauliflower": true,
+      "cucumber": true,
+      "potato": false,
+      "tomato": true
+    },
+    "cal": {
+      "tomato_potato": {
+        "photos": 139,
+        "accuracy": 0.6258992805755396,
+        "confident_share": 0.2805755395683453,
+        "accuracy_when_confident": 0.8974358974358975,
+        "confident_wrong_share": 0.02877697841726619
+      },
+      "new_crops": {
+        "photos": 519,
+        "accuracy": 0.9865125240847784,
+        "confident_share": 0.9383429672447013,
+        "accuracy_when_confident": 1.0,
+        "confident_wrong_share": 0.0
+      },
+      "all": {
+        "photos": 658,
+        "accuracy": 0.9103343465045592,
+        "confident_share": 0.7993920972644377,
+        "accuracy_when_confident": 0.9923954372623575,
+        "confident_wrong_share": 0.0060790273556231
+      }
+    }
+  }
 }

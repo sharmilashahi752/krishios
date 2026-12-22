@@ -113,11 +113,24 @@ Without a model, photos are still stored and quality-checked, and the page says
 the model is not installed instead of guessing. PlantVillage photos have plain
 backgrounds, and field photos are much harder. The first model (lab photos
 only) was right on 25% of 942 PlantDoc field photos (tomato and potato, CC BY 4.0).
-The installed model, `mnv3-field-20261221`, was also trained on 560 PlantDoc
-photos (`ml/make_field_split.py`). On 375 field photos it never saw it is right
-51% of the time (the first model: 26% on the same photos), and 97.5% on 559
-unseen lab photos. Results: `ml/field_test_*.json`, from `ml/test_on_field_photos.py`.
-That is still not reliable enough to trust on a farm without an expert.
+The next model, `mnv3-field-20261221`, was also trained on 560 PlantDoc
+photos (`ml/make_field_split.py`): 51% right on 375 field photos it never saw.
+
+The installed model, `mnv3-5crops-20261222`, covers all five crops. Cabbage
+(205 photos, Sunyani Technical University, Ghana), cauliflower and cucumber
+(about 1,600 photos each, Rashid et al. 2024, Bangladesh) come from Mendeley
+Data, CC BY 4.0. `ml/make_dataset_v3.py` splits the field photos into train,
+a "cal" part and test, keeping near-duplicates on one side. The farmer chooses
+the crop, so only that crop's diseases are compared, and each crop has its own
+cut-off for a confident answer. `ml/choose_rule.py` chose the cut-offs on the cal photos only
+(lowest cut-off at which 9 in 10 confident answers were right there). Measured once afterwards on
+the same 375 PlantDoc test photos: 55% right, 31% answered as confident, 75% of
+those right. Confident wrong answers fell from 21% of photos to 8%; the rest
+are "not sure, inspect further". Cauliflower and cucumber test photos were 100%
+right, but they come from the same farms and sessions as the training photos,
+so real Nepali fields will be harder. Cabbage has too few photos: the model is
+never confident on it. Results: `ml/field_test_v3.json`. Still not reliable
+enough to trust on a farm without an expert.
 
 ### 4. PostgreSQL + pgvector (recommended for deployment)
 
@@ -136,7 +149,7 @@ cd backend
 pytest
 ```
 
-104 tests: the optimizer against hand-solved problems and 20 random problems;
+105 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model

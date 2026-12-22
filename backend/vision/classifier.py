@@ -6,9 +6,11 @@ ml_models/disease_model.pt, with its class names in ml_models/labels.json
 the model file, photos are still stored and checked for quality, and the
 result says the model is not installed instead of guessing.
 
-A result is only "confident" when the top class is above the threshold, clearly
-ahead of the second class, matches the crop the farmer selected, and the photo
-passed the quality checks. Otherwise the farmer is told to inspect further.
+Only the diseases of the crop the farmer selected are compared. A result is only
+"confident" when the top one is above the threshold, clearly ahead of the second,
+the model sees the selected crop in the photo, and the photo passed the quality
+checks. Otherwise the farmer is told to inspect further. The threshold and margin
+are chosen per model on field photos it never trained on (ml/choose_rule.py).
 """
 import io
 import json
@@ -74,7 +76,9 @@ def status():
         "error": _load_error,
         "classes": len(_labels or []),
         "version": _meta.get("version", "custom") if _model is not None else None,
-        "threshold": settings.VISION_CONFIDENCE_THRESHOLD,
+        "threshold": rule()["threshold"],
+        "crop_thresholds": rule()["crop_thresholds"],
+        "crops": sorted({crop_of(c) for c in _labels or []}),
     }
 
 
@@ -134,6 +138,63 @@ class Prediction:
     model_version: str = ""
 
 
+def rule() -> dict:
+    """The "confident" rule: chosen for each model on field photos it never trained on
+    (ml/choose_rule.py writes it into labels.json); the settings are the fallback."""
+    r = _meta.get("rule", {}) if _model is not None else {}
+    return {
+        "threshold": float(r.get("threshold", settings.VISION_CONFIDENCE_THRESHOLD)),
+        "margin": float(r.get("margin", settings.VISION_MIN_MARGIN)),
+        "crop_min": float(r.get("crop_min", 0.5)),
+        "tta": bool(r.get("tta", False)),
+        "crop_thresholds": dict(r.get("crop_thresholds", {})),
+    }
+
+
+def scores(img: Image.Image, tta: bool) -> np.ndarray:
+    """Probabilities for every class; with tta, averaged with the mirrored photo."""
+    import torch
+
+    x = _preprocess(img)
+    if tta:
+        x = np.concatenate([x, x[..., ::-1].copy()])
+    with torch.no_grad():
+        probs = torch.softmax(_model(torch.from_numpy(x)), dim=1).numpy()
+    return probs.mean(0)
+
+
+def decide(probs: np.ndarray, labels: list, crop_name: str | None, photo_ok: bool, r: dict, k: int = 3):
+    """Turn class probabilities into (status, top_k, reasons).
+
+    When the farmer says which crop it is, only that crop's diseases are compared
+    (the probabilities are renormalised over them). If the model gives that crop
+    little weight overall, the photo may be another plant, and the answer is "not sure"."""
+    idx = list(range(len(labels)))
+    reasons = []
+    crop = (crop_name or "").strip().lower()
+    if crop:
+        own = [i for i in idx if crop_of(labels[i]) == crop]
+        if not own:
+            return "uncertain", [], [f"The disease model does not cover {crop_name} yet."]
+        mass = float(probs[own].sum())
+        if mass < r["crop_min"]:
+            reasons.append(f"This does not look much like {crop_name} to the model.")
+        idx, p = own, probs[own] / max(mass, 1e-9)
+    else:
+        p = probs
+    order = np.argsort(-p)[:k]
+    top = [{"label": labels[idx[i]], "confidence": float(p[i])} for i in order]
+    best = top[0]
+    need = r.get("crop_thresholds", {}).get(crop_of(best["label"]), r["threshold"])
+    if best["confidence"] < need:
+        reasons.append(f"The model is only {int(best['confidence'] * 100)}% sure (needs {round(need * 100)}%).")
+    if len(top) > 1 and best["confidence"] - top[1]["confidence"] < r["margin"]:
+        reasons.append("Two diagnoses are almost equally likely.")
+    if not photo_ok:
+        reasons.append("The photo quality is poor.")
+    return ("uncertain" if reasons else "confident"), top, reasons
+
+
 def predict(image_bytes: bytes, crop_name: str | None = None, k: int = 3) -> Prediction:
     try:
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(image_bytes)))
@@ -144,27 +205,11 @@ def predict(image_bytes: bytes, crop_name: str | None = None, k: int = 3) -> Pre
     _load()
     if _model is None:
         return Prediction(status="no_model", quality=q, reasons=[_load_error or "Model not available."])
-
-    import torch
-
-    with torch.no_grad():
-        logits = _model(torch.from_numpy(_preprocess(img)))
-        probs = torch.softmax(logits, dim=1)[0].numpy()
-    order = np.argsort(-probs)[:k]
-    top = [{"label": _labels[i], "confidence": float(probs[i])} for i in order]
-    best = top[0]
-    reasons = []
-    threshold = settings.VISION_CONFIDENCE_THRESHOLD
-    if best["confidence"] < threshold:
-        reasons.append(f"The model is only {best['confidence']:.0%} sure (needs {threshold:.0%}).")
-    if len(top) > 1 and best["confidence"] - top[1]["confidence"] < settings.VISION_MIN_MARGIN:
-        reasons.append("Two diagnoses are almost equally likely.")
-    if crop_name and crop_of(best["label"]) != crop_name.strip().lower():
-        reasons.append(f"The model thinks this is {crop_of(best['label'])}, but you selected {crop_name}.")
-    if not q["ok"]:
-        reasons.append("The photo quality is poor.")
+    r = rule()
+    status, top, reasons = decide(scores(img, r["tta"]), _labels, crop_name, q["ok"], r, k)
+    if not top:
+        return Prediction(status=status, quality=q, reasons=reasons, model_version=str(_meta.get("version", "custom")))
     return Prediction(
-        status="uncertain" if reasons else "confident",
-        label=best["label"], confidence=best["confidence"], top_k=top, quality=q, reasons=reasons,
-        model_version=str(_meta.get("version", "custom")),
+        status=status, label=top[0]["label"], confidence=top[0]["confidence"], top_k=top, quality=q,
+        reasons=reasons, model_version=str(_meta.get("version", "custom")),
     )

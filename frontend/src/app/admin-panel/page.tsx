@@ -28,7 +28,7 @@ export default function AdminPanel() {
   const user = useRequireUser();
   const staff = !!user?.is_staff;
   const { data: s } = useFetch<Stats>(staff ? "/admin/stats/" : null);
-  const { data: vision } = useFetch<{ available: boolean; error: string | null; classes: number; version: string | null; threshold: number }>(staff ? "/vision/status/" : null);
+  const { data: vision } = useFetch<{ available: boolean; error: string | null; classes: number; version: string | null; threshold: number; crop_thresholds?: Record<string, number> }>(staff ? "/vision/status/" : null);
   const { data: copilot } = useFetch<{ gemini: boolean; model: string | null; embedding_model: string | null; vector_store: string; documents: number }>(staff ? "/copilot/status/" : null);
 
   return (
@@ -54,7 +54,13 @@ export default function AdminPanel() {
                   <li className="flex items-start justify-between gap-3">
                     <span>
                       <span className="font-medium">{tr("Krishi Vision model")}</span>
-                      <span className="block text-stone-500">{vision?.available ? tr("{n} classes · version {version} · threshold {pct}%", { n: vision.classes, version: vision.version ?? "–", pct: Math.round(vision.threshold * 100) }) : td(vision?.error)}</span>
+                      <span className="block text-stone-500">{vision?.available ? tr("{n} classes · version {version} · threshold {pct}%", {
+                            n: vision.classes,
+                            version: vision.version ?? "–",
+                            pct: vision.crop_thresholds && Object.keys(vision.crop_thresholds).length
+                              ? Object.entries(vision.crop_thresholds).map(([c, t]) => `${td(c[0].toUpperCase() + c.slice(1))} ${Math.round(t * 100)}`).join("%, ")
+                              : Math.round(vision.threshold * 100),
+                          }) : td(vision?.error)}</span>
                     </span>
                     <Status tone={vision?.available ? "green" : "amber"}>{vision?.available ? tr("running") : tr("not installed")}</Status>
                   </li>

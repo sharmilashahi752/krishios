@@ -117,6 +117,12 @@ export const neServer: Record<string, string> = {
   "Powdery mildew": "धुले ढुसी",
   "Black rot": "कालो कुहिने रोग",
   "Alternaria leaf spot": "अल्टरनेरिया थोप्ले रोग",
+  Anthracnose: "एन्थ्राक्नोज",
+  "Round to angular brown spots on leaves, often with a yellow edge; the centres dry and may fall out. Sunken spots on fruit.":
+    "पातमा गोलो वा कुने खैरा दाग, प्रायः पहेँलो किनारासहित; बीचको भाग सुकेर झर्न सक्छ। फलमा गडेका दाग।",
+  "Remove and destroy affected leaves and fruit.": "रोग लागेका पात र फल हटाएर नष्ट गर्नुहोस्।",
+  "Use clean seed, rotate away from cucurbits, avoid overhead watering and remove crop debris.":
+    "सफा बिउ प्रयोग गर्नुहोस्, फर्सी जातका बाली नदोहोर्‍याउनुहोस्, माथिबाट पानी नछर्कनुहोस् र बालीका अवशेष हटाउनुहोस्।",
 
   "No disease symptoms detected on the leaf.": "पातमा रोगको लक्षण देखिएन।",
   "Keep scouting the crop every few days.": "केही-केही दिनमा बाली हेर्दै गर्नुहोस्।",
@@ -360,6 +366,8 @@ export const nePatterns: [RegExp, Translate][] = [
   [/^(Tomato|Potato|Cucumber|Cabbage|Cauliflower): (.+)$/, ([crop, task], td) => `${td(crop)}: ${td(task)}`],
 
   [/^The model is only (\S+) sure \(needs (\S+)\)\.$/, ([got, need]) => `मोडेल ${got} मात्र पक्का छ (${need} चाहिन्छ)।`],
+  [/^The disease model does not cover (.+) yet\.$/, ([crop], td) => `रोग पहिचान मोडेलले ${td(crop)} अझै समेट्दैन।`],
+  [/^This does not look much like (.+) to the model\.$/, ([crop], td) => `मोडेललाई यो ${td(crop)} जस्तो धेरै लाग्दैन।`],
   [/^The model thinks this is (.+), but you selected (.+)\.$/, ([a, b], td) => `मोडेललाई यो ${td(a)} जस्तो लाग्छ, तर तपाईंले ${td(b)} छान्नुभएको छ।`],
 
   [

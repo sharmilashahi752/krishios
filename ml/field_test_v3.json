@@ -1,0 +1,232 @@
+{
+ "model": "mnv3-5crops-20261222",
+ "rule": {
+  "threshold": 0.99,
+  "margin": 0.15,
+  "crop_min": 0.0,
+  "tta": true,
+  "crop_thresholds": {
+   "cabbage": 0.99,
+   "cauliflower": 0.5,
+   "cucumber": 0.5,
+   "potato": 0.95,
+   "tomato": 0.97
+  }
+ },
+ "photos": 1235,
+ "all": {
+  "photos": 1235,
+  "accuracy": 0.8469635627530364,
+  "confident_share": 0.7489878542510121,
+  "accuracy_when_confident": 0.9675675675675676,
+  "confident_wrong_share": 0.024291497975708502
+ },
+ "tomato_potato": {
+  "photos": 375,
+  "accuracy": 0.5546666666666666,
+  "confident_share": 0.31466666666666665,
+  "accuracy_when_confident": 0.7457627118644068,
+  "confident_wrong_share": 0.08
+ },
+ "new_crops": {
+  "photos": 860,
+  "accuracy": 0.9744186046511628,
+  "confident_share": 0.9383720930232559,
+  "accuracy_when_confident": 1.0,
+  "confident_wrong_share": 0.0
+ },
+ "per_class": {
+  "Cabbage___Alternaria_leaf_spot": {
+   "photos": 18,
+   "accuracy": 0.7222222222222222,
+   "confident_share": 0.0,
+   "accuracy_when_confident": null,
+   "confident_wrong_share": 0.0
+  },
+  "Cabbage___Black_rot": {
+   "photos": 10,
+   "accuracy": 0.5,
+   "confident_share": 0.0,
+   "accuracy_when_confident": null,
+   "confident_wrong_share": 0.0
+  },
+  "Cabbage___Downy_mildew": {
+   "photos": 8,
+   "accuracy": 0.125,
+   "confident_share": 0.0,
+   "accuracy_when_confident": null,
+   "confident_wrong_share": 0.0
+  },
+  "Cabbage___healthy": {
+   "photos": 17,
+   "accuracy": 0.7058823529411765,
+   "confident_share": 0.0,
+   "accuracy_when_confident": null,
+   "confident_wrong_share": 0.0
+  },
+  "Cauliflower___Black_rot": {
+   "photos": 140,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Cauliflower___Downy_mildew": {
+   "photos": 128,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Cauliflower___healthy": {
+   "photos": 132,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Cucumber___Anthracnose": {
+   "photos": 134,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Cucumber___Downy_mildew": {
+   "photos": 141,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Cucumber___healthy": {
+   "photos": 132,
+   "accuracy": 1.0,
+   "confident_share": 1.0,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Potato___Early_blight": {
+   "photos": 45,
+   "accuracy": 0.6444444444444445,
+   "confident_share": 0.5333333333333333,
+   "accuracy_when_confident": 0.5833333333333334,
+   "confident_wrong_share": 0.2222222222222222
+  },
+  "Potato___Late_blight": {
+   "photos": 40,
+   "accuracy": 0.8,
+   "confident_share": 0.45,
+   "accuracy_when_confident": 0.8888888888888888,
+   "confident_wrong_share": 0.05
+  },
+  "Tomato___Bacterial_spot": {
+   "photos": 42,
+   "accuracy": 0.40476190476190477,
+   "confident_share": 0.21428571428571427,
+   "accuracy_when_confident": 0.3333333333333333,
+   "confident_wrong_share": 0.14285714285714285
+  },
+  "Tomato___Early_blight": {
+   "photos": 34,
+   "accuracy": 0.38235294117647056,
+   "confident_share": 0.11764705882352941,
+   "accuracy_when_confident": 0.5,
+   "confident_wrong_share": 0.058823529411764705
+  },
+  "Tomato___Late_blight": {
+   "photos": 44,
+   "accuracy": 0.5909090909090909,
+   "confident_share": 0.3181818181818182,
+   "accuracy_when_confident": 0.9285714285714286,
+   "confident_wrong_share": 0.022727272727272728
+  },
+  "Tomato___Leaf_Mold": {
+   "photos": 34,
+   "accuracy": 0.5882352941176471,
+   "confident_share": 0.3235294117647059,
+   "accuracy_when_confident": 0.8181818181818182,
+   "confident_wrong_share": 0.058823529411764705
+  },
+  "Tomato___Septoria_leaf_spot": {
+   "photos": 59,
+   "accuracy": 0.3559322033898305,
+   "confident_share": 0.15254237288135594,
+   "accuracy_when_confident": 0.6666666666666666,
+   "confident_wrong_share": 0.05084745762711865
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+   "photos": 30,
+   "accuracy": 0.7666666666666667,
+   "confident_share": 0.4666666666666667,
+   "accuracy_when_confident": 1.0,
+   "confident_wrong_share": 0.0
+  },
+  "Tomato___Tomato_mosaic_virus": {
+   "photos": 22,
+   "accuracy": 0.4090909090909091,
+   "confident_share": 0.2727272727272727,
+   "accuracy_when_confident": 0.5,
+   "confident_wrong_share": 0.13636363636363635
+  },
+  "Tomato___healthy": {
+   "photos": 25,
+   "accuracy": 0.72,
+   "confident_share": 0.36,
+   "accuracy_when_confident": 0.8888888888888888,
+   "confident_wrong_share": 0.04
+  }
+ },
+ "top_mistakes": [
+  {
+   "truth": "Tomato___Septoria_leaf_spot",
+   "predicted": "Tomato___Bacterial_spot",
+   "count": 25
+  },
+  {
+   "truth": "Potato___Early_blight",
+   "predicted": "Potato___Late_blight",
+   "count": 16
+  },
+  {
+   "truth": "Tomato___Bacterial_spot",
+   "predicted": "Tomato___Septoria_leaf_spot",
+   "count": 9
+  },
+  {
+   "truth": "Tomato___Late_blight",
+   "predicted": "Tomato___Early_blight",
+   "count": 9
+  },
+  {
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "predicted": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "count": 9
+  },
+  {
+   "truth": "Potato___Late_blight",
+   "predicted": "Potato___Early_blight",
+   "count": 8
+  },
+  {
+   "truth": "Tomato___Septoria_leaf_spot",
+   "predicted": "Tomato___Early_blight",
+   "count": 8
+  },
+  {
+   "truth": "Tomato___Early_blight",
+   "predicted": "Tomato___Septoria_leaf_spot",
+   "count": 7
+  },
+  {
+   "truth": "Tomato___Early_blight",
+   "predicted": "Tomato___Bacterial_spot",
+   "count": 6
+  },
+  {
+   "truth": "Tomato___Bacterial_spot",
+   "predicted": "Tomato___Leaf_Mold",
+   "count": 5
+  }
+ ]
+}
