@@ -1,0 +1,3116 @@
+{
+ "summary": {
+  "photos": 375,
+  "model": "mnv3-20261218",
+  "accuracy": 0.256,
+  "confident_share": 0.49066666666666664,
+  "accuracy_when_confident": 0.375,
+  "crop_right": 0.8,
+  "per_class": {
+   "Potato___Early_blight": {
+    "photos": 45,
+    "right": 9,
+    "accuracy": 0.2
+   },
+   "Potato___Late_blight": {
+    "photos": 40,
+    "right": 5,
+    "accuracy": 0.125
+   },
+   "Tomato___Bacterial_spot": {
+    "photos": 42,
+    "right": 0,
+    "accuracy": 0.0
+   },
+   "Tomato___Early_blight": {
+    "photos": 34,
+    "right": 16,
+    "accuracy": 0.47058823529411764
+   },
+   "Tomato___Late_blight": {
+    "photos": 44,
+    "right": 32,
+    "accuracy": 0.7272727272727273
+   },
+   "Tomato___Leaf_Mold": {
+    "photos": 34,
+    "right": 2,
+    "accuracy": 0.058823529411764705
+   },
+   "Tomato___Septoria_leaf_spot": {
+    "photos": 59,
+    "right": 13,
+    "accuracy": 0.22033898305084745
+   },
+   "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "photos": 30,
+    "right": 17,
+    "accuracy": 0.5666666666666667
+   },
+   "Tomato___Tomato_mosaic_virus": {
+    "photos": 22,
+    "right": 0,
+    "accuracy": 0.0
+   },
+   "Tomato___healthy": {
+    "photos": 25,
+    "right": 2,
+    "accuracy": 0.08
+   }
+  },
+  "top_mistakes": [
+   {
+    "truth": "Tomato___Septoria_leaf_spot",
+    "predicted": "Tomato___Early_blight",
+    "count": 25
+   },
+   {
+    "truth": "Potato___Late_blight",
+    "predicted": "Tomato___Late_blight",
+    "count": 24
+   },
+   {
+    "truth": "Tomato___Leaf_Mold",
+    "predicted": "Tomato___Late_blight",
+    "count": 16
+   },
+   {
+    "truth": "Potato___Early_blight",
+    "predicted": "Tomato___Late_blight",
+    "count": 15
+   },
+   {
+    "truth": "Tomato___Bacterial_spot",
+    "predicted": "Tomato___Early_blight",
+    "count": 14
+   },
+   {
+    "truth": "Tomato___Early_blight",
+    "predicted": "Tomato___Late_blight",
+    "count": 13
+   },
+   {
+    "truth": "Tomato___healthy",
+    "predicted": "Tomato___Late_blight",
+    "count": 13
+   },
+   {
+    "truth": "Potato___Early_blight",
+    "predicted": "Tomato___Early_blight",
+    "count": 12
+   },
+   {
+    "truth": "Tomato___Bacterial_spot",
+    "predicted": "Tomato___Late_blight",
+    "count": 12
+   },
+   {
+    "truth": "Tomato___Tomato_mosaic_virus",
+    "predicted": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "count": 10
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "test/Potato leaf early blight/0000.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6144169569015503,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0001.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.4352039694786072,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0002.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.974102795124054,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0003.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.781989574432373,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0004.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.7960525155067444,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0005.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.9897486567497253,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0006.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5197478532791138,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0007.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9988837838172913,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0008.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8693137168884277,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0009.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8957729935646057,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0010.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7133145928382874,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0011.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.7834007740020752,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0012.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9843534827232361,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0013.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9996885061264038,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0014.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9098740220069885,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0015.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9994007349014282,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0016.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.5774417519569397,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0017.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.9671069979667664,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0018.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9798134565353394,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0019.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.999937891960144,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0020.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9997521042823792,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0021.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.9946416616439819,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0022.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.7645543217658997,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0023.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5397651791572571,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0024.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5032966136932373,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0025.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.7457084059715271,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0026.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9878004789352417,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0027.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.5599620342254639,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0028.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6657488942146301,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0029.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7566567063331604,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0030.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.931738555431366,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0031.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7757253646850586,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0032.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7710670232772827,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0033.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.37746328115463257,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0034.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.991027295589447,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0035.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.4798402190208435,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0036.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.9087712168693542,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0037.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.706963300704956,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0038.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.713914692401886,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0039.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9174637794494629,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0040.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9495070576667786,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0041.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.63082355260849,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0042.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9270600080490112,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0043.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.9965611100196838,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf early blight/0044.jpg",
+   "truth": "Potato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9461647868156433,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0000.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5697590112686157,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0001.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___healthy",
+   "confidence": 0.21667098999023438,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0002.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.9625445008277893,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0003.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.7448068857192993,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0004.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6935850977897644,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0005.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9962220191955566,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0006.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8903210163116455,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Potato leaf late blight/0007.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6754014492034912,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0008.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9696252346038818,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0009.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.9763986468315125,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0010.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___healthy",
+   "confidence": 0.9784825444221497,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0011.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6214243769645691,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0012.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9738657474517822,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0013.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.965047299861908,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0014.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.3904881477355957,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0015.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.337069034576416,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0016.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9999463558197021,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0017.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6926361918449402,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0018.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___healthy",
+   "confidence": 0.9877687096595764,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0019.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9952772855758667,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0020.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8693260550498962,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0021.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.42590272426605225,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0022.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.99967360496521,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0023.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9754577875137329,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0024.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.4765017330646515,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0025.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9693810939788818,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0026.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8563953042030334,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0027.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.906476616859436,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0028.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9452208280563354,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0029.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.999574601650238,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0030.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9997928738594055,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0031.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.8230960369110107,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0032.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.8869794607162476,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0033.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9998124241828918,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0034.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.9754261374473572,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0035.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5139023661613464,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0036.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___healthy",
+   "confidence": 0.6506385803222656,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0037.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5408157110214233,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0038.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8208805322647095,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Potato leaf late blight/0039.jpg",
+   "truth": "Potato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8455196022987366,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0000.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8496479988098145,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0001.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9696391224861145,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0002.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7937912940979004,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0003.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.6313531398773193,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0004.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7765089273452759,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0005.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9876575469970703,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0006.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.44998404383659363,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0007.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8018309473991394,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0008.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8709018230438232,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0009.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9968881011009216,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0010.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8551226854324341,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0011.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9678745865821838,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0012.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8475484848022461,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0013.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9908796548843384,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0014.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.4645368456840515,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0015.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9503751397132874,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0016.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9950441122055054,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0017.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9999490976333618,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0018.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.841708242893219,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0019.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8732540607452393,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0020.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8885233998298645,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0021.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6294789910316467,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0022.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9583684802055359,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0023.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.2936404347419739,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0024.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.4945177733898163,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0025.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9571886658668518,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0026.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9195892214775085,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0027.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.3830256462097168,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0028.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6634798049926758,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0029.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9999251365661621,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0030.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8623217344284058,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0031.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7870100140571594,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0032.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9658198356628418,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Early blight leaf/0033.jpg",
+   "truth": "Tomato___Early_blight",
+   "pred": "Tomato___healthy",
+   "confidence": 0.8824183940887451,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0000.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.6124935150146484,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0001.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.8028678894042969,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0002.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6521493792533875,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0003.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9299532771110535,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0004.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9317851066589355,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0005.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8656682968139648,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0006.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6534260511398315,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0007.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8697649240493774,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0008.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6902787089347839,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0009.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6120165586471558,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0010.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9475358724594116,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0011.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9987070560455322,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0012.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9408209323883057,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0013.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6733216047286987,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0014.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.7495098114013672,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0015.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7850800156593323,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0016.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9622491598129272,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0017.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.958720862865448,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0018.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9937611222267151,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0019.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6839526891708374,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0020.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.9880237579345703,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0021.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9997385144233704,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0022.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6145973205566406,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0023.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.9354842305183411,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0024.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.9199765920639038,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0025.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.925844669342041,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0026.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.7092454433441162,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0027.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.6146615743637085,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0028.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5605605244636536,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0029.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.5711992383003235,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0030.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.822321355342865,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0031.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9835655093193054,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0032.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7769657373428345,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0033.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9456548094749451,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0034.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.2958248555660248,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0035.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8225144743919373,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0036.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.7866482734680176,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0037.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.24060207605361938,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0038.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6711233258247375,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0039.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9528606534004211,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0040.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9513477683067322,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0041.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6341875791549683,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0042.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5777851343154907,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0043.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.7699738144874573,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0044.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7617931365966797,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0045.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.3044244647026062,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0046.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.9782063961029053,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0047.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6352042555809021,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0048.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.37556785345077515,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0049.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.4762210547924042,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0050.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.861733615398407,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0051.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8085895776748657,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0052.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9343135356903076,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0053.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.5879912972450256,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0054.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.67792147397995,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0055.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6644845604896545,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0056.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.47961634397506714,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0057.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.9461276531219482,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato Septoria leaf spot/0058.jpg",
+   "truth": "Tomato___Septoria_leaf_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5435477495193481,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0000.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.587684154510498,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0001.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.4622700810432434,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0002.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9947099685668945,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0003.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.5868273377418518,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0004.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.4338615834712982,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0005.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.960212767124176,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0006.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.5372222065925598,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0007.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9158706068992615,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0008.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9849343299865723,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0009.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.7955068945884705,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0010.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5997679233551025,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0011.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.7019225358963013,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0012.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9343521595001221,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0013.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.6431779265403748,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0014.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9578656554222107,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0015.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9484321475028992,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0016.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9909014701843262,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0017.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9584852457046509,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0018.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.7559471726417542,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0019.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9264571666717529,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0020.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.5310953259468079,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0021.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.8202453255653381,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0022.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Potato___Early_blight",
+   "confidence": 0.49288830161094666,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0023.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___healthy",
+   "confidence": 0.6059032082557678,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0024.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.553084135055542,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0025.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9988252520561218,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0026.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9984520673751831,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0027.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.36047226190567017,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0028.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7796399593353271,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0029.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5698349475860596,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0030.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5225533246994019,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0031.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.5320806503295898,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0032.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9797780513763428,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0033.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9966076612472534,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0034.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.539478063583374,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0035.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5772815942764282,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0036.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.4446660280227661,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0037.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5964077711105347,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0038.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7058432698249817,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0039.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6219959855079651,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0040.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.4325760006904602,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf bacterial spot/0041.jpg",
+   "truth": "Tomato___Bacterial_spot",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.3960707187652588,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0000.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9976430535316467,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0001.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6013253927230835,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0002.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9650537371635437,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0003.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9998238682746887,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0004.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.4805038869380951,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0005.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9771109819412231,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0006.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.48974454402923584,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0007.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.7539399862289429,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0008.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8086552619934082,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0009.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6538569927215576,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0010.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9738408923149109,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0011.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.5055088400840759,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0012.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9590314626693726,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0013.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9541716575622559,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0014.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9919913411140442,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0015.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9954748749732971,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0016.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.4709990918636322,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0017.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9618239402770996,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0018.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9652511477470398,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0019.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.6106569766998291,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0020.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9384238123893738,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0021.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9888094067573547,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0022.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9998712539672852,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0023.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.5016232132911682,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0024.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.986278235912323,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0025.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.44625401496887207,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0026.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9341272115707397,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0027.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9992904663085938,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0028.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.7343587875366211,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf late blight/0029.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9255068302154541,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0030.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8937581181526184,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0031.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9967470169067383,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0032.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8477969169616699,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0033.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9290570020675659,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0034.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.434967964887619,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0035.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8848903179168701,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0036.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9954518675804138,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0037.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9999140501022339,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0038.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9828829169273376,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0039.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.927497386932373,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0040.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9998120665550232,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0041.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.8461569547653198,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0042.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9322105050086975,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf late blight/0043.jpg",
+   "truth": "Tomato___Late_blight",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8946025967597961,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0000.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.9132207036018372,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0001.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8492633700370789,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0002.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5360234379768372,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0003.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.43152958154678345,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0004.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.26819562911987305,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0005.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___healthy",
+   "confidence": 0.7369402050971985,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0006.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.6343984007835388,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0007.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8549370169639587,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0008.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.7053478956222534,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0009.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9808547496795654,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0010.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.301952600479126,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0011.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.894634485244751,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0012.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9718701839447021,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0013.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9011696577072144,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0014.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6328771114349365,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0015.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9753885865211487,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0016.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.40761101245880127,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0017.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.7099103331565857,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0018.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9099220037460327,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0019.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.4055244028568268,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0020.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.3539877235889435,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf mosaic virus/0021.jpg",
+   "truth": "Tomato___Tomato_mosaic_virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.9511416554450989,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0000.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.4694696068763733,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0001.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.6124613881111145,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0002.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9050332307815552,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0003.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.6129292845726013,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0004.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.3819759488105774,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0005.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.6423136591911316,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0006.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8153333067893982,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0007.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.4678100645542145,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0008.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9117608070373535,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0009.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.7817045450210571,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0010.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.4682050943374634,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0011.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.997621476650238,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0012.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.4085656702518463,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0013.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.4055587351322174,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0014.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.96844482421875,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0015.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8791750073432922,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0016.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9480417370796204,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0017.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9661635756492615,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0018.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Bacterial_spot",
+   "confidence": 0.48715248703956604,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0019.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.6059510111808777,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0020.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.7172942757606506,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0021.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9845405220985413,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0022.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9978280663490295,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0023.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.995262622833252,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0024.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___healthy",
+   "confidence": 0.5970917344093323,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0025.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5641946196556091,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0026.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5299327373504639,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0027.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.4848967492580414,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0028.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___healthy",
+   "confidence": 0.3750072717666626,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf yellow virus/0029.jpg",
+   "truth": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6397862434387207,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0000.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9699035882949829,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0001.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6398863196372986,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0002.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.922471821308136,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0003.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9962479472160339,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0004.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.92112135887146,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0005.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.6188052296638489,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0006.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8892266750335693,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0007.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8133542537689209,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0008.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.414707750082016,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0009.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___healthy",
+   "confidence": 0.8254926800727844,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0010.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.997894823551178,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0011.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7478876113891602,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0012.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9025322794914246,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0013.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.4264824092388153,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf/0014.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.5631882548332214,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0015.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5226123929023743,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf/0016.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9671370387077332,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0017.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9511041045188904,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0018.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9941415190696716,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0019.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.3593578040599823,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato leaf/0020.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7194935083389282,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0021.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___healthy",
+   "confidence": 0.39671745896339417,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0022.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.3801230192184448,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0023.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6963282227516174,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato leaf/0024.jpg",
+   "truth": "Tomato___healthy",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9472413063049316,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0000.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.3356093168258667,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0001.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6363348364830017,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0002.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.849059522151947,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0003.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.7832763195037842,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0004.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9992164373397827,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0005.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.712088406085968,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0006.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.6010925769805908,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0007.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.967650294303894,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0008.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.8612011075019836,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0009.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.3600602447986603,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0010.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8946852087974548,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0011.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.978132963180542,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0012.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9802718758583069,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0013.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7914003729820251,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0014.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9978737831115723,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0015.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.8999403119087219,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato mold leaf/0016.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Leaf_Mold",
+   "confidence": 0.49430587887763977,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0017.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.6628081798553467,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0018.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.3070852756500244,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0019.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.5851409435272217,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0020.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.9020942449569702,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0021.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9975953698158264,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0022.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9989491105079651,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0023.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9946468472480774,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0024.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.2933409810066223,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0025.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.9088340997695923,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0026.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.9810402393341064,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0027.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.4604530334472656,
+   "status": "uncertain",
+   "photo_ok": false
+  },
+  {
+   "file": "test/Tomato mold leaf/0028.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Early_blight",
+   "confidence": 0.47012555599212646,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0029.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8584274649620056,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0030.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+   "confidence": 0.3200089931488037,
+   "status": "uncertain",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0031.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.8622071146965027,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0032.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Tomato___Late_blight",
+   "confidence": 0.7450205683708191,
+   "status": "confident",
+   "photo_ok": true
+  },
+  {
+   "file": "test/Tomato mold leaf/0033.jpg",
+   "truth": "Tomato___Leaf_Mold",
+   "pred": "Potato___Late_blight",
+   "confidence": 0.34859758615493774,
+   "status": "uncertain",
+   "photo_ok": true
+  }
+ ]
+}

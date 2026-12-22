@@ -6,7 +6,9 @@ the model was trained on. The model never saw any PlantDoc photo, so both its
 train and test folders are used.
 
     cd backend
-    .venv/Scripts/python.exe ../ml/test_on_field_photos.py D:/path/to/PlantDoc-Dataset
+    .venv/Scripts/python.exe ../ml/test_on_field_photos.py D:/path/to/PlantDoc-Dataset [MODEL_DIR] [OUT.json]
+
+MODEL_DIR defaults to backend/ml_models (the installed model).
 
 Each photo goes through the same check as the app (classifier.predict), with the
 crop given, so the result also shows how often the app would answer "confident".
@@ -39,8 +41,12 @@ MAP = {
 }
 
 
-def main(root):
+def main(root, model_dir=None, out_name="field_photo_results.json"):
     root = Path(root)
+    if model_dir:
+        from django.conf import settings
+        settings.VISION_MODEL_DIR = Path(model_dir)
+        classifier.reset()
     rows = []
     for split in ("train", "test"):
         for folder, label in MAP.items():
@@ -72,11 +78,11 @@ def main(root):
         "per_class": {k: {"photos": v[1], "right": v[0], "accuracy": v[0] / v[1]} for k, v in sorted(per.items())},
         "top_mistakes": [{"truth": t, "predicted": p, "count": c} for (t, p), c in mistakes.most_common(10)],
     }
-    out = Path(__file__).with_name("field_photo_results.json")
+    out = Path(__file__).with_name(out_name)
     out.write_text(json.dumps({"summary": summary, "photos": rows}, indent=1))
     print(json.dumps(summary, indent=1))
     print("Saved", out)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "PlantDoc-Dataset")
+    main(*(sys.argv[1:] or ["PlantDoc-Dataset"]))

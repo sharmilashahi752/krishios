@@ -13,7 +13,7 @@
     "Tomato___Tomato_mosaic_virus",
     "Tomato___healthy"
   ],
-  "version": "mnv3-20261218",
+  "version": "mnv3-field-20261221",
   "architecture": "mobilenet_v3_large",
   "input_size": 224,
   "mean": [
@@ -26,35 +26,35 @@
     0.224,
     0.225
   ],
-  "temperature": 0.4788376986980438,
-  "test_accuracy": 0.9800724387168884,
-  "val_accuracy": 0.9733978509902954,
-  "images": 5525,
+  "temperature": 0.6583873629570007,
+  "test_accuracy": 0.9343575239181519,
+  "val_accuracy": 0.9329608678817749,
+  "images": 7205,
   "thresholds": [
     {
       "threshold": 0.5,
-      "coverage": 0.9945651888847351,
-      "accuracy_when_confident": 0.9836065769195557
+      "coverage": 0.9678770899772644,
+      "accuracy_when_confident": 0.9494949579238892
     },
     {
       "threshold": 0.6,
-      "coverage": 0.9818840622901917,
-      "accuracy_when_confident": 0.9852398633956909
+      "coverage": 0.9427374005317688,
+      "accuracy_when_confident": 0.9644444584846497
     },
     {
       "threshold": 0.7,
-      "coverage": 0.9746376872062683,
-      "accuracy_when_confident": 0.9907063245773315
+      "coverage": 0.910614550113678,
+      "accuracy_when_confident": 0.9785276055335999
     },
     {
       "threshold": 0.8,
-      "coverage": 0.9601449370384216,
-      "accuracy_when_confident": 0.99245285987854
+      "coverage": 0.8645251393318176,
+      "accuracy_when_confident": 0.9838449358940125
     },
     {
       "threshold": 0.9,
-      "coverage": 0.9402173757553101,
-      "accuracy_when_confident": 0.9961464405059814
+      "coverage": 0.7905027866363525,
+      "accuracy_when_confident": 0.9946996569633484
     }
   ]
 }

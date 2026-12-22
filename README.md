@@ -111,10 +111,13 @@ pip install -r requirements-ai.txt --index-url https://download.pytorch.org/whl/
 
 Without a model, photos are still stored and quality-checked, and the page says
 the model is not installed instead of guessing. PlantVillage photos have plain
-backgrounds, and field photos are much harder: on 942 PlantDoc field photos
-(tomato and potato, CC BY 4.0) the current model was right only 25% of the time
-(`ml/test_on_field_photos.py`, results in `ml/field_photo_results.json`).
-Retrain with field photos such as PlantDoc's before trusting it on a farm.
+backgrounds, and field photos are much harder. The first model (lab photos
+only) was right on 25% of 942 PlantDoc field photos (tomato and potato, CC BY 4.0).
+The installed model, `mnv3-field-20261221`, was also trained on 560 PlantDoc
+photos (`ml/make_field_split.py`). On 375 field photos it never saw it is right
+51% of the time (the first model: 26% on the same photos), and 97.5% on 559
+unseen lab photos. Results: `ml/field_test_*.json`, from `ml/test_on_field_photos.py`.
+That is still not reliable enough to trust on a farm without an expert.
 
 ### 4. PostgreSQL + pgvector (recommended for deployment)
 
