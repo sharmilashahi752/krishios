@@ -146,6 +146,21 @@ private chats, confirm-before-save actions); Weather (districts, warning limits,
 cached forecast during an outage, access); Market prices (crop matching, outages,
 money hidden from workers).
 
+**Screen tests (Playwright).** After `next build`, stop your own backend on
+port 8000, then:
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
+They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
+`manage.py e2e_server`; your own database is not touched) and the built site on
+port 3100, and drive Microsoft Edge. 6 tests: a wrong password is refused; the
+owner sees the season totals; the worker sees no money and no Expenses page; the
+planner finds a plan; Copilot answers from the records in offline mode; the app
+switches to Nepali.
+
 ## API overview
 
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
