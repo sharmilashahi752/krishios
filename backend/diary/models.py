@@ -94,10 +94,17 @@ class Expense(models.Model):
     category = models.CharField(max_length=12, choices=Category.choices)
     description = models.CharField(max_length=200, blank=True)
     amount_npr = models.DecimalField(max_digits=12, decimal_places=2)
+    supplier = models.CharField(max_length=120, blank=True, help_text="Shop or person paid, e.g. the agrovet")
+    paid_npr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+                                   help_text="Paid so far, if bought on credit. Empty means paid in full.")
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
         ordering = ["-date", "-id"]
+
+    @property
+    def due_npr(self):
+        return 0.0 if self.paid_npr is None else max(float(self.amount_npr) - float(self.paid_npr), 0.0)
 
     def __str__(self):
         return f"{self.date} {self.get_category_display()} NPR {self.amount_npr}"
@@ -178,6 +185,8 @@ class Sale(models.Model):
     buyer = models.CharField(max_length=120, blank=True)
     quantity_kg = models.FloatField()
     price_npr_per_kg = models.DecimalField(max_digits=10, decimal_places=2)
+    paid_npr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+                                   help_text="Received so far, if sold on credit. Empty means paid in full.")
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:
@@ -186,3 +195,7 @@ class Sale(models.Model):
     @property
     def amount_npr(self):
         return float(self.price_npr_per_kg) * self.quantity_kg
+
+    @property
+    def due_npr(self):
+        return 0.0 if self.paid_npr is None else max(self.amount_npr - float(self.paid_npr), 0.0)

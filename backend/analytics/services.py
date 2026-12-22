@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from config import bikram_sambat
 from diary.models import CropCycle, Expense, Harvest, Sale, Task
-from diary.reports import cycle_rows
+from diary.reports import cycle_rows, farm_wide_cost
 from planner.models import Plan
 
 
@@ -126,7 +126,7 @@ def farm_analytics(farm):
     crops = crop_rows(farm)
     revenue = sum(c["revenue"] for c in crops)
     cost_cycles = sum(c["cost"] for c in crops)
-    farm_wide = _f(Expense.objects.filter(farm=farm, cycle__isnull=True).aggregate(s=Sum("amount_npr"))["s"])
+    farm_wide = farm_wide_cost(farm)
     harvested = _f(Harvest.objects.filter(cycle__farm=farm).aggregate(s=Sum("quantity_kg"))["s"])
     rejected = _f(Harvest.objects.filter(cycle__farm=farm, grade__iexact="reject").aggregate(s=Sum("quantity_kg"))["s"])
     tasks = Task.objects.filter(farm=farm)

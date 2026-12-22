@@ -1,6 +1,8 @@
 "use client";
 import { RecordsSection } from "@/components/RecordsPage";
-import { PageHeader } from "@/components/ui";
+import { Owed } from "@/components/Owed";
+import { Button, PageHeader } from "@/components/ui";
+import { downloadCsv } from "@/lib/csv";
 import { useFarm } from "@/lib/farm";
 import { day, npr, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
@@ -14,7 +16,10 @@ interface Expense {
   category: string;
   category_label: string;
   description: string;
+  supplier: string;
   amount_npr: string;
+  paid_npr: string | null;
+  due_npr: number;
 }
 
 const CATEGORIES: { value: string; label: Key }[] = [
@@ -44,17 +49,40 @@ export default function ExpensesPage() {
           { head: tr("Category"), cell: (e) => td(e.category_label) },
           { head: tr("Crop"), cell: (e) => td(e.crop_name) ?? <span className="text-stone-400">{tr("Whole farm")}</span> },
           { head: tr("Description"), cell: (e) => td(e.description) || "–" },
+          { head: tr("Shop or person"), cell: (e) => e.supplier || "–" },
           { head: tr("Amount"), cell: (e) => npr(e.amount_npr), className: "num text-right" },
+          { head: tr("Payment"), cell: (e) => <Owed due={e.due_npr} />, className: "whitespace-nowrap" },
         ]}
-        footer={(rows) => (
-          <p className="mt-3 text-right text-sm font-medium">{tr("Total {amount}", { amount: npr(rows.reduce((s, r) => s + parseFloat(r.amount_npr), 0)) })}</p>
-        )}
+        footer={(rows) => {
+          const due = rows.reduce((s, r) => s + r.due_npr, 0);
+          return (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="report"
+                onClick={() =>
+                  downloadCsv(`${farm.name}-expenses.csv`, ["Date", "Category", "Crop", "Description", "Shop or person", "Amount (Rs)", "Paid (Rs)", "Still owed (Rs)"],
+                    rows.map((r) => [r.date, r.category_label, r.crop_name ?? "Whole farm", r.description, r.supplier, r.amount_npr, r.paid_npr ?? r.amount_npr, r.due_npr.toFixed(2)]))
+                }
+              >
+                {tr("Download CSV")}
+              </Button>
+              <p className="font-medium">
+                {tr("Total {amount}", { amount: npr(rows.reduce((s, r) => s + parseFloat(r.amount_npr), 0)) })}
+                {due > 0.005 && <span className="ml-2 text-amber-700">{tr("{amount} still to pay", { amount: npr(due) })}</span>}
+              </p>
+            </div>
+          );
+        }}
         fields={[
           { name: "date", label: tr("Date"), type: "date", required: true },
           { name: "category", label: tr("Category"), type: "select", required: true, options: CATEGORIES.map((c) => ({ ...c, label: tr(c.label) })) },
           { name: "cycle", label: tr("Crop cycle"), type: "select", options, hint: tr("Leave empty for whole-farm costs such as tools.") },
           { name: "description", label: tr("Description") },
+          { name: "supplier", label: tr("Shop or person"), placeholder: tr("e.g. Kohalpur Agrovet") },
           { name: "amount_npr", label: tr("Amount (Rs)"), type: "number", required: true },
+          { name: "paid_npr", label: tr("Paid so far (Rs)"), type: "number", hint: tr("Only if bought on credit (udharo). Leave empty if paid in full.") },
         ]}
         newValues={() => ({ date: today(), category: "seed" })}
         fromForm={(v) => ({ ...v, farm: farm.id })}

@@ -75,11 +75,13 @@ class Command(BaseCommand):
         urea = InventoryItem.objects.create(farm=farm, name="Urea", category="fertilizer", unit="kg", low_stock_level=10)
         compost = InventoryItem.objects.create(farm=farm, name="Compost", category="fertilizer", unit="kg", low_stock_level=100)
         for item, qty, cost in ((urea, 50, "38"), (compost, 1500, "6")):
+            # Compost bought on credit from the agrovet: Rs 5,000 paid so far.
             exp = Expense.objects.create(farm=farm, date=start, category="fertilizer", amount_npr=Decimal(cost) * qty,
-                                         description=f"Bought {qty} kg {item.name}", recorded_by=gita)
+                                         description=f"Bought {qty} kg {item.name}", supplier="Kohalpur Agrovet",
+                                         paid_npr=Decimal("5000") if item is compost else None, recorded_by=gita)
             StockMovement.objects.create(item=item, date=start, kind="in", quantity=qty, unit_cost_npr=Decimal(cost), expense=exp)
         Expense.objects.create(farm=farm, date=start, category="equipment", amount_npr=Decimal("6500"),
-                               description="Sprayer repair (whole farm)", recorded_by=gita)
+                               description="Sprayer repair (whole farm)", supplier="Bhandari Workshop", recorded_by=gita)
 
         for i, c in enumerate(cycles):
             share = c.planned_cost
@@ -96,9 +98,12 @@ class Command(BaseCommand):
             Harvest.objects.create(cycle=c, date=start + dt.timedelta(days=c.crop.duration_days - 5),
                                    quantity_kg=round(harvest), grade="A", recorded_by=ram)
             price = c.plan_item.price_npr_per_kg * (0.9 + 0.12 * i)
+            qty, rate = round(harvest * 0.9), Decimal(str(round(price, 2)))
+            # The wholesaler pays the second crop later: 40% received so far.
             Sale.objects.create(cycle=c, date=start + dt.timedelta(days=c.crop.duration_days - 3),
-                                buyer="Nepalgunj wholesale", quantity_kg=round(harvest * 0.9),
-                                price_npr_per_kg=Decimal(str(round(price, 2))), recorded_by=gita)
+                                buyer="Nepalgunj wholesale", quantity_kg=qty, price_npr_per_kg=rate,
+                                paid_npr=(rate * qty * Decimal("0.4")).quantize(Decimal("1")) if i == 1 else None,
+                                recorded_by=gita)
 
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as sita / gita / ram / admin with password {PASSWORD}"))

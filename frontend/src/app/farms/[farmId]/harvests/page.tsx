@@ -2,7 +2,9 @@
 import { useState } from "react";
 
 import { RecordsSection } from "@/components/RecordsPage";
-import { PageHeader } from "@/components/ui";
+import { Owed } from "@/components/Owed";
+import { Button, PageHeader } from "@/components/ui";
+import { downloadCsv } from "@/lib/csv";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { day, kg, npr, num, today } from "@/lib/format";
@@ -30,6 +32,8 @@ interface Sale {
   quantity_kg: number;
   price_npr_per_kg: string;
   amount_npr: number;
+  paid_npr: string | null;
+  due_npr: number;
 }
 
 export default function HarvestsPage() {
@@ -81,14 +85,37 @@ export default function HarvestsPage() {
               { head: tr("Quantity"), cell: (s) => kg(s.quantity_kg, 1), className: "num" },
               { head: tr("Price"), cell: (s) => tr("{price}/kg", { price: npr(s.price_npr_per_kg, 2) }), className: "num" },
               { head: tr("Amount"), cell: (s) => npr(s.amount_npr), className: "num text-right" },
+              { head: tr("Payment"), cell: (s) => <Owed due={s.due_npr} />, className: "whitespace-nowrap" },
             ]}
-            footer={(rows) => <p className="mt-3 text-right text-sm font-medium">{tr("Total {amount}", { amount: npr(rows.reduce((s, r) => s + r.amount_npr, 0)) })}</p>}
+            footer={(rows) => {
+              const due = rows.reduce((s, r) => s + r.due_npr, 0);
+              return (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon="report"
+                    onClick={() =>
+                      downloadCsv(`${farm.name}-sales.csv`, ["Date", "Crop", "Buyer", "Quantity (kg)", "Price (Rs/kg)", "Amount (Rs)", "Received (Rs)", "Still owed (Rs)"],
+                        rows.map((r) => [r.date, r.crop_name, r.buyer, r.quantity_kg, r.price_npr_per_kg, r.amount_npr.toFixed(2), r.paid_npr ?? r.amount_npr.toFixed(2), r.due_npr.toFixed(2)]))
+                    }
+                  >
+                    {tr("Download CSV")}
+                  </Button>
+                  <p className="font-medium">
+                    {tr("Total {amount}", { amount: npr(rows.reduce((s, r) => s + r.amount_npr, 0)) })}
+                    {due > 0.005 && <span className="ml-2 text-amber-700">{tr("{amount} not received yet", { amount: npr(due) })}</span>}
+                  </p>
+                </div>
+              );
+            }}
             fields={[
               { name: "cycle", label: tr("Crop cycle"), type: "select", required: true, options },
               { name: "date", label: tr("Date"), type: "date", required: true },
               { name: "buyer", label: tr("Buyer") },
               { name: "quantity_kg", label: tr("Quantity (kg)"), type: "number", required: true },
               { name: "price_npr_per_kg", label: tr("Price you received (Rs/kg)"), type: "number", required: true, hint: tr("Your farm-gate price, not the Kalimati rate.") },
+              { name: "paid_npr", label: tr("Received so far (Rs)"), type: "number", hint: tr("Only if the buyer will pay later (udharo). Leave empty if paid in full.") },
             ]}
             newValues={() => ({ date: today(), cycle: options[0]?.value })}
           />

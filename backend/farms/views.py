@@ -39,6 +39,16 @@ class FarmViewSet(OrgScopedViewSet):
         plan = request.query_params.get("plan")
         return Response(farm_report(farm, int(plan) if plan and plan.isdigit() else None))
 
+    @action(detail=True, methods=["get"])
+    def money(self, request, pk=None):
+        """Money owed both ways (credit sales and credit purchases) and cash so far."""
+        from accounts.permissions import require_role
+        from diary.reports import money_owed
+
+        farm = self.get_object()
+        require_role(request.user, farm.organization_id, EDITORS)
+        return Response(money_owed(farm))
+
 
 class FieldViewSet(OrgScopedViewSet):
     queryset = Field.objects.select_related("farm")
@@ -91,7 +101,10 @@ def _dashboard_extras(farm, user, role):
         spent = float(Expense.objects.filter(farm=farm).aggregate(s=Sum("amount_npr"))["s"] or 0)
         revenue = sum(s.amount_npr for s in Sale.objects.filter(cycle__farm=farm))
         plan = Plan.objects.filter(farm=farm, status=Plan.Status.APPROVED).order_by("-start_date").first()
-        out["money"] = {"spent": spent, "revenue": revenue, "profit": revenue - spent}
+        owed_to_you = sum(s.due_npr for s in Sale.objects.filter(cycle__farm=farm, paid_npr__isnull=False))
+        you_owe = sum(e.due_npr for e in Expense.objects.filter(farm=farm, paid_npr__isnull=False))
+        out["money"] = {"spent": spent, "revenue": revenue, "profit": revenue - spent,
+                        "owed_to_you": owed_to_you, "you_owe": you_owe}
         if plan:
             from planner.finance import budget_tracking
 

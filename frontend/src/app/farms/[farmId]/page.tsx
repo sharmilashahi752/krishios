@@ -28,7 +28,7 @@ interface Summary {
   recent_inspections: { id: number; status: string; crop: string | null; result: string; healthy: boolean; confidence: number | null; created_at: string }[];
   disease_alerts: number;
   crops_growing: { id: number; crop: string; status: string; area_ha: number; start_date: string; expected_end_date: string | null }[];
-  money?: { spent: number; revenue: number; profit: number };
+  money?: { spent: number; revenue: number; profit: number; owed_to_you: number; you_owe: number };
   season?: { plan: number; name: string; budget: number; expected_profit: number; expected_revenue: number; spent: number; remaining: number };
 }
 
@@ -110,7 +110,12 @@ export default function FarmOverview() {
         {s?.money && (
           <>
             <Stat icon="expenses" label={tr("Total spent")} value={npr(s.money.spent)} />
-            <Stat icon="wallet" label={tr("Sales recorded")} value={npr(s.money.revenue)} />
+            <Stat
+              icon="wallet"
+              label={tr("Sales recorded")}
+              value={npr(s.money.revenue)}
+              sub={s.money.owed_to_you > 0 ? tr("{amount} not received yet", { amount: npr(s.money.owed_to_you) }) : undefined}
+            />
             <Stat icon="report" label={tr("Profit so far")} value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub={tr("Sales minus all recorded expenses")} />
             <Stat icon="vision" label={tr("Disease alerts")} value={s.disease_alerts} sub={tr("Last 14 days")} tone={s.disease_alerts > 0 ? "bad" : undefined} />
           </>

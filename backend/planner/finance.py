@@ -132,20 +132,20 @@ def budget_tracking(plan):
     """Planned cost vs money actually spent, per crop cycle created from this plan."""
     from diary.models import CropCycle, Expense
 
+    from diary.reports import farm_wide_cost, stock_charges
+
     cycles = CropCycle.objects.filter(plan_item__plan=plan).select_related("crop")
+    used = stock_charges(plan.farm_id)[0]
     rows = []
     for c in cycles:
-        spent = float(c.expenses.aggregate(s=Sum("amount_npr"))["s"] or 0)
+        spent = float(c.expenses.aggregate(s=Sum("amount_npr"))["s"] or 0) + used.get(c.id, 0.0)
         rows.append({"cycle": c.id, "crop": c.crop.name, "status": c.status, "planned_cost": c.planned_cost,
                      "spent": spent, "remaining": c.planned_cost - spent,
                      "used_share": spent / c.planned_cost if c.planned_cost else None})
     spent_total = sum(r["spent"] for r in rows)
     farm_wide = 0.0
     if plan.status == plan.Status.APPROVED and plan.approved_at:
-        farm_wide = float(
-            Expense.objects.filter(farm=plan.farm, cycle__isnull=True, date__gte=plan.start_date)
-            .aggregate(s=Sum("amount_npr"))["s"] or 0
-        )
+        farm_wide = farm_wide_cost(plan.farm, since=plan.start_date)
     return {
         "budget": plan.budget_npr,
         "planned_cost": plan.expected_cost,

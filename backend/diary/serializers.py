@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.db.models import Sum
 from rest_framework import serializers
 
 from crops.models import Crop
@@ -97,17 +98,34 @@ class ExpenseSerializer(SameFarmMixin, serializers.ModelSerializer):
     cycle = CycleField(required=False, allow_null=True)
     crop_name = serializers.CharField(source="cycle.crop.name", read_only=True, default=None)
     category_label = serializers.CharField(source="get_category_display", read_only=True)
+    due_npr = serializers.FloatField(read_only=True)
 
     class Meta:
         model = Expense
         fields = ["id", "farm", "cycle", "crop_name", "date", "category", "category_label", "description",
-                  "amount_npr", "recorded_by"]
+                  "supplier", "amount_npr", "paid_npr", "due_npr", "recorded_by"]
         read_only_fields = ["recorded_by"]
 
     def validate_amount_npr(self, v):
         if v <= 0:
             raise serializers.ValidationError("Amount must be more than zero.")
         return v
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        amount = attrs.get("amount_npr", getattr(self.instance, "amount_npr", None))
+        paid = attrs.get("paid_npr", getattr(self.instance, "paid_npr", None))
+        _check_paid(paid, amount)
+        return attrs
+
+
+def _check_paid(paid, amount):
+    if paid is None or amount is None:
+        return
+    if paid < 0:
+        raise serializers.ValidationError({"paid_npr": "Paid amount cannot be negative."})
+    if float(paid) > float(amount) + 0.005:
+        raise serializers.ValidationError({"paid_npr": f"Paid amount cannot be more than the total (Rs {float(amount):,.0f})."})
 
 
 class InventoryItemSerializer(serializers.ModelSerializer):
@@ -193,13 +211,28 @@ class SaleSerializer(serializers.ModelSerializer):
     crop_name = serializers.CharField(source="cycle.crop.name", read_only=True)
     farm = serializers.IntegerField(source="cycle.farm_id", read_only=True)
     amount_npr = serializers.FloatField(read_only=True)
+    due_npr = serializers.FloatField(read_only=True)
 
     class Meta:
         model = Sale
-        fields = ["id", "cycle", "crop_name", "farm", "date", "buyer", "quantity_kg", "price_npr_per_kg", "amount_npr", "recorded_by"]
+        fields = ["id", "cycle", "crop_name", "farm", "date", "buyer", "quantity_kg", "price_npr_per_kg", "amount_npr",
+                  "paid_npr", "due_npr", "recorded_by"]
         read_only_fields = ["recorded_by"]
 
     def validate(self, attrs):
         if attrs.get("quantity_kg", 1) <= 0 or attrs.get("price_npr_per_kg", 1) <= 0:
             raise serializers.ValidationError("Quantity and price must be more than zero.")
+        cycle = attrs.get("cycle", getattr(self.instance, "cycle", None))
+        qty = attrs.get("quantity_kg", getattr(self.instance, "quantity_kg", None))
+        price = attrs.get("price_npr_per_kg", getattr(self.instance, "price_npr_per_kg", None))
+        if cycle and qty is not None and ("quantity_kg" in attrs or "cycle" in attrs):
+            harvested = cycle.harvests.aggregate(s=Sum("quantity_kg"))["s"] or 0
+            others = cycle.sales.exclude(pk=getattr(self.instance, "pk", None))
+            left = harvested - sum(s.quantity_kg for s in others)
+            if qty > left + 1e-6:
+                raise serializers.ValidationError({"quantity_kg": (
+                    f"Only {max(left, 0):,.1f} kg of this crop is harvested and not yet sold. "
+                    "Record the harvest first.")})
+        if qty is not None and price is not None:
+            _check_paid(attrs.get("paid_npr", getattr(self.instance, "paid_npr", None)), float(price) * qty)
         return attrs

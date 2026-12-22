@@ -250,8 +250,9 @@ export const neServer: Record<string, string> = {
   "The solver result broke a resource limit, so it was rejected.": "हिसाबको नतिजाले स्रोतको सीमा नाघ्यो, त्यसैले अस्वीकार गरियो।",
   "Scenario analysis of this plan's assumptions, not a prediction of future prices.":
     "यो योजनाका अनुमानको विश्लेषण हो, भविष्यको मूल्यको भविष्यवाणी होइन।",
-  "Actual profit uses recorded sales minus expenses linked to each crop cycle. Farm-wide expenses not linked to a crop are listed separately.":
-    "वास्तविक नाफा राखिएको बिक्रीबाट हरेक बाली चक्रसँग जोडिएको खर्च घटाएर निकालिएको हो। बालीसँग नजोडिएको पूरै फार्मको खर्च छुट्टै देखाइएको छ।",
+  "Actual profit uses recorded sales minus expenses linked to each crop cycle, plus stock used on it at its purchase price. Farm-wide expenses not linked to a crop are listed separately.":
+    "वास्तविक नाफा राखिएको बिक्रीबाट हरेक बाली चक्रसँग जोडिएको खर्च र त्यसमा प्रयोग भएको मौज्दातको किनेको मूल्य घटाएर निकालिएको हो। बालीसँग नजोडिएको पूरै फार्मको खर्च छुट्टै देखाइएको छ।",
+  "Paid amount cannot be negative.": "तिरेको रकम ऋणात्मक हुन सक्दैन।",
 
   // Copilot steps
   "Read farm overview": "फार्मको विवरण हेरियो",
@@ -358,6 +359,9 @@ export const nePatterns: [RegExp, Translate][] = [
   [/^(Tomato|Potato|Cucumber|Cabbage|Cauliflower) · (.+)$/, ([crop, disease], td) => `${td(crop)} · ${td(LABEL_NAMES[disease] ?? disease)}`],
 
   [/^Bought (\S+) (\S+) (.+)$/, ([n, unit, item], td) => `${item} ${n} ${td(unit)} किनेको`],
+  [/^Only ([\d,.]+) kg of this crop is harvested and not yet sold\. Record the harvest first\.$/, ([n]) => `यो बालीको ${n} kg मात्र टिपिएको र बेच्न बाँकी छ। पहिले टिपाइ राख्नुहोस्।`],
+  [/^Paid amount cannot be more than the total \(Rs ([\d,]+)\)\.$/, ([n]) => `तिरेको रकम जम्माभन्दा (रु ${n}) बढी हुन सक्दैन।`],
+  [/^(\d+(?:\.\d+)?) kg (Tomato|Potato|Cucumber|Cabbage|Cauliflower)$/, ([n, crop], td) => `${td(crop)} ${n} kg`],
 
   [/^Not usually grown in the (\w+) season\.$/, ([season], td) => `${td(season)} सिजनमा प्रायः लगाइँदैन।`],
   [/^(.+) is not suitable here, so it cannot have a minimum area\.$/, ([crop], td) => `${td(crop)} यहाँ मिल्दैन, त्यसैले न्यूनतम क्षेत्रफल राख्न मिल्दैन।`],
