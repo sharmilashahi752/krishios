@@ -205,5 +205,12 @@ docker-compose.yml  PostgreSQL + pgvector
 > Kalimati prices; sources are listed in `backend/crops/management/commands/seed_crops.py`.
 > Water, labour and duration are still estimates. All crops stay marked
 > "not reviewed" until an agronomist checks them, and the starter documents are
-> general guidance. Adjust both with expert review and farmer records before
+> general guidance. Four Copilot guides (tomato; cucumber and gourds; cauliflower
+> and cabbage; compost and homemade bio-pesticides) are summaries, with page
+> numbers, of the Government of Nepal *Vegetable Farming Techniques Manual*
+> (DADO Gorkha and Sindhupalchok with JICA, 2016) and CABI's *Discovery Learning
+> Manual for Cabbage Pest Management* (2001). They were written by Claude and are
+> not reviewed by an agronomist; chemical sprays are named only with a reminder to
+> check current registration in Nepal. Ten test questions on them are in
+> `copilot/evaluation/questions.json` (31–40), answers in `results_v3.json`. Adjust both with expert review and farmer records before
 > using any result.
