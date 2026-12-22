@@ -189,12 +189,19 @@ def money_owed(farm):
     spent = sum(float(e.amount_npr) for e in expenses)
     to_you = sum(s.due_npr for s in sales)
     you_owe = sum(e.due_npr for e in expenses)
+    from .loans import finance_summary
+
+    f = finance_summary(farm)
+    cash_in = sold - to_you + f["other_income"] + f["borrowed"]
+    cash_out = spent - you_owe + f["repaid"]
     return {
         "owed_to_you": to_you,
         "you_owe": you_owe,
-        "cash_in": sold - to_you,
-        "cash_out": spent - you_owe,
-        "cash_balance": (sold - to_you) - (spent - you_owe),
+        "cash_in": cash_in,
+        "sales_cash_in": sold - to_you,
+        "cash_out": cash_out,
+        "cash_balance": cash_in - cash_out,
+        "loans": f,
         "buyers": group(sales, lambda s: s.buyer, lambda s: s.amount_npr),
         "suppliers": group(expenses, lambda e: e.supplier, lambda e: float(e.amount_npr)),
     }

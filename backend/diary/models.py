@@ -199,3 +199,62 @@ class Sale(models.Model):
     @property
     def due_npr(self):
         return 0.0 if self.paid_npr is None else max(self.amount_npr - float(self.paid_npr), 0.0)
+
+
+class Loan(models.Model):
+    """Money borrowed for the farm. Borrowed money is not income; only its interest is a cost."""
+
+    class Source(models.TextChoices):
+        BANK = "bank", "Bank"
+        COOPERATIVE = "cooperative", "Cooperative (sahakari)"
+        MICROFINANCE = "microfinance", "Microfinance"
+        PERSON = "person", "Relative or moneylender"
+        OTHER = "other", "Other"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="loans")
+    lender = models.CharField(max_length=120)
+    source = models.CharField(max_length=12, choices=Source.choices, default=Source.BANK)
+    amount_npr = models.DecimalField(max_digits=12, decimal_places=2)
+    interest_rate_pct = models.FloatField(help_text="Yearly interest, simple, e.g. 12 for 12%")
+    date = models.DateField(help_text="Date the money was received")
+    due_date = models.DateField(null=True, blank=True)
+    purpose = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.lender} NPR {self.amount_npr}"
+
+
+class LoanRepayment(models.Model):
+    loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name="repayments")
+    date = models.DateField()
+    amount_npr = models.DecimalField(max_digits=12, decimal_places=2)
+    note = models.CharField(max_length=200, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+
+class OtherIncome(models.Model):
+    """Farm income that is not a crop sale, such as a government subsidy or a grant."""
+
+    class Kind(models.TextChoices):
+        SUBSIDY = "subsidy", "Government subsidy"
+        GRANT = "grant", "Grant or project support"
+        INSURANCE = "insurance", "Crop insurance claim"
+        OTHER = "other", "Other income"
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="other_income")
+    date = models.DateField()
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.SUBSIDY)
+    source = models.CharField(max_length=120, blank=True, help_text="e.g. Prime Minister Agriculture Modernization Project")
+    description = models.CharField(max_length=200, blank=True)
+    amount_npr = models.DecimalField(max_digits=12, decimal_places=2)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-date", "-id"]

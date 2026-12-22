@@ -253,6 +253,12 @@ export const neServer: Record<string, string> = {
   "Actual profit uses recorded sales minus expenses linked to each crop cycle, plus stock used on it at its purchase price. Farm-wide expenses not linked to a crop are listed separately.":
     "वास्तविक नाफा राखिएको बिक्रीबाट हरेक बाली चक्रसँग जोडिएको खर्च र त्यसमा प्रयोग भएको मौज्दातको किनेको मूल्य घटाएर निकालिएको हो। बालीसँग नजोडिएको पूरै फार्मको खर्च छुट्टै देखाइएको छ।",
   "Paid amount cannot be negative.": "तिरेको रकम ऋणात्मक हुन सक्दैन।",
+  "Interest must be between 0% and 60% a year.": "ब्याज वार्षिक ०% देखि ६०% बीच हुनुपर्छ।",
+  "The due date cannot be before the loan date.": "तिर्ने मिति ऋण लिएको मितिभन्दा अघि हुन सक्दैन।",
+  "A repayment cannot be before the loan date.": "किस्ता ऋण लिएको मितिभन्दा अघि हुन सक्दैन।",
+  "Seed, labour and drip pipes": "बिउ, ज्याला र थोपा सिँचाइ पाइप",
+  "After the spring harvest": "वसन्तको बाली टिपेपछि",
+  "Vegetable seed and plastic tunnel subsidy": "तरकारी बिउ र प्लास्टिक टनेल अनुदान",
 
   // Copilot steps
   "Read farm overview": "फार्मको विवरण हेरियो",
@@ -360,6 +366,7 @@ export const nePatterns: [RegExp, Translate][] = [
 
   [/^Bought (\S+) (\S+) (.+)$/, ([n, unit, item], td) => `${item} ${n} ${td(unit)} किनेको`],
   [/^Only ([\d,.]+) kg of this crop is harvested and not yet sold\. Record the harvest first\.$/, ([n]) => `यो बालीको ${n} kg मात्र टिपिएको र बेच्न बाँकी छ। पहिले टिपाइ राख्नुहोस्।`],
+  [/^Only Rs ([\d,]+) is owed on this loan on that date\.$/, ([n]) => `त्यो मितिमा यो ऋणमा रु ${n} मात्र बाँकी छ।`],
   [/^Paid amount cannot be more than the total \(Rs ([\d,]+)\)\.$/, ([n]) => `तिरेको रकम जम्माभन्दा (रु ${n}) बढी हुन सक्दैन।`],
   [/^(\d+(?:\.\d+)?) kg (Tomato|Potato|Cucumber|Cabbage|Cauliflower)$/, ([n, crop], td) => `${td(crop)} ${n} kg`],
 

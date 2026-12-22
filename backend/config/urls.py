@@ -6,8 +6,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from accounts.views import MeView, OrganizationViewSet, RegisterView
 from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
 from diary.views import (
-    ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, SaleViewSet,
-    StockMovementViewSet, TaskViewSet,
+    ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
+    LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
 )
 from farms.views import FarmViewSet, FieldViewSet, land_units
 from planner.views import PlanViewSet
@@ -33,6 +33,9 @@ router.register("inventory", InventoryItemViewSet)
 router.register("stock-movements", StockMovementViewSet)
 router.register("harvests", HarvestViewSet)
 router.register("sales", SaleViewSet)
+router.register("loans", LoanViewSet)
+router.register("loan-repayments", LoanRepaymentViewSet)
+router.register("other-income", OtherIncomeViewSet)
 router.register("diseases", DiseaseViewSet)
 router.register("inspections", InspectionViewSet)
 router.register("knowledge", KnowledgeDocumentViewSet, basename="knowledge")

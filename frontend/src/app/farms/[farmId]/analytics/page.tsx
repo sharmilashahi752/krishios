@@ -18,7 +18,7 @@ interface Side {
   roi: number | null;
 }
 interface Analytics {
-  kpis: { revenue: number; expenses: number; profit: number; roi: number | null; harvested_kg: number; loss_rate: number | null; task_completion: number | null; seasons: number };
+  kpis: { revenue: number; expenses: number; other_income: number; interest: number; profit: number; roi: number | null; harvested_kg: number; loss_rate: number | null; task_completion: number | null; seasons: number };
   seasons: { plan: number; name: string; season: string; start_date: string; status: string; complete: boolean; planned: Side; actual: Side; profit_variance_pct: number | null }[];
   crops: {
     crop: string;
@@ -62,7 +62,14 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat icon="wallet" label={tr("Total sales")} value={npr(a.kpis.revenue)} />
           <Stat icon="expenses" label={tr("Total expenses")} value={npr(a.kpis.expenses)} />
-          <Stat icon="report" label={tr("Net profit")} value={npr(a.kpis.profit)} tone={a.kpis.profit >= 0 ? "good" : "bad"} sub={tr("ROI {pct}", { pct: pct(a.kpis.roi) })} />
+          <Stat icon="report" label={tr("Net profit")} value={npr(a.kpis.profit)} tone={a.kpis.profit >= 0 ? "good" : "bad"} sub={
+              <>
+                {tr("ROI {pct}", { pct: pct(a.kpis.roi) })}
+                {(a.kpis.other_income > 0 || a.kpis.interest > 0) && (
+                  <span className="block">{tr("Includes {income} subsidies and {interest} loan interest", { income: npr(a.kpis.other_income), interest: npr(a.kpis.interest) })}</span>
+                )}
+              </>
+            } />
           <Stat icon="harvest" label={tr("Harvested")} value={kg(a.kpis.harvested_kg)} sub={a.kpis.loss_rate != null ? tr("{pct} graded reject", { pct: pct(a.kpis.loss_rate, 1) }) : undefined} />
         </div>
 

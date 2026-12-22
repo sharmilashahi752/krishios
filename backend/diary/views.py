@@ -5,10 +5,10 @@ from rest_framework.exceptions import PermissionDenied
 from accounts.permissions import EDITORS, WORKER, role_in
 from farms.scoping import OrgScopedViewSet
 
-from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Sale, StockMovement, Task
+from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task
 from .serializers import (
     ActivitySerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
-    SaleSerializer, StockMovementSerializer, TaskSerializer,
+    LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
 )
 
 ALL = EDITORS | {WORKER}
@@ -116,4 +116,26 @@ class SaleViewSet(RecordedByMixin, OrgScopedViewSet):
     serializer_class = SaleSerializer
     filterset_fields = ["cycle", "cycle__farm"]
     org_lookup = "cycle__farm__organization_id"
+    read_roles = EDITORS
+
+
+class LoanViewSet(RecordedByMixin, OrgScopedViewSet):
+    queryset = Loan.objects.prefetch_related("repayments")
+    serializer_class = LoanSerializer
+    filterset_fields = ["farm"]
+    read_roles = EDITORS
+
+
+class LoanRepaymentViewSet(RecordedByMixin, OrgScopedViewSet):
+    queryset = LoanRepayment.objects.select_related("loan")
+    serializer_class = LoanRepaymentSerializer
+    filterset_fields = ["loan", "loan__farm"]
+    org_lookup = "loan__farm__organization_id"
+    read_roles = EDITORS
+
+
+class OtherIncomeViewSet(RecordedByMixin, OrgScopedViewSet):
+    queryset = OtherIncome.objects.all()
+    serializer_class = OtherIncomeSerializer
+    filterset_fields = ["farm", "kind"]
     read_roles = EDITORS

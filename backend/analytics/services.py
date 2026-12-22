@@ -135,12 +135,19 @@ def farm_analytics(farm):
         {"category": e["category"], "label": Expense.Category(e["category"]).label, "amount": _f(e["t"])}
         for e in Expense.objects.filter(farm=farm).values("category").annotate(t=Sum("amount_npr")).order_by("-t")
     ]
+    from diary.loans import interest_cost
+
+    interest = interest_cost(farm)
+    other = _f(farm.other_income.aggregate(s=Sum("amount_npr"))["s"])
+    profit = revenue + other - cost_cycles - farm_wide - interest
     return {
         "kpis": {
             "revenue": revenue,
             "expenses": cost_cycles + farm_wide,
-            "profit": revenue - cost_cycles - farm_wide,
-            "roi": _roi(revenue - cost_cycles - farm_wide, cost_cycles + farm_wide),
+            "other_income": other,
+            "interest": interest,
+            "profit": profit,
+            "roi": _roi(profit, cost_cycles + farm_wide + interest),
             "harvested_kg": harvested,
             "loss_rate": rejected / harvested if harvested else None,
             "task_completion": done / tasks.count() if tasks.exists() else None,

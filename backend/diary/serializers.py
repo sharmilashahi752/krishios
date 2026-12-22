@@ -8,7 +8,10 @@ from crops.models import Crop
 from farms.models import Farm, Field
 from farms.serializers import OrgOwnedPrimaryKeyField
 
-from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Sale, StockMovement, Task
+from .loans import loan_status
+from .models import (
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task,
+)
 
 User = get_user_model()
 
@@ -236,3 +239,75 @@ class SaleSerializer(serializers.ModelSerializer):
         if qty is not None and price is not None:
             _check_paid(attrs.get("paid_npr", getattr(self.instance, "paid_npr", None)), float(price) * qty)
         return attrs
+
+
+def _positive(v):
+    if v <= 0:
+        raise serializers.ValidationError("Amount must be more than zero.")
+    return v
+
+
+class LoanSerializer(serializers.ModelSerializer):
+    farm = FarmField()
+    source_label = serializers.CharField(source="get_source_display", read_only=True)
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Loan
+        fields = ["id", "farm", "lender", "source", "source_label", "amount_npr", "interest_rate_pct", "date",
+                  "due_date", "purpose", "status", "recorded_by"]
+        read_only_fields = ["recorded_by"]
+
+    validate_amount_npr = staticmethod(_positive)
+
+    def validate_interest_rate_pct(self, v):
+        if v < 0 or v > 60:
+            raise serializers.ValidationError("Interest must be between 0% and 60% a year.")
+        return v
+
+    def validate(self, attrs):
+        start = attrs.get("date", getattr(self.instance, "date", None))
+        due = attrs.get("due_date", getattr(self.instance, "due_date", None))
+        if start and due and due < start:
+            raise serializers.ValidationError({"due_date": "The due date cannot be before the loan date."})
+        return attrs
+
+    def get_status(self, obj):
+        return loan_status(obj)
+
+
+class LoanRepaymentSerializer(serializers.ModelSerializer):
+    loan = OrgOwnedPrimaryKeyField(queryset=Loan.objects.all(), org_lookup="farm__organization_id")
+    farm = serializers.IntegerField(source="loan.farm_id", read_only=True)
+    lender = serializers.CharField(source="loan.lender", read_only=True)
+
+    class Meta:
+        model = LoanRepayment
+        fields = ["id", "loan", "farm", "lender", "date", "amount_npr", "note", "recorded_by"]
+        read_only_fields = ["recorded_by"]
+
+    validate_amount_npr = staticmethod(_positive)
+
+    def validate(self, attrs):
+        loan = attrs.get("loan") or self.instance.loan
+        date = attrs.get("date", getattr(self.instance, "date", None))
+        if date and date < loan.date:
+            raise serializers.ValidationError({"date": "A repayment cannot be before the loan date."})
+        if "amount_npr" in attrs and date:
+            others = [r for r in loan.repayments.all() if r.pk != getattr(self.instance, "pk", None) and r.date <= date]
+            owed = loan_status(loan, date, others)["owed_now"]
+            if float(attrs["amount_npr"]) > owed + 0.5:
+                raise serializers.ValidationError({"amount_npr": f"Only Rs {owed:,.0f} is owed on this loan on that date."})
+        return attrs
+
+
+class OtherIncomeSerializer(serializers.ModelSerializer):
+    farm = FarmField()
+    kind_label = serializers.CharField(source="get_kind_display", read_only=True)
+
+    class Meta:
+        model = OtherIncome
+        fields = ["id", "farm", "date", "kind", "kind_label", "source", "description", "amount_npr", "recorded_by"]
+        read_only_fields = ["recorded_by"]
+
+    validate_amount_npr = staticmethod(_positive)

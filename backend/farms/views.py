@@ -103,7 +103,13 @@ def _dashboard_extras(farm, user, role):
         plan = Plan.objects.filter(farm=farm, status=Plan.Status.APPROVED).order_by("-start_date").first()
         owed_to_you = sum(s.due_npr for s in Sale.objects.filter(cycle__farm=farm, paid_npr__isnull=False))
         you_owe = sum(e.due_npr for e in Expense.objects.filter(farm=farm, paid_npr__isnull=False))
-        out["money"] = {"spent": spent, "revenue": revenue, "profit": revenue - spent,
+        from diary.loans import finance_summary
+
+        f = finance_summary(farm)
+        out["money"] = {"spent": spent, "revenue": revenue,
+                        "profit": revenue + f["other_income"] - spent - f["interest_so_far"],
+                        "other_income": f["other_income"], "interest": f["interest_so_far"],
+                        "loans_owed": f["owed_now"], "loans_overdue": f["overdue"],
                         "owed_to_you": owed_to_you, "you_owe": you_owe}
         if plan:
             from planner.finance import budget_tracking

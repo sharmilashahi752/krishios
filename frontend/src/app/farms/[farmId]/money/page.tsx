@@ -30,6 +30,7 @@ interface Money {
   owed_to_you: number;
   you_owe: number;
   cash_in: number;
+  sales_cash_in: number;
   cash_out: number;
   cash_balance: number;
   buyers: Person[];
@@ -103,8 +104,8 @@ export default function MoneyPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat icon="wallet" label={tr("Buyers owe you")} value={npr(m.owed_to_you)} tone={m.owed_to_you > 0 ? "bad" : undefined} />
             <Stat icon="expenses" label={tr("You owe shops")} value={npr(m.you_owe)} />
-            <Stat icon="report" label={tr("Cash received from sales")} value={npr(m.cash_in)} />
-            <Stat icon="finance" label={tr("Cash in hand from farming")} value={npr(m.cash_balance)} tone={m.cash_balance >= 0 ? "good" : "bad"} sub={tr("Cash received minus cash paid")} />
+            <Stat icon="report" label={tr("Cash received from sales")} value={npr(m.sales_cash_in)} />
+            <Stat icon="finance" label={tr("Cash in hand from farming")} value={npr(m.cash_balance)} tone={m.cash_balance >= 0 ? "good" : "bad"} sub={tr("Cash received (sales, subsidies, loans) minus cash paid (expenses, repayments)")} />
           </div>
           {m.owed_to_you > 0 && (
             <div className="mt-4">

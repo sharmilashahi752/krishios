@@ -28,7 +28,7 @@ interface Summary {
   recent_inspections: { id: number; status: string; crop: string | null; result: string; healthy: boolean; confidence: number | null; created_at: string }[];
   disease_alerts: number;
   crops_growing: { id: number; crop: string; status: string; area_ha: number; start_date: string; expected_end_date: string | null }[];
-  money?: { spent: number; revenue: number; profit: number; owed_to_you: number; you_owe: number };
+  money?: { spent: number; revenue: number; profit: number; owed_to_you: number; you_owe: number; other_income: number; interest: number; loans_owed: number; loans_overdue: number };
   season?: { plan: number; name: string; budget: number; expected_profit: number; expected_revenue: number; spent: number; remaining: number };
 }
 
@@ -116,14 +116,15 @@ export default function FarmOverview() {
               value={npr(s.money.revenue)}
               sub={s.money.owed_to_you > 0 ? tr("{amount} not received yet", { amount: npr(s.money.owed_to_you) }) : undefined}
             />
-            <Stat icon="report" label={tr("Profit so far")} value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub={tr("Sales minus all recorded expenses")} />
+            <Stat icon="report" label={tr("Profit so far")} value={npr(s.money.profit)} tone={s.money.profit >= 0 ? "good" : "bad"} sub={s.money.other_income || s.money.interest ? tr("Sales and subsidies minus expenses and loan interest") : tr("Sales minus all recorded expenses")} />
             <Stat icon="vision" label={tr("Disease alerts")} value={s.disease_alerts} sub={tr("Last 14 days")} tone={s.disease_alerts > 0 ? "bad" : undefined} />
           </>
         )}
       </div>
 
-      {s && (s.low_stock.length > 0 || s.overdue_tasks > 0 || s.disease_alerts > 0) && (
+      {s && (s.low_stock.length > 0 || s.overdue_tasks > 0 || s.disease_alerts > 0 || (s.money?.loans_overdue ?? 0) > 0) && (
         <div className="mt-4 space-y-2">
+          {(s.money?.loans_overdue ?? 0) > 0 && <Alert tone="red">{tr("A loan is past its due date; interest keeps growing.")} <TextLink href={`${base}/loans`}>{tr("Open loans")}</TextLink></Alert>}
           {s.overdue_tasks > 0 && <Alert tone="red">{tr(s.overdue_tasks > 1 ? "{n} tasks are overdue." : "{n} task is overdue.", { n: s.overdue_tasks })} <TextLink href={`${base}/tasks`}>{tr("Open tasks")}</TextLink></Alert>}
           {s.disease_alerts > 0 && <Alert tone="amber">{tr("Krishi Vision found a possible disease in the last two weeks.")} <TextLink href={`${base}/vision`}>{tr("Review photos")}</TextLink></Alert>}
           {s.low_stock.length > 0 && <Alert tone="amber">{tr("Low stock: {items}", { items: s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${td(i.unit)})`).join(", ") })}</Alert>}

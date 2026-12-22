@@ -14,7 +14,9 @@ from django.db import transaction
 
 from accounts.models import Membership, Organization
 from crops.models import Crop
-from diary.models import Activity, CropCycle, Expense, Harvest, InventoryItem, Sale, StockMovement, Task
+from diary.models import (
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task,
+)
 from farms.models import Farm, Field
 from planner import services
 
@@ -53,6 +55,7 @@ class Command(BaseCommand):
         Field.objects.create(farm=farm, name="Dry corner", area_ha=0.1016, irrigated=False)  # 3 kattha
 
         self._past_season(farm, sita, gita, ram, upper, lower)
+        self._loan_and_subsidy(farm, sita)
 
         start = dt.date(2026, 9, 18)  # harvests and sales fall before 20 December 2026
         limits = dict(land_ha=0.9481, budget_npr=260000, water_m3=4000, labour_days=230, max_share=0.6)
@@ -107,6 +110,17 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as sita / gita / ram / admin with password {PASSWORD}"))
+
+    def _loan_and_subsidy(self, farm, sita):
+        """A cooperative loan taken for the spring season, partly repaid, and a municipal subsidy."""
+        loan = Loan.objects.create(farm=farm, lender="Kohalpur Krishi Sahakari", source="cooperative",
+                                   amount_npr=Decimal("200000"), interest_rate_pct=11, date=dt.date(2026, 2, 1),
+                                   due_date=dt.date(2027, 2, 1), purpose="Seed, labour and drip pipes", recorded_by=sita)
+        LoanRepayment.objects.create(loan=loan, date=dt.date(2026, 8, 1), amount_npr=Decimal("60000"),
+                                     note="After the spring harvest", recorded_by=sita)
+        OtherIncome.objects.create(farm=farm, date=dt.date(2026, 10, 10), kind="subsidy", source="Kohalpur Municipality",
+                                   description="Vegetable seed and plastic tunnel subsidy", amount_npr=Decimal("25000"),
+                                   recorded_by=sita)
 
     def _past_season(self, farm, sita, gita, ram, upper, lower):
         """A finished spring 2026 season, so Analytics can compare seasons and suggest lessons."""

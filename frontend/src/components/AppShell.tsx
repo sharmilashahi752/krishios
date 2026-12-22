@@ -50,6 +50,7 @@ const FARM_GROUPS: NavGroup[] = [
       { href: "/finance", label: "Investment & risk", icon: "wallet", editorsOnly: true },
       { href: "/expenses", label: "Expenses", icon: "expenses", editorsOnly: true },
       { href: "/money", label: "Money owed", icon: "wallet", editorsOnly: true },
+      { href: "/loans", label: "Loans and subsidies", icon: "finance", editorsOnly: true },
     ],
   },
   {

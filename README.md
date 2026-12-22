@@ -12,7 +12,7 @@ Final-year project, B.Tech IT, Lumbini Technological University.
 | Module | What it does | Where |
 | --- | --- | --- |
 | **Krishi Decide** | Filters unsuitable crops, then a linear program (SciPy HiGHS) allocates land within land, budget, water, labour, irrigated land and a largest share per crop. It offers three crop mixes: highest expected profit, balanced, and safer, where financial risk is measured on 500 simulated seasons and the safer goals raise CVaR (the average profit of the worst 10% of seasons), still as one linear program. Each mix shows its bad-season profit and chance of loss. Shows binding limits and shadow prices. | `backend/planner/optimizer.py`, `services.py` |
-| **Krishi Finance** | Investment and ROI, price/yield/cost what-if sliders, break-even (how far prices or yields can fall), a ±20% sensitivity (tornado) chart, a 5,000-run Monte Carlo simulation (chance of loss, P10/P50/P90, expected shortfall) and budget vs spent per crop. Money owed (udharo): sales and purchases on credit, by buyer and shop with how many days old, cash actually received, and "mark fully paid". Fertiliser or seed bought for the whole farm and then used on a crop is charged to that crop at its purchase price (oldest stock first), so crop profit is real and the farm total does not change. A sale cannot be larger than the harvest not yet sold, and a payment cannot be larger than the bill. Expenses and sales download as CSV. | `backend/planner/finance.py`, `backend/diary/reports.py` |
+| **Krishi Finance** | Investment and ROI, price/yield/cost what-if sliders, break-even (how far prices or yields can fall), a ±20% sensitivity (tornado) chart, a 5,000-run Monte Carlo simulation (chance of loss, P10/P50/P90, expected shortfall) and budget vs spent per crop. Money owed (udharo): sales and purchases on credit, by buyer and shop with how many days old, cash actually received, and "mark fully paid". Fertiliser or seed bought for the whole farm and then used on a crop is charged to that crop at its purchase price (oldest stock first), so crop profit is real and the farm total does not change. A sale cannot be larger than the harvest not yet sold, and a payment cannot be larger than the bill. Expenses and sales download as CSV. Loans: lender, yearly simple interest worked out day by day, repayments that pay interest first, what is owed now and due dates; borrowed money is cash but never income, and interest is a farm cost. Subsidies, grants and insurance claims count as farm income, not crop sales. | `backend/planner/finance.py`, `backend/diary/reports.py` |
 | **Krishi Manage** | Plan approval creates crop cycles and tasks; daily log, tasks and workforce, inventory, expenses, harvests and sales. | `backend/diary` |
 | **Krishi Vision** | Upload a leaf photo; a MobileNetV3 model (PyTorch, TorchScript, temperature-calibrated) predicts the disease. Photo quality checks, a confidence threshold, a top-1/top-2 margin and a crop-match check decide whether the answer is shown as confident or "inspect further". Farm feedback (right / wrong) is stored for retraining. | `backend/vision`, `ml/` |
 | **Krishi Copilot** | Retrieval-augmented assistant: Gemini with function calling over read-only farm tools (tasks, expenses, profitability, budget, stock, sales, disease checks) and hybrid search (vector + BM25) over shared and private documents, with citations. It can *propose* a task or expense; nothing is saved until the user presses Confirm. | `backend/copilot` |
@@ -149,7 +149,7 @@ cd backend
 pytest
 ```
 
-108 tests: the optimizer against hand-solved problems and 20 random problems;
+109 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model
@@ -157,7 +157,7 @@ result, private photo access, feedback roles, quality checks); Copilot (hybrid
 search, private documents, offline answers from records, worker money refusal,
 private chats, confirm-before-save actions); Weather (districts, warning limits,
 cached forecast during an outage, access); Market prices (crop matching, outages,
-money hidden from workers); money records (credit both ways, stock used on crops, totals that agree on every page).
+money hidden from workers); money records (credit both ways, stock used on crops, totals that agree on every page, loan interest and repayments, subsidies).
 
 **Screen tests (Playwright).** After `next build`, stop your own backend on
 port 8000, then:
@@ -182,7 +182,7 @@ All under `/api/`, JWT auth (`POST /api/auth/token/`).
 - `farms/` (+ `summary/`, `report/?plan=`, `money/`, `analytics/`, `weather/`, `market/`), `fields/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
-- `cycles/`, `tasks/`, `activities/`, `expenses/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
+- `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
 - `inspections/` (+ `image/`, `feedback/`), `vision/status/`
 - `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
 - `admin/stats/` (platform admins)
