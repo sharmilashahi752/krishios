@@ -11,7 +11,7 @@ Final-year project, B.Tech IT, Lumbini Technological University.
 
 | Module | What it does | Where |
 | --- | --- | --- |
-| **Krishi Decide** | Filters unsuitable crops, then a linear program (SciPy HiGHS) allocates land to maximise profit within land, budget, water, labour, irrigated land and risk-spreading limits. Shows binding limits and shadow prices. | `backend/planner/optimizer.py`, `services.py` |
+| **Krishi Decide** | Filters unsuitable crops, then a linear program (SciPy HiGHS) allocates land within land, budget, water, labour, irrigated land and a largest share per crop. It offers three crop mixes: highest expected profit, balanced, and safer, where financial risk is measured on 500 simulated seasons and the safer goals raise CVaR (the average profit of the worst 10% of seasons), still as one linear program. Each mix shows its bad-season profit and chance of loss. Shows binding limits and shadow prices. | `backend/planner/optimizer.py`, `services.py` |
 | **Krishi Finance** | Investment and ROI, price/yield/cost what-if sliders, break-even (how far prices or yields can fall), a ±20% sensitivity (tornado) chart, a 5,000-run Monte Carlo simulation (chance of loss, P10/P50/P90, expected shortfall) and budget vs spent per crop. | `backend/planner/finance.py` |
 | **Krishi Manage** | Plan approval creates crop cycles and tasks; daily log, tasks and workforce, inventory, expenses, harvests and sales. | `backend/diary` |
 | **Krishi Vision** | Upload a leaf photo; a MobileNetV3 model (PyTorch, TorchScript, temperature-calibrated) predicts the disease. Photo quality checks, a confidence threshold, a top-1/top-2 margin and a crop-match check decide whether the answer is shown as confident or "inspect further". Farm feedback (right / wrong) is stored for retraining. | `backend/vision`, `ml/` |
@@ -136,7 +136,7 @@ cd backend
 pytest
 ```
 
-88 tests: the optimizer against hand-solved problems and 20 random problems;
+102 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model

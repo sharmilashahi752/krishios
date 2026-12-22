@@ -237,6 +237,8 @@ export const neServer: Record<string, string> = {
   "Optimal plan found.": "सबैभन्दा राम्रो योजना भेटियो।",
   "No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing.":
     "यी अनुमानमा कुनै बालीबाट नाफा हुने देखिँदैन, त्यसैले केही नलगाउनु नै राम्रो हुन्छ।",
+  "Every crop mix loses money in a bad season with these assumptions, so the safest plan is to plant nothing.":
+    "यी अनुमानमा नराम्रो मौसममा हरेक बाली मिश्रणले घाटा दिन्छ, त्यसैले केही नलगाउनु नै सबैभन्दा सुरक्षित हो।",
   "No plan fits these limits. Lower the minimum areas or raise budget, water or labour.":
     "यी सीमाभित्र कुनै योजना मिलेन। न्यूनतम क्षेत्रफल घटाउनुहोस् वा बजेट, पानी वा श्रम बढाउनुहोस्।",
   "The solver result broke a resource limit, so it was rejected.": "हिसाबको नतिजाले स्रोतको सीमा नाघ्यो, त्यसैले अस्वीकार गरियो।",

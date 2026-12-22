@@ -103,3 +103,50 @@ def test_irrigated_crops_share_irrigated_land():
     assert area(r, "wet1") + area(r, "wet2") == pytest.approx(4)
     assert area(r, "dry") == pytest.approx(6)
     assert r.usage["irrigated_land"]["binding"]
+
+
+# ---------------------------------------------------------------- financial risk
+
+
+def realistic(key, net, cost=100_000.0):
+    # revenue = net + cost per hectare, so price shocks matter like on a real farm
+    return CropInput(key=key, name=key, price=(net + cost) / 10_000, yield_kg=10_000, cost=cost, water=0, labour=0)
+
+
+def test_profit_goal_puts_all_land_on_the_best_crop():
+    r = optimize([realistic("a", 150_000), realistic("b", 140_000)], Limits(land=2, budget=1e9), risk="profit")
+    assert area(r, "a") == pytest.approx(2)
+    assert r.risk["goal"] == "profit" and r.risk["crops_used"] == 1
+
+
+def test_safer_goals_spread_land_and_do_better_in_a_bad_season():
+    crops = [realistic("a", 150_000), realistic("b", 140_000)]
+    best = optimize(crops, Limits(land=2, budget=1e9), risk="profit")
+    safe = optimize(crops, Limits(land=2, budget=1e9), risk="safe")
+    assert safe.status == "optimal" and safe.checks_passed
+    assert 0.2 < area(safe, "b") < 1.8  # both crops get land: their prices do not move together
+    assert safe.risk["bad_season_profit"] > best.risk["bad_season_profit"]
+    assert safe.profit <= best.profit + 1e-6  # safety costs some expected profit
+
+
+def test_safe_plan_plants_nothing_when_every_mix_loses_in_a_bad_season():
+    r = optimize([realistic("thin", 5_000)], Limits(land=1, budget=1e9), risk="safe")
+    assert r.status == "optimal" and area(r, "thin") == 0
+    assert "safest plan is to plant nothing" in r.message
+
+
+@pytest.mark.parametrize("goal", ["balanced", "safe"])
+@pytest.mark.parametrize("seed", range(5))
+def test_risk_goals_never_break_limits(goal, seed):
+    import random
+
+    rnd = random.Random(seed)
+    crops = [crop(str(i), rnd.uniform(-1e5, 5e5), cost=rnd.uniform(1e5, 6e5), water=rnd.uniform(3e3, 7e3),
+                  labour=rnd.uniform(150, 450)) for i in range(5)]
+    lim = Limits(land=rnd.uniform(0.1, 3), budget=rnd.uniform(1e5, 2e6), water=rnd.uniform(1e3, 2e4),
+                 labour=rnd.uniform(50, 800), max_share=rnd.choice([1.0, 0.5]))
+    r = optimize(crops, lim, risk=goal)
+    assert r.status == "optimal" and r.checks_passed
+    for u in r.usage.values():
+        assert u["used"] <= u["limit"] * (1 + 1e-9) + 1e-6
+    assert all(a.area <= lim.max_share * lim.land + 1e-9 for a in r.allocations)

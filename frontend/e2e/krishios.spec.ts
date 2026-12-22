@@ -44,14 +44,19 @@ test("worker does not see money", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Expenses" })).toHaveCount(0);
 });
 
-test("planner finds a crop plan for a Rs 2,00,000 budget", async ({ page }) => {
+test("planner offers three plans and saves the safer one", async ({ page }) => {
   await login(page, "sita");
   await openFarm(page);
   await page.getByRole("link", { name: "Crop planner" }).click();
   await page.getByLabel("Budget for this season (Rs)").fill("200000");
-  await page.getByRole("button", { name: "Find the best plan" }).click();
-  await expect(page.getByRole("button", { name: "Save as draft plan" })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Cauliflower").first()).toBeVisible();
+  await page.getByRole("button", { name: "Find the best plans" }).click();
+  await expect(page.getByRole("radio")).toHaveCount(3, { timeout: 30_000 });
+  await expect(page.getByRole("radio", { name: /Balanced/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Chance of loss").first()).toBeVisible();
+  await page.getByRole("radio", { name: /Safer/ }).click();
+  await page.getByRole("button", { name: "Save as draft plan" }).click();
+  await expect(page).toHaveURL(/\/plans\/\d+/);
+  await expect(page.getByText(/Safer/).first()).toBeVisible();
 });
 
 test("Copilot answers from the farm records without Gemini", async ({ page }) => {

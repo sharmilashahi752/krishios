@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
 import type { FarmMarket } from "@/components/Market";
+import { GOAL_LABEL, PlanOptions } from "@/components/planner/PlanOptions";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { dayMonth, fromHa, npr, SEASONS, today, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
-import type { Crop, Plan, PlanResult } from "@/lib/types";
+import type { Crop, Plan, PlanResult, RiskGoal } from "@/lib/types";
 import { getLang, td, tr } from "@/lib/i18n";
 
 interface CropRow {
@@ -64,7 +65,9 @@ export default function PlannerPage() {
     price_change: "0",
   });
   const [rows, setRows] = useState<CropRow[]>([]);
-  const [result, setResult] = useState<PlanResult | null>(null);
+  const [options, setOptions] = useState<Record<RiskGoal, PlanResult> | null>(null);
+  const [goal, setGoal] = useState<RiskGoal>("balanced");
+  const result = options?.[goal] ?? null;
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -92,7 +95,7 @@ export default function PlannerPage() {
   function fillPrices(from: PriceSource, part: string) {
     setSource(from);
     setShare(part);
-    setResult(null); // it was worked out from the old prices
+    setOptions(null); // they were worked out from the old prices
     setRows(rows.map((r) => {
       const k = from === "market" ? kalimati.get(r.crop.id) : undefined;
       return { ...r, price: k ? farmPrice(k.avg, part) : String(r.crop.expected_price_npr_per_kg) };
@@ -111,6 +114,7 @@ export default function PlannerPage() {
       water_m3: form.water ? Number(form.water) : null,
       labour_days: form.labour ? Number(form.labour) : null,
       max_share: Number(form.max_share) / 100,
+      risk_goal: goal,
       crops: rows.map((r) => ({
         crop: r.crop.id,
         include: r.include,
@@ -127,7 +131,7 @@ export default function PlannerPage() {
     setBusy(true);
     setError(null);
     try {
-      setResult(await post<PlanResult>("/plans/preview/", payload()));
+      setOptions(await post<Record<RiskGoal, PlanResult>>("/plans/options/", payload()));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -155,6 +159,7 @@ export default function PlannerPage() {
       pc ? tr(", prices {change}%", { change: `${pc > 0 ? "+" : ""}${pc}` }) : "",
       source === "market" ? tr(", {n}% of Kalimati prices", { n: share }) : "",
       form.max_share !== "100" ? tr(", max {n}% per crop", { n: form.max_share }) : "",
+      `, ${tr(GOAL_LABEL[goal])}`,
     ].join("");
     setScenarios([...scenarios, { label, result }]);
   }
@@ -163,7 +168,7 @@ export default function PlannerPage() {
     <>
       <PageHeader
         title={tr("Crop planner")}
-        subtitle={tr("Enter what you have. KrishiOS uses linear programming to find the crop mix with the highest expected profit that stays within your land, budget, water and labour.")}
+        subtitle={tr("Enter what you have. KrishiOS uses linear programming to find crop mixes that stay within your land, budget, irrigation, water and labour, and shows three choices: the highest profit, a balanced mix and a safer mix for a bad season.")}
       />
 
       {unreviewed.length > 0 && (
@@ -260,15 +265,16 @@ export default function PlannerPage() {
             </Table>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
               <Button onClick={run} disabled={busy || rows.length === 0}>
-                {busy ? tr("Working…") : tr("Find the best plan")}
+                {busy ? tr("Working…") : tr("Find the best plans")}
               </Button>
             </div>
           </Card>
 
           {error && <Alert>{error}</Alert>}
 
-          {result && (
+          {options && result && (
             <>
+              <PlanOptions options={options} goal={goal} unit={unit} onPick={setGoal} />
               <PlanResultView result={result} unit={unit} />
               {result.solver_status === "optimal" && (
                 <div className="flex flex-wrap justify-end gap-2">

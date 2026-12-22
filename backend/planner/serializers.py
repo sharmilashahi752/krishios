@@ -27,6 +27,7 @@ class PlanInputSerializer(serializers.Serializer):
     water_m3 = serializers.FloatField(required=False, allow_null=True, min_value=0)
     labour_days = serializers.FloatField(required=False, allow_null=True, min_value=0)
     max_share = serializers.FloatField(required=False, default=1.0, min_value=0.05, max_value=1.0)
+    risk_goal = serializers.ChoiceField(choices=["profit", "balanced", "safe"], required=False, default="profit")
     crops = CropChoiceSerializer(many=True, required=False)
 
     def validate(self, attrs):

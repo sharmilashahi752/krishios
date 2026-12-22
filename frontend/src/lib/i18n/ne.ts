@@ -836,6 +836,21 @@ export const ne = {
   "Near harvest": "टिप्ने बेला नजिक",
   "Total for the next {n} days. Split it over two or three waterings and check the soil first: if it is still moist a finger deep, wait.": "आउने {n} दिनको जम्मा पानी हो। दुई–तीन पटक गरी लगाउनुहोस् र पहिले माटो जाँच्नुहोस्: औँला गाड्दा ओसिलो छ भने पर्खनुहोस्।",
   "Estimate by the FAO-56 method from the forecast. It does not know how wet your soil is now. Crop figures are from dry regions abroad and have not been checked in Nepal.": "मौसम पूर्वानुमानबाट FAO-56 विधिले गरेको अनुमान हो। अहिले तपाईंको माटो कति ओसिलो छ, यसलाई थाहा हुँदैन। बालीका अङ्क विदेशका सुक्खा ठाउँका हुन्, नेपालमा जाँचिएका छैनन्।",
+  "Find the best plans": "सबैभन्दा राम्रा योजना खोज्नुहोस्",
+  "Enter what you have. KrishiOS uses linear programming to find crop mixes that stay within your land, budget, irrigation, water and labour, and shows three choices: the highest profit, a balanced mix and a safer mix for a bad season.": "तपाईंसँग भएको कुरा लेख्नुहोस्। KrishiOS ले लिनियर प्रोग्रामिङ प्रयोग गरेर तपाईंको जग्गा, बजेट, सिँचाइ, पानी र कामदारभित्र अट्ने बालीका मिश्रण खोज्छ, र तीन विकल्प देखाउँछ: सबैभन्दा बढी नाफा, सन्तुलित मिश्रण र नराम्रो मौसमका लागि सुरक्षित मिश्रण।",
+  "Choose a plan": "योजना छान्नुहोस्",
+  "Highest profit": "सबैभन्दा बढी नाफा",
+  "Balanced": "सन्तुलित",
+  "Safer": "सुरक्षित",
+  "Recommended": "सिफारिस गरिएको",
+  "Most money in a normal season. Can be hit hard if prices fall.": "सामान्य मौसममा सबैभन्दा बढी पैसा। भाउ घटे धेरै घाटा पर्न सक्छ।",
+  "Gives up a little profit to do better in a bad season.": "नराम्रो मौसममा राम्रो गर्न अलिकति नाफा छोड्छ।",
+  "Best result in a bad season. Usually spreads land over more crops.": "नराम्रो मौसममा सबैभन्दा राम्रो नतिजा। प्रायः जग्गा धेरै बालीमा बाँड्छ।",
+  "Plant nothing": "केही नलगाउने",
+  "Same crops as {plan}": "{plan} जस्तै बाली",
+  "Bad season": "नराम्रो मौसम",
+  "Chance of loss": "घाटाको सम्भावना",
+  "“Bad season” is the average profit in the worst 1 of 10 simulated seasons, with prices moving about 20%, yields 15% and costs 8%. These sizes are assumptions, not a forecast.": "“नराम्रो मौसम” भनेको नक्कली रूपमा चलाइएका मौसममध्ये सबैभन्दा खराब १० मा १ को औसत नाफा हो। यसमा भाउ करिब २०%, उत्पादन १५% र लागत ८% सम्म घटबढ हुन्छ भनी मानिएको छ। यी अनुमान हुन्, भविष्यवाणी होइनन्।",
 } as const;
 
 export type Key = keyof typeof ne;

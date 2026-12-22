@@ -13,6 +13,21 @@ cost c_i (NPR/ha), water w_i (m³/ha) and labour l_i (person-days/ha):
 
 SciPy's linprog (HiGHS) minimizes, so we minimize −Z. The result is checked
 against every limit before it is returned.
+
+Financial risk (Rockafellar and Uryasev's CVaR, still a linear programme):
+S simulated seasons give the profit per hectare of each crop in season s,
+P_s,i (random market-wide and crop-specific price shocks, yield shocks and a
+cost shock, as in Krishi Finance). CVaR_10 is the average profit of the worst
+10% of seasons. With extra variables η and u_s ≥ 0:
+
+    CVaR_10 = max  η − 1/(0.1·S) · Σ u_s    with  u_s ≥ η − Σ_i P_s,i·x_i
+
+    risk = "profit"   maximize Z (expected profit only)
+    risk = "balanced" maximize ½·Z + ½·CVaR_10
+    risk = "safe"     maximize CVaR_10 (best result in a bad season)
+
+Spreading land over crops whose prices do not move together raises CVaR, so
+the safer plans mix more crops. The size of the shocks is an assumption.
 """
 from __future__ import annotations
 
@@ -76,9 +91,43 @@ class Result:
     profit: float = 0.0
     usage: dict = field(default_factory=dict)  # resource -> {used, limit, slack, binding, shadow_price}
     checks_passed: bool = False
+    risk: dict = field(default_factory=dict)  # risk goal and simulated profit spread of this plan
 
 
-def optimize(crops: list[CropInput], limits: Limits) -> Result:
+RISK_WEIGHT = {"profit": 1.0, "balanced": 0.5, "safe": 0.0}  # weight on expected profit; the rest on CVaR
+TAIL = 0.10  # "bad season" = worst 10% of simulated seasons
+VOL = {"price": 0.20, "yield": 0.15, "cost": 0.08}  # same defaults as Krishi Finance
+
+
+def simulated_profit_per_ha(crops: list[CropInput], runs: int, seed: int) -> np.ndarray:
+    """runs × crops matrix of profit per hectare in simulated seasons.
+    Half of the price risk is shared by all crops (the market), half is crop-specific."""
+    rng = np.random.default_rng(seed)
+    n = len(crops)
+    rev = np.array([cr.price * cr.yield_kg for cr in crops])
+    cost = np.array([cr.cost for cr in crops])
+    market = rng.normal(0, VOL["price"] * np.sqrt(0.5), size=(runs, 1))
+    own = rng.normal(0, VOL["price"] * np.sqrt(0.5), size=(runs, n))
+    p = np.clip(1 + market + own, 0.05, None)
+    y = np.clip(1 + rng.normal(0, VOL["yield"], size=(runs, n)), 0.0, None)
+    c = np.clip(1 + rng.normal(0, VOL["cost"], size=(runs, 1)), 0.3, None)
+    return rev * p * y - cost * c
+
+
+def risk_summary(crops: list[CropInput], x, runs: int = 4000, seed: int = 7) -> dict:
+    """Profit spread of a plan on fresh simulated seasons (not the ones it was optimized on)."""
+    profit = simulated_profit_per_ha(crops, runs, seed) @ np.asarray(x, dtype=float)
+    tail = np.sort(profit)[: max(1, int(TAIL * runs))]
+    return {
+        "expected_profit": float(profit.mean()),
+        "bad_season_profit": float(tail.mean()),  # average of the worst 10%
+        "p10": float(np.percentile(profit, 10)),
+        "chance_of_loss": float((profit < 0).mean()),
+        "crops_used": int(sum(1 for v in x if v > TOL)),
+    }
+
+
+def optimize(crops: list[CropInput], limits: Limits, risk: str = "profit", scenarios: int = 500) -> Result:
     if not crops:
         return Result("infeasible", "No crops to plan.")
     if limits.land <= 0:
@@ -87,6 +136,8 @@ def optimize(crops: list[CropInput], limits: Limits) -> Result:
         return Result("infeasible", "Budget cannot be negative.")
     if not 0 < limits.max_share <= 1:
         return Result("infeasible", "Maximum share per crop must be between 0 and 100%.")
+    if risk not in RISK_WEIGHT:
+        return Result("error", f"Unknown risk choice '{risk}'.")
 
     n = len(crops)
     c = -np.array([cr.net_per_ha for cr in crops])
@@ -116,6 +167,19 @@ def optimize(crops: list[CropInput], limits: Limits) -> Result:
             return Result("infeasible", f"{cr.name}: minimum area is larger than the allowed maximum.")
         bounds.append((cr.min_area, upper))
 
+    m = A_ub.shape[0]
+    w = RISK_WEIGHT[risk]
+    if w < 1:
+        # Extra variables: eta (free) and u_s >= 0 for each simulated season.
+        S = scenarios
+        P = simulated_profit_per_ha(crops, S, seed=11)
+        c = np.concatenate([-w * np.array([cr.net_per_ha for cr in crops]), [-(1 - w)],
+                            np.full(S, (1 - w) / (TAIL * S))])
+        A_ub = np.vstack([np.hstack([A_ub, np.zeros((m, 1 + S))]),
+                          np.hstack([-P, np.ones((S, 1)), -np.eye(S)])])
+        b_ub = np.concatenate([b_ub, np.zeros(S)])
+        bounds = bounds + [(None, None)] + [(0.0, None)] * S
+
     try:
         res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
     except Exception as exc:  # pragma: no cover - defensive
@@ -126,7 +190,8 @@ def optimize(crops: list[CropInput], limits: Limits) -> Result:
     if res.status != 0:
         return Result("error", f"Solver stopped: {res.message}")
 
-    x = np.where(np.abs(res.x) < TOL, 0.0, res.x)
+    x = np.where(np.abs(res.x[:n]) < TOL, 0.0, res.x[:n])
+    A_ub, b_ub, bounds = A_ub[:m, :n], b_ub[:m], bounds[:n]
     allocations = []
     for cr, area in zip(crops, x):
         revenue = cr.price * cr.yield_kg * area
@@ -149,7 +214,8 @@ def optimize(crops: list[CropInput], limits: Limits) -> Result:
             "limit": float(b_ub[i]),
             "slack": slack,
             "binding": bool(slack <= max(TOL, 1e-7 * abs(b_ub[i]))),
-            # Extra profit (NPR) from one more unit of this resource; 0 if not limiting.
+            # Extra value of one more unit of this resource for the chosen goal (NPR of
+            # expected profit when risk="profit"); 0 if not limiting.
             "shadow_price": float(-marginals[i]) if marginals is not None else None,
         }
 
@@ -163,8 +229,11 @@ def optimize(crops: list[CropInput], limits: Limits) -> Result:
     cost = sum(a.cost for a in allocations)
     msg = "Optimal plan found."
     if revenue - cost <= TOL:
-        msg = "No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing."
+        msg = ("No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing."
+               if risk == "profit" else
+               "Every crop mix loses money in a bad season with these assumptions, so the safest plan is to plant nothing.")
     return Result(
         "optimal", msg, allocations, revenue=float(revenue), cost=float(cost),
         profit=float(revenue - cost), usage=usage, checks_passed=True,
+        risk={"goal": risk, **risk_summary(crops, x)},
     )

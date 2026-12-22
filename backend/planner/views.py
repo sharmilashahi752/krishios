@@ -32,6 +32,18 @@ class PlanViewSet(OrgScopedViewSet):
         return farm, data, items, result
 
     @action(detail=False, methods=["post"])
+    def options(self, request):
+        """The same limits solved three ways: highest profit, balanced and safer."""
+        s = PlanInputSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        data = dict(s.validated_data)
+        farm = data.pop("farm")
+        require_role(request.user, farm.organization_id, EDITORS)
+        items = services.build_inputs(farm, data["season"], data.pop("crops"))
+        results = services.options(items, data, services.irrigated_area(farm))
+        return Response({goal: services.result_to_dict(items, r) for goal, r in results.items()})
+
+    @action(detail=False, methods=["post"])
     def preview(self, request):
         _, _, items, result = self._solve(request)
         return Response(services.result_to_dict(items, result))

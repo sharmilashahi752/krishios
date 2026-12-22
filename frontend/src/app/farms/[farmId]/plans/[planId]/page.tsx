@@ -2,6 +2,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { GOAL_LABEL } from "@/components/planner/PlanOptions";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Badge, Button, Card, Label, Loading, Modal, PageHeader, Select, TextLink } from "@/components/ui";
 import { del, post } from "@/lib/api";
@@ -28,6 +29,7 @@ export default function PlanDetail() {
     plan.water_m3 != null && tr(", water {n}", { n: tr("{n} m³", { n: num(plan.water_m3) }) }),
     plan.labour_days != null && tr(", labour {n}", { n: tr("{n} person-days", { n: num(plan.labour_days) }) }),
     plan.max_share < 1 && tr(", max {n}% per crop", { n: Math.round(plan.max_share * 100) }),
+    plan.risk_goal && plan.risk_goal !== "profit" && `, ${tr(GOAL_LABEL[plan.risk_goal])}`,
   ]
     .filter(Boolean)
     .join("");

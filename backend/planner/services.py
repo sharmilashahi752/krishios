@@ -75,7 +75,16 @@ def run(items, limits: dict, irrigated_land=None):
             labour=limits.get("labour_days"), max_share=limits.get("max_share", 1.0),
             irrigated_land=irrigated_land,
         ),
+        risk=limits.get("risk_goal", "profit"),
     )
+
+
+RISK_GOALS = ("profit", "balanced", "safe")
+
+
+def options(items, limits: dict, irrigated_land=None):
+    """The three plans to choose between: highest profit, balanced and safer."""
+    return {goal: run(items, {**limits, "risk_goal": goal}, irrigated_land) for goal in RISK_GOALS}
 
 
 def result_to_dict(items, result):
@@ -105,6 +114,7 @@ def result_to_dict(items, result):
         "expected_profit": result.profit,
         "usage": result.usage,
         "checks_passed": result.checks_passed,
+        "risk": result.risk,
         "items": rows,
     }
 
@@ -114,7 +124,7 @@ def save_plan(farm, user, header: dict, items, result) -> Plan:
     plan = Plan.objects.create(
         farm=farm, created_by=user, solver_status=result.status, solver_message=result.message[:255],
         expected_revenue=result.revenue, expected_cost=result.cost, expected_profit=result.profit,
-        usage=result.usage, **header,
+        usage=result.usage, risk=result.risk, **header,
     )
     by_key = {a.key: a for a in result.allocations}
     for it in items:

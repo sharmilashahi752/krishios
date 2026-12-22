@@ -155,3 +155,18 @@ def test_only_staff_edit_crop_data(farm_setup):
 def test_audit_log_records_changes(farm_setup):
     log = farm_setup["owner"].get(f"/api/organizations/{farm_setup['org']}/audit-log/").data
     assert any(e["action"] == "create" and e["model"] == "Membership" for e in log)
+
+
+def test_three_plan_options_and_saving_the_chosen_one(farm_setup):
+    owner, fid = farm_setup["owner"], farm_setup["farm"]
+    r = owner.post("/api/plans/options/", plan_payload(fid), format="json")
+    assert r.status_code == 200, r.data
+    assert set(r.data) == {"profit", "balanced", "safe"}
+    for goal, d in r.data.items():
+        assert d["solver_status"] == "optimal" and d["checks_passed"] and d["risk"]["goal"] == goal
+        assert 0 <= d["risk"]["chance_of_loss"] <= 1
+    assert r.data["profit"]["expected_profit"] >= r.data["safe"]["expected_profit"] - 1e-6
+    r = owner.post("/api/plans/", plan_payload(fid, risk_goal="safe", name="Safe winter"), format="json")
+    assert r.status_code == 201, r.data
+    assert r.data["risk_goal"] == "safe" and r.data["risk"]["goal"] == "safe"
+    assert farm_setup["worker"].post("/api/plans/options/", plan_payload(fid), format="json").status_code == 403

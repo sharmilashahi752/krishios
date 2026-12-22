@@ -106,7 +106,7 @@ export function PlanResultView({ result, unit }: { result: PlanResult; unit: str
                 <div className="mt-1 h-2 rounded-full bg-stone-100">
                   <div className={cx("h-2 rounded-full", u.binding ? "bg-amber-500" : "bg-brand-500")} style={{ width: `${pct}%` }} />
                 </div>
-                {shadowText(name, u, unit) && <p className="mt-1 text-xs text-stone-500">{shadowText(name, u, unit)}</p>}
+                {(result.risk?.goal ?? "profit") === "profit" && shadowText(name, u, unit) && <p className="mt-1 text-xs text-stone-500">{shadowText(name, u, unit)}</p>}
               </div>
             );
           })}

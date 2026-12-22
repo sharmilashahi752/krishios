@@ -91,11 +91,25 @@ export interface PlanResult {
   expected_profit: number;
   usage: Record<string, Usage>;
   checks_passed?: boolean;
+  risk?: PlanRisk;
   items: PlanItem[];
+}
+
+export type RiskGoal = "profit" | "balanced" | "safe";
+
+/** Profit spread of a plan over simulated seasons (backend planner/optimizer.py). */
+export interface PlanRisk {
+  goal: RiskGoal;
+  expected_profit: number;
+  bad_season_profit: number; // average of the worst 10% of seasons
+  p10: number;
+  chance_of_loss: number;
+  crops_used: number;
 }
 
 export interface Plan extends PlanResult {
   id: number;
+  risk_goal?: RiskGoal;
   farm: number;
   name: string;
   season: string;

@@ -21,6 +21,8 @@ class Plan(models.Model):
     water_m3 = models.FloatField(null=True, blank=True, help_text="Empty = water is not limiting")
     labour_days = models.FloatField(null=True, blank=True, help_text="Empty = labour is not limiting")
     max_share = models.FloatField(default=1.0, help_text="Max fraction of land for any one crop (0–1)")
+    risk_goal = models.CharField(max_length=10, default="profit", choices=[
+        ("profit", "Highest expected profit"), ("balanced", "Balanced"), ("safe", "Safer in a bad season")])
     # Result
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
     solver_status = models.CharField(max_length=20, blank=True)
@@ -29,6 +31,7 @@ class Plan(models.Model):
     expected_cost = models.FloatField(default=0)
     expected_profit = models.FloatField(default=0)
     usage = models.JSONField(default=dict, blank=True)
+    risk = models.JSONField(default=dict, blank=True, help_text="Simulated profit spread of the plan when it was made")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
