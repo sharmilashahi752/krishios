@@ -510,3 +510,66 @@ test("signing out ends the session in every tab", async ({ page, context }) => {
   await page.goto("/farms");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("field records made without internet are sent later, once", async ({ page, context }) => {
+  await login(page, "ram"); // a worker
+  await openFarm(page);
+  const farm = page.url().match(/farms\/\d+/)![0];
+  // The pages and lists are ready after one visit; a page not opened yet is prepared as well.
+  for (const p of ["harvests", "tasks", "activities"]) {
+    await page.goto(`/${farm}/${p}`);
+    await expect(page.locator("table").first()).toBeVisible();
+    if (p !== "tasks") continue;
+    await page.getByRole("combobox").selectOption("done");
+    await expect(page.getByRole("button", { name: "Reopen" }).first()).toBeVisible();
+  }
+  await expect.poll(() => page.evaluate(async (f) => (await Promise.all(["", "/tasks", "/activities", "/harvests"].map((p) => caches.match(`/${f}${p}`)))).every(Boolean), farm)).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload(); // opened again in the field, from the phone's own copy
+  await expect(page.getByText(/No internet\./)).toBeVisible();
+  await page.getByRole("button", { name: "Log activity" }).click();
+  await page.getByLabel("What was done").fill("Weeded without internet");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("1 record is waiting to be sent.")).toBeVisible();
+  await page.goto(`/${farm}/tasks`);
+  await page.getByRole("combobox").selectOption("done");
+  await page.getByRole("button", { name: "Reopen" }).first().click();
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible(); // shown at once
+  await expect(page.getByText("2 records are waiting to be sent.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("2 records are waiting to be sent.")).toBeVisible();
+
+  // The first answer gets lost after the server has saved the record.
+  let lost = 0;
+  await page.route("**/api/activities/", async (r) => {
+    if (r.request().method() === "POST" && !lost++) {
+      await r.fetch();
+      return r.abort();
+    }
+    return r.continue();
+  });
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Send now" }).click();
+  await expect(async () => {
+    const again = page.getByRole("button", { name: "Send now" });
+    if (await again.isVisible()) await again.click();
+    await expect(page.getByText(/waiting to be sent/)).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+  expect(lost).toBe(2);
+  await page.goto(`/${farm}/activities`);
+  await expect(page.getByText("Weeded without internet")).toHaveCount(1);
+});
+
+test("signing out removes the copies kept for the field", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/tasks"));
+  await expect(page.locator("table").first()).toBeVisible();
+  const copies = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("krishios.saved:")).map((k) => localStorage.getItem(k)).join());
+  await expect.poll(copies).not.toBe("");
+  expect(await copies()).not.toMatch(/"[a-z_]*(cost|revenue|npr|profit)[a-z_]*":/);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(await copies()).toBe("");
+});

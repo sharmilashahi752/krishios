@@ -2,6 +2,7 @@
 // The access key lives only in this file's memory. The key that keeps someone signed in is in a
 // cookie that scripts cannot read (backend/accounts/session.py).
 import { td, tr } from "./i18n";
+import { forgetCopies, saveCopy, savedCopy } from "./saved";
 
 // The cookie belongs to one host name, so use the one in the address bar.
 const LOCAL = typeof window !== "undefined" && location.hostname === "127.0.0.1" ? "127.0.0.1" : "localhost";
@@ -16,12 +17,14 @@ let access: string | null = null;
 
 export function signedIn(key: string) {
   access = key;
+  forgetCopies(); // they may be someone else's
   localStorage.removeItem(SIGN_OUT);
   localStorage.setItem(SIGNED_IN, String(Date.now()));
 }
 
 export function forgetSignIn() {
   access = null;
+  forgetCopies();
   localStorage.removeItem(SIGNED_IN);
 }
 
@@ -67,11 +70,30 @@ function formatError(data: unknown): string {
   return String(data);
 }
 
+/** Whether the server answered last time; null means it did, a number is the age of the copy shown. */
+let offline: number | null = null;
+const watchers = new Set<() => void>();
+function setOffline(v: number | null) {
+  if (v === offline) return;
+  offline = v;
+  watchers.forEach((w) => w());
+}
+export const connection = {
+  offlineSince: () => offline,
+  listen: (run: () => void) => {
+    watchers.add(run);
+    return () => void watchers.delete(run);
+  },
+};
+
 /** fetch, but a server that cannot be reached gives a message people understand. */
 async function send(url: string, init: RequestInit) {
   try {
-    return await fetch(url, init);
+    const r = await fetch(url, init);
+    setOffline(null);
+    return r;
   } catch {
+    setOffline(offline ?? 0);
     throw new ApiError(0, tr("KrishiOS could not reach the server. Check your connection and try again."));
   }
 }
@@ -116,12 +138,22 @@ async function authorized(path: string, init: RequestInit = {}) {
   return r;
 }
 
-export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  const r = await authorized(path, {
-    method: options.method ?? "GET",
-    headers: { "Content-Type": "application/json" },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown; key?: string; waitMs?: number } = {}): Promise<T> {
+  const reading = !options.method || options.method === "GET";
+  let r: Response;
+  try {
+    r = await authorized(path, {
+      method: options.method ?? "GET",
+      signal: options.waitMs ? AbortSignal.timeout(options.waitMs) : undefined,
+      headers: { "Content-Type": "application/json", ...(options.key ? { "Idempotency-Key": options.key } : {}) },
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+  } catch (e) {
+    const copy = reading && e instanceof ApiError && e.status === 0 ? savedCopy(path) : null;
+    if (!copy) throw e;
+    setOffline(copy.at);
+    return copy.data as T;
+  }
   if (r.status === 401) {
     forgetSignIn();
     if (typeof window !== "undefined" && !location.pathname.startsWith("/login")) location.href = "/login";
@@ -129,6 +161,7 @@ export async function api<T = unknown>(path: string, options: { method?: string;
   if (r.status === 204) return undefined as T;
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, data);
+  if (reading) saveCopy(path, data);
   return data as T;
 }
 

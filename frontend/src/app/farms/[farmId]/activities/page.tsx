@@ -44,6 +44,7 @@ export default function ActivitiesPage() {
           { name: "description", label: tr("What was done"), type: "textarea", required: true },
           { name: "labour_hours", label: tr("Labour hours"), type: "number" },
         ]}
+        waitLabel={(v) => `${tr("Daily log")}, ${day(String(v.date))}: ${String(v.description).slice(0, 60)}`}
         newValues={() => ({ date: today() })}
         fromForm={(v) => ({ ...v, farm: farm.id, labour_hours: v.labour_hours ?? 0 })}
       />

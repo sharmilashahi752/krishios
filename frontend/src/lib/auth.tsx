@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { api, finishSignOut, isSignedIn, onOtherTab, signedIn, signOut } from "./api";
+import { tr } from "./i18n";
+import { setOwner, waitingCount } from "./offline";
 import type { User } from "./types";
 
 interface AuthState {
@@ -29,7 +31,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      setUser(await api<User>("/auth/me/"));
+      const me = await api<User>("/auth/me/");
+      setUser(me);
+      setOwner(me.id);
     } catch {
       setUser(null);
     }
@@ -71,6 +75,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
+    const n = waitingCount();
+    if (n && !confirm(tr("{n} records are not sent yet. They stay on this phone until you sign in here again. Sign out?", { n }))) return;
     await signOut();
     setUser(null);
     location.href = "/login";

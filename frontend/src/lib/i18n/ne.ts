@@ -1265,6 +1265,17 @@ export const ne = {
   "Rest often means the budget or the labour is used up, or no suitable crop is left for that field. Start dates are a guide, and the figures have not been reviewed by an expert.": "खाली भन्नाले प्रायः बजेट वा श्रम सकिएको, वा त्यो खेतलाई मिल्ने बाली नभएको बुझिन्छ। सुरु मिति अन्दाजी हुन्, र अङ्कहरू विज्ञले जाँचेका छैनन्।",
   "Saved as draft plans. Approve each one when its season comes.": "मस्यौदा योजनाका रूपमा सेभ भयो। सिजन आएपछि एक-एक गरी स्वीकृत गर्नुहोस्।",
   "Save each season as a draft plan": "हरेक सिजनलाई मस्यौदा योजना बनाएर सेभ गर्नुहोस्",
+
+  // ---- Without internet
+  "No internet. You see what was saved on {time}.": "इन्टरनेट छैन। {time} मा सेभ भएको जानकारी देखिँदैछ।",
+  "No internet.": "इन्टरनेट छैन।",
+  "You can still add to the daily log, record harvests and mark tasks.": "तैपनि दैनिक विवरण र टिपाइ थप्न अनि कामको अवस्था फेर्न सक्नुहुन्छ।",
+  "1 record is waiting to be sent.": "१ रेकर्ड पठाउन बाँकी छ।",
+  "{n} records are waiting to be sent.": "{n} रेकर्ड पठाउन बाँकी छन्।",
+  "{n} could not be saved.": "{n} सेभ हुन सकेन।",
+  "Show": "देखाउनुहोस्",
+  "Send now": "अहिले पठाउनुहोस्",
+  "{n} records are not sent yet. They stay on this phone until you sign in here again. Sign out?": "{n} रेकर्ड अझै पठाइएका छैनन्। तपाईं यहाँ फेरि साइन इन नगरुन्जेल ती यही फोनमा रहन्छन्। साइन आउट गर्ने?",
 } as const;
 
 export type Key = keyof typeof ne;

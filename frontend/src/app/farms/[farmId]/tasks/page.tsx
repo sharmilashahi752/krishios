@@ -3,11 +3,12 @@ import { useState } from "react";
 
 import { RecordsSection } from "@/components/RecordsPage";
 import { Status, Button, cx, PageHeader, Select } from "@/components/ui";
-import { orAlert, patch } from "@/lib/api";
+import { orAlert } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { day, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
+import { saveOrWait } from "@/lib/offline";
 import type { Member, Task } from "@/lib/types";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr, type Key } from "@/lib/i18n";
@@ -32,7 +33,7 @@ export default function TasksPage() {
   const isPast = (d: string | null) => !!d && d < today();
 
   async function setStatus(t: Task, status: string) {
-    await orAlert(() => patch(`/tasks/${t.id}/`, { status }));
+    await orAlert(() => saveOrWait("PATCH", `/tasks/${t.id}/`, { status }, `${td(t.title)}: ${tr(STATUS.find((s) => s.value === status)!.label)}`));
     setVersion((v) => v + 1);
   }
 

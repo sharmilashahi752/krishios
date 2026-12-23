@@ -68,6 +68,7 @@ export default function HarvestsPage() {
             { name: "grade", label: tr("Grade"), placeholder: tr("A, B, reject…") },
             { name: "notes", label: tr("Notes") },
           ]}
+          waitLabel={(v) => `${tr("Harvests")}, ${day(String(v.date))}: ${options.find((o) => o.value === v.cycle)?.label ?? ""}, ${kg(Number(v.quantity_kg), 1)}`}
           newValues={() => ({ date: today(), cycle: options[0]?.value })}
           onChange={() => setV((x) => x + 1)}
         />

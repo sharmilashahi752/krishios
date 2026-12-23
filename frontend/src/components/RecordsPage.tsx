@@ -1,10 +1,11 @@
 "use client";
 // List + add/edit/delete for one kind of farm record.
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { del, orAlert, patch, post } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { tr } from "@/lib/i18n";
+import { changesTo, onSent, saveOrWait, useWaiting } from "@/lib/offline";
 
 import { RecordForm, type FieldSpec } from "./RecordForm";
 import { Alert, Button, Card, Loading, Modal, Table, Td } from "./ui";
@@ -30,6 +31,7 @@ export function RecordsSection<T extends { id: number }>({
   actions,
   footer,
   onChange,
+  waitLabel,
 }: {
   title?: string;
   listPath: string;
@@ -45,8 +47,13 @@ export function RecordsSection<T extends { id: number }>({
   actions?: ReactNode;
   footer?: (rows: T[]) => ReactNode;
   onChange?: () => void;
+  /** Lets a new record wait on the phone when there is no internet, under this name. */
+  waitLabel?: (v: Record<string, unknown>) => string;
 }) {
-  const { data, error, reload } = useFetch<T[]>(listPath);
+  const { data: rows, error, reload } = useFetch<T[]>(listPath);
+  const waiting = useWaiting();
+  const data = rows?.map((r) => ({ ...r, ...changesTo(`${apiPath}${r.id}/`, waiting) })) ?? null;
+  useEffect(() => onSent(reload), [reload]);
   const [editing, setEditing] = useState<T | "new" | null>(null);
   const done = () => {
     setEditing(null);
@@ -95,7 +102,7 @@ export function RecordsSection<T extends { id: number }>({
             <RecordForm
               fields={fields}
               initial={editing === "new" ? newValues() : (toForm ?? ((r) => r as unknown as Record<string, unknown>))(editing)}
-              onSubmit={(v) => (editing === "new" ? post(apiPath, fromForm(v)) : patch(`${apiPath}${editing.id}/`, fromForm(v)))}
+              onSubmit={(v) => (editing === "new" ? (waitLabel ? saveOrWait("POST", apiPath, fromForm(v), waitLabel(v)) : post(apiPath, fromForm(v))) : patch(`${apiPath}${editing.id}/`, fromForm(v)))}
               onDone={done}
             />
             {editing !== "new" && (

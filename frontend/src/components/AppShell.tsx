@@ -9,6 +9,7 @@ import type { Farm } from "@/lib/types";
 import { td, tr, type Key } from "@/lib/i18n";
 
 import { Bell } from "./Bell";
+import { OfflineBar } from "./OfflineBar";
 import { Icon, type IconName } from "./Icon";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo, LogoMark } from "./Logo";
@@ -355,6 +356,7 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
             <LanguageSwitch />
           </div>
         </header>
+        <OfflineBar farmId={farm?.id} />
         <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6">{children}</main>
       </div>
     </div>

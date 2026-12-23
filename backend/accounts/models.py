@@ -69,6 +69,18 @@ class ResetCode(models.Model):
     wrong_tries = models.PositiveSmallIntegerField(default=0)
 
 
+class SentOnce(models.Model):
+    """The number of a record sent from a phone. With a weak signal the answer can get lost
+    after saving; the phone then sends the record again, and it must not be saved twice."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    key = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="record_sent_once")]
+
+
 class AuditLog(models.Model):
     """Records important changes (who changed what, and when)."""
 

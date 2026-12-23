@@ -73,3 +73,19 @@ def test_other_websites_cannot_sign_anyone_in_or_out(farm_setup, settings, origi
     c, _ = browser()
     for url in (REFRESH, OUT):
         assert (c.post(url, **kw).status_code < 300) is ok
+
+
+def test_a_record_sent_twice_is_saved_once(farm_setup):  # noqa: F811
+    from diary.models import Activity
+
+    o, w, farm = farm_setup["owner"], farm_setup["worker"], farm_setup["farm"]
+    body = {"farm": farm, "date": "2026-12-20", "description": "Weeding"}
+    kw = {"format": "json", "headers": {"Idempotency-Key": "abc"}}
+    assert o.post("/api/activities/", {**body, "date": "never"}, **kw).status_code == 400  # refused, so not used up
+    assert [o.post("/api/activities/", body, **kw).status_code for _ in range(3)] == [201, 200, 200]
+    assert w.post("/api/activities/", body, **kw).status_code == 201  # someone else's number
+    assert Activity.objects.count() == 2
+    assert o.post("/api/activities/", body, format="json").status_code == 201
+    r = APIClient().options("/api/activities/", headers={"Origin": "http://localhost:3100", "Access-Control-Request-Method": "POST",
+                                                         "Access-Control-Request-Headers": "idempotency-key"})
+    assert "idempotency-key" in r.headers["access-control-allow-headers"]

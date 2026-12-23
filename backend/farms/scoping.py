@@ -2,8 +2,9 @@
 from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 
-from accounts.models import Membership
+from accounts.models import Membership, SentOnce
 from accounts.permissions import EDITORS, WORKER, audit, changes_since, require_role, snapshot
 
 
@@ -51,6 +52,16 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
         return value
 
     # --- writes --------------------------------------------------------
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        key = request.headers.get("Idempotency-Key", "")
+        if len(key) > 64:
+            raise ValidationError("The Idempotency-Key is too long.")
+        # A refused record rolls this back, so it can be corrected and sent again.
+        if key and not SentOnce.objects.get_or_create(user=request.user, key=key)[1]:
+            return Response({"detail": "Already saved."})
+        return super().create(request, *args, **kwargs)
+
     @transaction.atomic
     def perform_create(self, serializer):
         org_id = self.org_id_from_data(serializer.validated_data)
