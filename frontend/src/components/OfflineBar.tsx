@@ -21,7 +21,7 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
     if (farmId)
       navigator.serviceWorker.ready.then((r) =>
-        r.active?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision"].map((p) => `/farms/${farmId}${p}`)] }),
+        r.active?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision", "/weather"].map((p) => `/farms/${farmId}${p}`)] }),
       );
   }, [farmId]);
 

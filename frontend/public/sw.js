@@ -1,12 +1,17 @@
 // Opens the field pages (daily log, tasks, harvests) when there is no internet.
 // It keeps page shells and scripts only. They hold no farm data: that is in the page's own
 // storage (src/lib/saved.ts) and is removed at sign-out. The API is never touched here.
-const CACHE = "krishios-pages-1";
-const FIELD = /^\/farms(\/\d+(\/(activities|tasks|harvests|vision))?)?\/?$/;
+const CACHE = "krishios-pages-2";
+const FIELD = /^\/farms(\/\d+(\/(activities|tasks|harvests|vision|weather))?)?\/?$/;
 const isPage = (url) => FIELD.test(url.pathname) || url.pathname === "/login";
 const WAIT_MS = 6000; // a very weak signal counts as none
 
-self.addEventListener("install", () => self.skipWaiting());
+const NO_INTERNET = "/offline.html"; // for every other page
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(NO_INTERNET, { cache: "reload" }))));
+});
 self.addEventListener("activate", (e) =>
   e.waitUntil(
     (async () => {
@@ -57,10 +62,19 @@ self.addEventListener("fetch", (e) => {
           if (r.ok) e.waitUntil(keep(url.pathname, r.clone()));
           return r;
         } catch (err) {
-          if (saved) return saved;
+          const other = saved ?? (await caches.match(NO_INTERNET));
+          if (other) return other;
           throw err;
         }
       })(),
+    );
+  } else if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request).catch(async (err) => {
+        const other = await caches.match(NO_INTERNET);
+        if (other) return other;
+        throw err;
+      }),
     );
   }
 });

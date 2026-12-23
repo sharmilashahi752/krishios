@@ -60,7 +60,7 @@ handed out works until its 15 minutes are over. Sign-in requests from another we
 Online, the website and the API must share one domain, as in the Caddyfile.
 
 **Without internet.** In the built website (not `next dev`) a service worker (`frontend/public/sw.js`) keeps the
-farm, tasks, daily log, harvest and disease check pages, and the browser keeps the last copy of their lists without money
+farm, tasks, daily log, harvest, weather and disease check pages, and the browser keeps the last copy of their lists without money
 fields until sign-out. New daily logs, harvests, task updates and leaf photos (in IndexedDB) wait on the phone (`src/lib/offline.ts`) and
 are sent when the server answers again. Each carries its own number, so a record whose answer got lost is not
 saved twice. Sales and everything else need internet, and so does the answer about a leaf. Phones need HTTPS for this.
@@ -321,7 +321,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 32 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 33 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

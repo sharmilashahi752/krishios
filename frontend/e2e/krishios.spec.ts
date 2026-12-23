@@ -640,3 +640,22 @@ test("a page that breaks says so, and the platform admin sees it", async ({ page
   await row.getByRole("button", { name: "Solved" }).click();
   await expect(row).toHaveCount(0);
 });
+
+test("the dashboard and other pages make sense without internet", async ({ page, context }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = page.url().replace(/\/?$/, "");
+  await expect(page.getByText("Total spent")).toBeVisible();
+  await expect.poll(() => page.evaluate(async (u) => !!(await caches.match(new URL(u).pathname + "/weather")) && !!(await caches.match(new URL(u).pathname)), farm)).toBe(true);
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(/No internet\./)).toBeVisible();
+  await expect(page.getByText("Open tasks")).toBeVisible();
+  await expect(page.getByText("Loading…")).toHaveCount(0);
+  await expect(page.getByText("Total spent")).toHaveCount(0); // money is not kept on the phone
+  await page.goto(`${farm}/analytics`);
+  await expect(page.getByText("This page needs internet.")).toBeVisible();
+  await page.getByRole("link", { name: "My farms" }).click();
+  await expect(page.getByText("Kohalpur farm").first()).toBeVisible();
+});
