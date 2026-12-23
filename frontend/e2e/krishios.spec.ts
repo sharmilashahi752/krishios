@@ -16,6 +16,14 @@ async function openFarm(page: Page) {
   await expect(page.getByText(/Namaste/)).toBeVisible();
 }
 
+// The browser rules in next.config.ts must not block anything the pages need.
+let blocked: string[] = [];
+test.beforeEach(({ page }) => {
+  blocked = [];
+  page.on("console", (m) => m.text().includes("Content Security Policy") && blocked.push(m.text()));
+});
+test.afterEach(() => expect(blocked).toEqual([]));
+
 test("wrong password is refused", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Username").fill("sita");
@@ -234,6 +242,7 @@ test("a worker who forgot the password gets a code from the owner", async ({ pag
   const ram = await (await browser.newContext()).newPage();
   await ram.goto("/login");
   await ram.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(ram).toHaveURL(/reset-password/); // both pages have a Username box
   await ram.getByLabel("Username").fill("ram");
   await ram.getByLabel("Code").fill("AAAA-AAAA");
   await ram.getByLabel("New password").fill("Mustang-hill-77");

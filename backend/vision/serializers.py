@@ -6,6 +6,9 @@ from diary.serializers import CycleField, FarmField
 from .models import Disease, Inspection
 
 
+MAX_PIXELS = 64_000_000
+
+
 class DiseaseSerializer(serializers.ModelSerializer):
     crop_name = serializers.CharField(source="crop.name", read_only=True, default=None)
 
@@ -47,6 +50,9 @@ class InspectionSerializer(serializers.ModelSerializer):
     def validate_image(self, f):
         if f.size > 8 * 1024 * 1024:
             raise serializers.ValidationError("Photo must be smaller than 8 MB.")
+        # A small file can unpack to gigabytes and stop the server. Phones make up to 50 megapixels.
+        if f.image.width * f.image.height > MAX_PIXELS:
+            raise serializers.ValidationError("This photo has too many pixels. Choose a smaller size in the camera settings.")
         return f
 
     def validate(self, attrs):

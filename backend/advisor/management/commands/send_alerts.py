@@ -5,7 +5,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from accounts.models import Organization
+from accounts.models import Organization, SentOnce
 from advisor.models import Notification
 from advisor.notify import send_plan_notices, send_signals
 from advisor.signals import collect
@@ -30,4 +30,6 @@ class Command(BaseCommand):
             send_plan_notices(org)
         new = Notification.objects.count() - before
         Notification.objects.filter(created_at__lt=timezone.now() - dt.timedelta(days=KEEP_DAYS)).delete()
+        # A phone sends its waiting records long before this.
+        SentOnce.objects.filter(created_at__lt=timezone.now() - dt.timedelta(days=KEEP_DAYS)).delete()
         self.stdout.write(f"{new} new notifications" + (f", {failed} farms failed" if failed else ""))

@@ -5,7 +5,7 @@ from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action, api_view
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied, Throttled, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,7 +17,7 @@ from billing import services as billing
 from config.throttles import LoginThrottle, SignUpThrottle
 
 from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
-from . import export, password_reset, session
+from . import export, password_reset, session, signin_limit
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
@@ -39,6 +39,8 @@ class LoginView(TokenObtainPairView):
 
     def post(self, request, *args, **kwargs):
         session.check_origin(request)
+        if signin_limit.blocked(request, request.data.get("username", "")):
+            raise Throttled(signin_limit.WAIT_S)
         response = super().post(request, *args, **kwargs)
         return session.set_cookie(response, response.data.pop("refresh"))
 

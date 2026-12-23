@@ -1,5 +1,6 @@
 """Staying signed in with a cookie the page cannot read."""
 import pytest
+from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 
 from .test_api import PW, crops, farm_setup  # noqa: F401
@@ -89,3 +90,32 @@ def test_a_record_sent_twice_is_saved_once(farm_setup):  # noqa: F811
     r = APIClient().options("/api/activities/", headers={"Origin": "http://localhost:3100", "Access-Control-Request-Method": "POST",
                                                          "Access-Control-Request-Headers": "idempotency-key"})
     assert "idempotency-key" in r.headers["access-control-allow-headers"]
+
+
+def test_guessing_a_password_is_stopped_here_and_on_admin(farm_setup, client):  # noqa: F811
+    User.objects.create_superuser("chief", password="right-pass-9")
+    sign_in = lambda pw, name="chief", ip="1.1.1.1": APIClient().post(  # noqa: E731
+        "/api/auth/token/", {"username": name, "password": pw}, format="json", REMOTE_ADDR=ip).status_code
+    assert [sign_in("wrong") for _ in range(9)] == [401] * 9
+    assert sign_in("right-pass-9") == 200  # which clears the count
+    assert [sign_in("wrong", "CHIEF") for _ in range(10)] == [401] * 10
+    assert sign_in("right-pass-9") == 429
+    # The same limit holds on /admin/, and the count is shared.
+    page = client.post("/admin/login/", {"username": "chief", "password": "right-pass-9"}, REMOTE_ADDR="1.1.1.1")
+    assert page.status_code == 200 and "_auth_user_id" not in client.session
+    # The person at another address is not locked out.
+    assert sign_in("right-pass-9", ip="2.2.2.2") == 200
+    assert client.post("/admin/login/", {"username": "chief", "password": "right-pass-9"}, REMOTE_ADDR="2.2.2.2").status_code == 302
+
+
+def test_a_small_file_with_a_huge_picture_is_refused(farm_setup):  # noqa: F811
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    b = io.BytesIO()
+    Image.new("1", (12000, 12000)).save(b, "PNG")
+    assert len(b.getvalue()) < 100_000
+    r = farm_setup["owner"].post("/api/inspections/", {"farm": farm_setup["farm"], "image": SimpleUploadedFile("a.png", b.getvalue())}, format="multipart")
+    assert r.status_code == 400 and "pixels" in str(r.data)

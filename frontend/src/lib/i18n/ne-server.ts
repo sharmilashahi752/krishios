@@ -415,6 +415,7 @@ export const neServer: Record<string, string> = {
   role: ne.Role,
   image: ne.Photo,
   message: "प्रश्न",
+  "This photo has too many pixels. Choose a smaller size in the camera settings.": "यो फोटोमा धेरै पिक्सेल छन्। क्यामेराको सेटिङमा सानो आकार छान्नुहोस्।",
   "Sign in again.": "फेरि साइन इन गर्नुहोस्।",
   "This request came from another website.": "यो अनुरोध अर्को वेबसाइटबाट आएको हो।",
   status: "अवस्था",

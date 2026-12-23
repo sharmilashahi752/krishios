@@ -251,6 +251,16 @@ yet**, because the development computer has no Docker.
 Before real farms pay: Open-Meteo's free service is for non-commercial use only, and a paid Gemini
 key is needed for private farm data and larger limits.
 
+### Security
+
+- After 10 wrong passwords for a username from one address, that pair waits 15 minutes, on the website and on
+  `/admin/` (`accounts/signin_limit.py`). Guessing from very many addresses at once is not stopped by this.
+- The pages may only load from and send to KrishiOS itself (Content-Security-Policy in `next.config.ts`).
+- Photos above 64 megapixels are refused, because a small file can unpack to gigabytes.
+- On 2026-12-23 `npm audit` found nothing. OSV listed Pillow 13.0.0 (a part KrishiOS does not use) and
+  filelock below 4.3.0 (used by PyTorch; needs an account on the same computer). Check again before going online.
+- This was a check by the developers, not by an outside security expert.
+
 ### Backups
 
 `python manage.py backup` writes one ZIP with the database and the uploaded files to `backend/backups`
@@ -274,7 +284,7 @@ cd backend
 pytest
 ```
 
-213 tests: the optimizer against hand-solved problems and 20 random problems;
+215 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
