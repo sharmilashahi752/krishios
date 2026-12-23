@@ -23,6 +23,7 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  env: { BUILD_NUMBER: String(Date.now()) }, // written into the pages at build time; names the offline cache
   async headers() {
     // A browser that kept an old sw.js would keep old pages.
     return [

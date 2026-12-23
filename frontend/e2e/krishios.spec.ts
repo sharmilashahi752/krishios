@@ -647,6 +647,17 @@ test("the dashboard and other pages make sense without internet", async ({ page,
   const farm = page.url().replace(/\/?$/, "");
   await expect(page.getByText("Total spent")).toBeVisible();
   await expect.poll(() => page.evaluate(async (u) => !!(await caches.match(new URL(u).pathname + "/weather")) && !!(await caches.match(new URL(u).pathname)), farm)).toBe(true);
+  // An older version left its files behind; the next version takes over and removes them.
+  const version = await page.evaluate(async () => {
+    await (await caches.open("krishios-pages-old")).put("/x", new Response("x"));
+    const r = await navigator.serviceWorker.getRegistration();
+    await navigator.serviceWorker.register("/sw.js?v=next");
+    return new URL(r!.active!.scriptURL).searchParams.get("v");
+  });
+  expect(version).toMatch(/^\d+$/);
+  await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(["krishios-pages-next"]);
+  await page.reload(); // the page of this build installs its own worker again and gives it the pages
+  await expect.poll(() => page.evaluate(async (u) => [await caches.keys(), !!(await caches.match(new URL(u).pathname + "/weather")), !!(await caches.match(new URL(u).pathname))], farm)).toEqual([[`krishios-pages-${version}`], true, true]);
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page.reload();

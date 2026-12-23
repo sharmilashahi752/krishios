@@ -18,11 +18,14 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
   // Have the field pages ready before they are needed. The dev server's files change under the same name.
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
-    if (farmId)
-      navigator.serviceWorker.ready.then((r) =>
-        r.active?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision", "/weather"].map((p) => `/farms/${farmId}${p}`)] }),
-      );
+    navigator.serviceWorker
+      .register(`/sw.js?v=${process.env.BUILD_NUMBER}`, { updateViaCache: "none" })
+      .then((r) => {
+        // After an update the new worker, not the one it replaces, must get the pages.
+        const worker = r.installing ?? r.waiting ?? r.active;
+        if (farmId) worker?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision", "/weather"].map((p) => `/farms/${farmId}${p}`)] });
+      })
+      .catch(() => {});
   }, [farmId]);
 
   useEffect(() => {

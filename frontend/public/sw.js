@@ -1,7 +1,8 @@
 // Opens the field pages (daily log, tasks, harvests) when there is no internet.
 // It keeps page shells and scripts only. They hold no farm data: that is in the page's own
 // storage (src/lib/saved.ts) and is removed at sign-out. The API is never touched here.
-const CACHE = "krishios-pages-2";
+// Every build has its own cache, and starting a new one deletes the old (see OfflineBar.tsx).
+const CACHE = "krishios-pages-" + new URL(location.href).searchParams.get("v");
 const FIELD = /^\/farms(\/\d+(\/(activities|tasks|harvests|vision|weather))?)?\/?$/;
 const isPage = (url) => FIELD.test(url.pathname) || url.pathname === "/login";
 const WAIT_MS = 6000; // a very weak signal counts as none
