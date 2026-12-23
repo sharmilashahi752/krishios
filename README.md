@@ -47,6 +47,11 @@ Gemini to put them in order, using only those facts and cited guides (`brief.py`
 new alerts, new tasks and plan messages. `python manage.py send_alerts` creates the alerts;
 run it daily.
 
+**Following a sick crop.** After a sick leaf photo, one press adds two tasks: check the plants today and
+take a new photo in 5 days. The advisor asks for that photo if nobody took it, and says when the newest
+photo looks healthy, without calling the crop cured. The farm's own correction of a result counts
+instead of the model's answer. The 5 days are a choice, not from a guide.
+
 **The planner learns from the farm.** For each crop with finished seasons in the last three years, the
 planner shows the farm's own yield, price and cost next to the KrishiOS figure, and can mix them: one
 season counts half, two count two thirds, three count three quarters (`own_figures` in
@@ -234,7 +239,7 @@ cd backend
 pytest
 ```
 
-188 tests: the optimizer against hand-solved problems and 20 random problems;
+190 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -257,7 +262,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 23 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 24 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

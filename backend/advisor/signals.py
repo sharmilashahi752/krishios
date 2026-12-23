@@ -18,6 +18,7 @@ from vision.models import Inspection
 
 LEVELS = ("red", "amber", "green", "blue")
 RECENT_PHOTO_DAYS = 14
+RECHECK_DAYS, FOLLOW_PHOTO_DAYS = 5, 21  # ask for a new photo after 5 days, stop asking after 21
 WATER_MM = 10  # below this in a week, watering is not worth a reminder
 HARVEST_SOON_DAYS, CLOSE_AFTER_DAYS, NEXT_PLAN_DAYS = 7, 14, 30
 UNSOLD_KG = 50
@@ -56,12 +57,46 @@ def _weather(farm, today, sick):
                       crop=i["crop"], mm=i["net_mm"], m3=i["net_m3"], days=i["days"])
 
 
+def photo_results(farm, days):
+    """(crop, disease, day) of recent leaf photos, oldest first: what the farm said it really was,
+    or else a result that is confident or that the farm confirmed."""
+    rows = Inspection.objects.filter(farm=farm, created_at__gte=timezone.now() - dt.timedelta(days=days)).select_related(
+        "disease__crop", "corrected_disease__crop").order_by("created_at", "id")
+    for i in rows:
+        if i.feedback == "wrong":
+            d = i.corrected_disease
+        else:
+            d = i.disease if i.status == "confident" or i.feedback == "correct" else None
+        if d and d.crop:
+            yield d.crop.name, d, timezone.localdate(i.created_at)
+
+
 def sick_crops(farm):
-    """(crop, disease) seen confidently in recent leaf photos and not marked wrong."""
-    rows = Inspection.objects.filter(
-        farm=farm, status="confident", disease__is_healthy=False, disease__crop__isnull=False,
-        created_at__gte=timezone.now() - dt.timedelta(days=RECENT_PHOTO_DAYS)).exclude(feedback="wrong")
-    return sorted(set(rows.values_list("disease__crop__name", "disease__name")))
+    """(crop, disease) seen in recent leaf photos and not marked wrong."""
+    return sorted({(crop, d.name) for crop, d, _ in photo_results(farm, RECENT_PHOTO_DAYS) if not d.is_healthy})
+
+
+def _sick(farm, today, spreading):
+    """One step for each sick crop: check it now, take a new photo after some days, or look at
+    the rest of the field once the newest photo is healthy. One healthy leaf proves little, so
+    that is never told as cured."""
+    seen, healthy = {}, {}
+    for n, (crop, d, day) in enumerate(photo_results(farm, FOLLOW_PHOTO_DAYS)):
+        if d.is_healthy:
+            healthy[crop] = (n, day)
+        else:
+            seen[crop, d.name] = (n, day)
+    for (crop, disease), (n, day) in sorted(seen.items()):
+        p = {"crop": crop, "disease": disease, "date": day}
+        subject = f"{crop}-{disease}"
+        if disease == "Late blight" and crop in spreading:
+            continue
+        if crop in healthy and healthy[crop][0] > n:
+            yield _signal("looks_better", "blue", "/vision", subject, **{**p, "date": healthy[crop][1]})
+        elif day <= today - dt.timedelta(days=RECHECK_DAYS):
+            yield _signal("recheck_photo", "amber", "/vision", subject, task=_due(today), **p)
+        else:
+            yield _signal("disease_found", "amber", "/vision", subject, task=_due(today), crop=crop, disease=disease)
 
 
 def _crops(farm, today):
@@ -126,9 +161,7 @@ def collect(farm):
     sick = sick_crops(farm)
     out = list(_weather(farm, today, sick))
     spreading = {c for s in out if s["code"] == "blight_spreading" for c in s["params"]["crops"]}
-    for crop, disease in sick:
-        if not (disease == "Late blight" and crop in spreading):
-            out.append(_signal("disease_found", "amber", "/vision", f"{crop}-{disease}", task=_due(today), crop=crop, disease=disease))
+    out += _sick(farm, today, spreading)
     for i in farm_summary(farm)["low_stock"]:
         out.append(_signal("low_stock", "amber", "/inventory", str(i["id"]), task=_due(today, 2),
                            item=i["name"], quantity=round(i["quantity"], 1), unit=i["unit"]))

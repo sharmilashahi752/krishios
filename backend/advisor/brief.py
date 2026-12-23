@@ -32,6 +32,8 @@ Rules:
 MEANING = {
     "blight_spreading": "A leaf photo showed late blight on these crops AND the coming days suit its spread.",
     "disease_found": "A recent leaf photo was classified as this disease.",
+    "recheck_photo": "This disease was seen on a leaf photo on this date and no new photo of the crop was taken since.",
+    "looks_better": "This disease was seen earlier, but the newest photo of the crop, on this date, looks healthy. One leaf is not the whole field.",
     "heavy_rain": "Heavy rain is forecast on these dates.", "cold_night": "Cold nights that can damage these crops.",
     "late_blight": "The weather on these dates suits late blight; no sick leaf has been photographed.",
     "heat": "Very hot days that can harm these crops.", "task_in_rain": "This task is due on a rainy day.",
@@ -60,7 +62,7 @@ def available():
 
 
 def _queries(signals, crops):
-    sick = [f"{s['params']['crop']} {s['params']['disease']} control" for s in signals if s["code"] == "disease_found"]
+    sick = [f"{s['params']['crop']} {s['params']['disease']} control" for s in signals if s["code"] in ("disease_found", "recheck_photo")]
     sick += [f"{c} late blight control" for s in signals if s["code"] == "blight_spreading" for c in s["params"]["crops"]]
     return (sick + [f"{c['crop']} care watering fertilizer harvest" for c in crops])[:3]
 

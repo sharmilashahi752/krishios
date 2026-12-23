@@ -2,6 +2,7 @@
 import { useRef, useState, type DragEvent } from "react";
 
 import { ErrorNote } from "@/components/Billing";
+import { FollowUp } from "@/components/FollowUp";
 import { Icon } from "@/components/Icon";
 import { SecondOpinion } from "@/components/SecondOpinion";
 import { ProtectedImage } from "@/components/ProtectedImage";
@@ -35,7 +36,7 @@ function resultTone(i: Inspection) {
   return i.disease_detail?.is_healthy ? "green" : "red";
 }
 
-function ResultView({ i, canEdit, gemini, diseases, onChange }: { i: Inspection; canEdit: boolean; gemini: boolean; diseases: Disease[]; onChange: (i: Inspection | null) => void }) {
+function ResultView({ i, canEdit, gemini, diseases, history, onOpen, onChange }: { i: Inspection; history: Inspection[]; onOpen: (i: Inspection) => void; canEdit: boolean; gemini: boolean; diseases: Disease[]; onChange: (i: Inspection | null) => void }) {
   const d = i.disease_detail;
   const [wrong, setWrong] = useState(false);
   const [corrected, setCorrected] = useState<string>("");
@@ -126,6 +127,8 @@ function ResultView({ i, canEdit, gemini, diseases, onChange }: { i: Inspection;
             <p className="text-xs text-stone-400">{td(d.source)}</p>
           </div>
         )}
+
+        <FollowUp key={i.id} i={i} history={history} diseases={diseases} canEdit={canEdit} onOpen={onOpen} />
 
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-xs text-stone-500">
           {dateTime(i.created_at)} {i.created_by_name && `· ${i.created_by_name}`} {i.model_version && tr("· model {version}", { version: i.model_version })}
@@ -321,7 +324,7 @@ export default function VisionPage() {
 
         <Card title={tr("Result")} icon="vision" className="lg:col-span-3">
           {result ? (
-            <ResultView i={result} canEdit={canEdit} gemini={status?.second_opinion ?? false} diseases={diseases ?? []} onChange={(r) => (setResult(r), reload())} />
+            <ResultView i={result} canEdit={canEdit} gemini={status?.second_opinion ?? false} diseases={diseases ?? []} history={history ?? []} onOpen={setOpen} onChange={(r) => (setResult(r), reload())} />
           ) : (
             <div className="flex h-full min-h-60 flex-col items-center justify-center text-center text-sm text-stone-500">
               <Icon name="leaf" className="mb-2 h-8 w-8 text-stone-300" />
@@ -366,10 +369,13 @@ export default function VisionPage() {
       <Modal open={open !== null} onClose={() => setOpen(null)} title={tr("Inspection")} wide>
         {open && (
           <ResultView
+            key={open.id}
             i={open}
             canEdit={canEdit}
             gemini={status?.second_opinion ?? false}
             diseases={diseases ?? []}
+            history={history ?? []}
+            onOpen={setOpen}
             onChange={(r) => {
               setOpen(r);
               reload();

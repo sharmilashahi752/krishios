@@ -221,3 +221,30 @@ def test_advisor_is_closed_to_others_and_works_without_ai(farm, farm_setup):  # 
     assert hari.post(f"/api/farms/{farm.id}/brief/").status_code == 404
     assert farm_setup["owner"].get(f"/api/farms/{farm.id}/advisor/").data["ai"] is False
     send(farm_setup["owner"], f"/api/farms/{farm.id}/brief/", 400)
+
+
+def test_a_sick_crop_is_followed_until_the_newest_photo_is_healthy(farm, monkeypatch):
+    def taken(i, days_ago):
+        Inspection.objects.filter(id=i.id).update(created_at=timezone.now() - dt.timedelta(days=days_ago))
+
+    def now():
+        return [(s["code"], s["params"]["disease"]) for s in signals.collect(farm) if s["link"] == "/vision"]
+
+    sick = photo(farm, name="Early blight")
+    assert now() == [("disease_found", "Early blight")]
+    taken(sick, 6)
+    assert now() == [("recheck_photo", "Early blight")]
+    healthy = photo(farm, name="Healthy")
+    Disease.objects.filter(name="Healthy").update(is_healthy=True)
+    assert now() == [("looks_better", "Early blight")]
+    taken(healthy, 8)  # a healthy leaf from before the sick one says nothing
+    assert now() == [("recheck_photo", "Early blight")]
+    taken(sick, 22)
+    assert now() == []
+
+
+def test_the_farms_own_correction_counts(farm):
+    right = Disease.objects.create(label="Potato_Leaf roll", crop=Crop.objects.get(name="Potato"), name="Leaf roll")
+    photo(farm, name="Early blight", feedback="wrong", corrected_disease=right)
+    photo(farm, "Tomato", "Leaf mold", status="uncertain", feedback="correct")
+    assert signals.sick_crops(farm) == [("Potato", "Leaf roll"), ("Tomato", "Leaf mold")]

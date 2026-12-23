@@ -439,3 +439,21 @@ test("the planner mixes in what the farm really got in past seasons", async ({ p
   await expect(page.getByRole("button", { name: "Save as draft plan" })).toHaveCount(0);
   await expect(yields).toHaveValue(String(general));
 });
+
+test("a sick leaf is followed up with two tasks", async ({ page }) => {
+  // The photo results are made up here; the tasks are really saved.
+  const open = { "access-control-allow-origin": "*" };
+  const disease = { id: 9001, crop: 1, crop_name: "Tomato", label: "Tomato___Early_blight", name: "Early blight", name_ne: "", is_healthy: false, pathogen: "", symptoms: "", management: "", prevention: "", severity: "medium", source: "" };
+  const photo = (id: number, extra: object) => ({ id, farm: 1, cycle: null, crop: null, crop_name: "Tomato", image_url: `/inspections/${id}/image/`, status: "confident", disease: 9001, disease_detail: disease, predicted_label: disease.label, confidence: 0.99, top_k: [], quality: {}, model_version: "test", notes: "", feedback: "", corrected_disease: null, corrected_disease_name: null, created_by_name: "Sita", created_at: "2026-12-20T00:00:00Z", reasons: [], second_opinion: null, ...extra });
+  await page.route("**/api/inspections/?farm=*", (r) => r.fulfill({ headers: open, json: [photo(2, {}), photo(1, { created_at: "2026-12-10T00:00:00Z", disease_detail: { ...disease, id: 9002, name: "Healthy leaf", is_healthy: true } })] }));
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/vision"));
+  await page.getByRole("button", { name: /Early blight/ }).click();
+  await expect(page.getByText("Other photos of this crop")).toBeVisible();
+  await page.getByRole("button", { name: "Add both to my tasks" }).click();
+  await expect(page.getByText("In your tasks")).toBeVisible();
+  await page.goto(page.url().replace("/vision", "/tasks"));
+  await expect(page.getByText("Check Tomato for Early blight").first()).toBeVisible();
+  await expect(page.getByText("Take a new photo of the Tomato").first()).toBeVisible();
+});

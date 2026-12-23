@@ -1225,6 +1225,15 @@ export const ne = {
   "Your farm: {value} (1 season)": "तपाईंको फार्म: {value} (१ सिजन)",
   "Your farm: {value} ({n} seasons)": "तपाईंको फार्म: {value} ({n} सिजन)",
   "Very different. Check your records.": "धेरै फरक छ। आफ्नो रेकर्ड जाँच्नुहोस्।",
+
+  // ---- Following a sick crop
+  "{disease} was seen on the {crop} on {date}. Take a new photo to see if it is spreading.": "{date} मा {crop}मा {disease} देखिएको थियो। फैलिँदैछ कि भनेर नयाँ फोटो खिच्नुहोस्।",
+  "The newest {crop} photo ({date}) looks healthy after {disease}. Look at the rest of the field too.": "{disease} देखिएपछिको {crop}को नयाँ फोटो ({date}) स्वस्थ देखिन्छ। बाँकी खेत पनि हेर्नुहोस्।",
+  "Take a new photo of the {crop}": "{crop}को नयाँ फोटो खिच्ने",
+  "Follow it until it is better": "ठीक नहुन्जेल हेर्दै जानुहोस्",
+  "Check the plants today, and take a new photo in {n} days to see if it is spreading.": "आज बोटहरू जाँच्नुहोस्, अनि फैलिँदैछ कि भनेर {n} दिनपछि नयाँ फोटो खिच्नुहोस्।",
+  "Add both to my tasks": "दुवै काममा थप्नुहोस्",
+  "Other photos of this crop": "यो बालीका अरू फोटो",
 } as const;
 
 export type Key = keyof typeof ne;
