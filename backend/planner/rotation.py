@@ -26,6 +26,8 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 from diary.models import CropCycle
 
+from crops.swings import swings
+
 from .optimizer import TOL, Allocation, CropInput, Result, risk_summary
 
 SEASONS = ("spring", "summer", "winter")  # in the order of the calendar year
@@ -199,6 +201,7 @@ def plan(farm, crop_rows, today, *, seasons_ahead=3, rest=2, budget, labour=None
 
 def as_result(items, areas, *, land, budget, labour) -> Result:
     """The shape planner.services.save_plan stores, for areas that are already decided."""
+    measured = swings()
     rows, used = [], {"land": 0.0, "budget": 0.0, "labour": 0.0}
     inputs, x = [], []
     for it in items:
@@ -211,7 +214,7 @@ def as_result(items, areas, *, land, budget, labour) -> Result:
         used["budget"] += cost
         used["labour"] += it["labour_days_per_ha"] * a
         inputs.append(CropInput(str(c.id), c.name, it["price_npr_per_kg"], it["yield_kg_per_ha"], it["cost_npr_per_ha"],
-                                it["water_m3_per_ha"], it["labour_days_per_ha"]))
+                                it["water_m3_per_ha"], it["labour_days_per_ha"], price_vol=measured.get(c.id, {}).get("swing")))
         x.append(a)
     limit = {"land": land, "budget": budget, "labour": labour}
     usage = {k: {"used": used[k], "limit": limit[k], "slack": max(limit[k] - used[k], 0.0),
@@ -219,4 +222,5 @@ def as_result(items, areas, *, land, budget, labour) -> Result:
              for k in used if limit[k] is not None}
     revenue, cost = sum(r.revenue for r in rows), sum(r.cost for r in rows)
     return Result("optimal", "Made together with the seasons after it, with crop rotation.", rows, revenue, cost, revenue - cost,
-                  usage, True, {"goal": "profit", **risk_summary(inputs, x)})
+                  usage, True, {"goal": "profit", **risk_summary(inputs, x),
+                               "price_swings": {it["crop"].name: measured[it["crop"].id] for it in items if it["crop"].id in measured}})

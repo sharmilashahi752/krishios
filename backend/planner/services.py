@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from crops.models import Crop
+from crops.swings import swings
 from diary.models import CropCycle, Task
 
 from .models import Plan, PlanItem
@@ -62,17 +63,25 @@ def build_inputs(farm, season, crop_rows):
     return items
 
 
+def used_swings(items):
+    """The measured price swings behind a result, by crop name, to show and to save with a plan."""
+    found = swings()
+    return {it["crop"].name: found[it["crop"].id] for it in items if it["crop"].id in found}
+
+
 def run(items, limits: dict, irrigated_land=None):
+    measured = used_swings(items)
     crops = [
         CropInput(
             key=str(it["crop"].id), name=it["crop"].name, price=it["price_npr_per_kg"],
             yield_kg=it["yield_kg_per_ha"], cost=it["cost_npr_per_ha"], water=it["water_m3_per_ha"],
             labour=it["labour_days_per_ha"], min_area=it["min_area_ha"], max_area=it["max_area_ha"],
             suitable=it["suitable"], needs_irrigation=it["crop"].needs_irrigation,
+            price_vol=measured.get(it["crop"].name, {}).get("swing"),
         )
         for it in items
     ]
-    return optimize(
+    result = optimize(
         crops,
         Limits(
             land=limits["land_ha"], budget=limits["budget_npr"], water=limits.get("water_m3"),
@@ -81,6 +90,9 @@ def run(items, limits: dict, irrigated_land=None):
         ),
         risk=limits.get("risk_goal", "profit"),
     )
+    if result.risk:
+        result.risk["price_swings"] = measured
+    return result
 
 
 RISK_GOALS = ("profit", "balanced", "safe")

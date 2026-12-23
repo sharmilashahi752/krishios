@@ -27,7 +27,8 @@ cost shock, as in Krishi Finance). CVaR_10 is the average profit of the worst
     risk = "safe"     maximize CVaR_10 (best result in a bad season)
 
 Spreading land over crops whose prices do not move together raises CVaR, so
-the safer plans mix more crops. The size of the shocks is an assumption.
+the safer plans mix more crops. The size of the price shocks is measured from years of
+Kalimati prices where there are enough (crops/swings.py); the rest is an assumption.
 """
 from __future__ import annotations
 
@@ -52,6 +53,7 @@ class CropInput:
     max_area: float | None = None  # ha; None = no crop-specific cap
     suitable: bool = True
     needs_irrigation: bool = False
+    price_vol: float | None = None  # how much its price moves; None = the assumed size
 
     @property
     def net_per_ha(self) -> float:
@@ -99,6 +101,14 @@ TAIL = 0.10  # "bad season" = worst 10% of simulated seasons
 VOL = {"price": 0.20, "yield": 0.15, "cost": 0.08}  # same defaults as Krishi Finance
 
 
+def price_shocks(rng, sizes, runs: int, change: float = 0.0) -> np.ndarray:
+    """runs × crops matrix that prices are multiplied with. Half of the risk is shared by all crops."""
+    half = np.sqrt(0.5) * np.asarray(sizes, dtype=float)
+    market = rng.normal(0, 1, size=(runs, 1)) * half
+    own = rng.normal(0, 1, size=(runs, len(half))) * half
+    return np.clip(1 + change + market + own, 0.05, None)
+
+
 def simulated_profit_per_ha(crops: list[CropInput], runs: int, seed: int) -> np.ndarray:
     """runs × crops matrix of profit per hectare in simulated seasons.
     Half of the price risk is shared by all crops (the market), half is crop-specific."""
@@ -106,9 +116,7 @@ def simulated_profit_per_ha(crops: list[CropInput], runs: int, seed: int) -> np.
     n = len(crops)
     rev = np.array([cr.price * cr.yield_kg for cr in crops])
     cost = np.array([cr.cost for cr in crops])
-    market = rng.normal(0, VOL["price"] * np.sqrt(0.5), size=(runs, 1))
-    own = rng.normal(0, VOL["price"] * np.sqrt(0.5), size=(runs, n))
-    p = np.clip(1 + market + own, 0.05, None)
+    p = price_shocks(rng, [cr.price_vol or VOL["price"] for cr in crops], runs)
     y = np.clip(1 + rng.normal(0, VOL["yield"], size=(runs, n)), 0.0, None)
     c = np.clip(1 + rng.normal(0, VOL["cost"], size=(runs, 1)), 0.3, None)
     return rev * p * y - cost * c

@@ -9,6 +9,8 @@ from dataclasses import dataclass
 import numpy as np
 from django.db.models import Sum
 
+from .optimizer import VOL, price_shocks
+
 
 @dataclass
 class Line:
@@ -88,10 +90,13 @@ def sensitivity(lines, step=0.2):
 
 
 def monte_carlo(lines, runs=5000, price_vol=0.2, yield_vol=0.15, cost_vol=0.08,
-                price=0.0, yld=0.0, cost=0.0, seed=42):
+                price=0.0, yld=0.0, cost=0.0, seed=42, measured=None):
     """Simulate many seasons. Each run draws a market-wide price shock plus a
     crop-specific one, a yield shock per crop and a cost shock, around the
-    chosen scenario. Returns the profit distribution."""
+    chosen scenario. Returns the profit distribution.
+
+    `measured` (crops/swings.py) replaces the assumed price swing of a crop. A calm or volatile
+    market makes a measured swing smaller or larger in the same proportion."""
     if not lines:
         return None
     rng = np.random.default_rng(seed)
@@ -100,10 +105,8 @@ def monte_carlo(lines, runs=5000, price_vol=0.2, yield_vol=0.15, cost_vol=0.08,
     rev = np.array([l.revenue for l in lines])
     cst = np.array([l.cost for l in lines])
 
-    # Half of price risk is shared by all crops (market), half is crop-specific.
-    market = rng.normal(0, price_vol * np.sqrt(0.5), size=(runs, 1))
-    own = rng.normal(0, price_vol * np.sqrt(0.5), size=(runs, n))
-    p_mult = np.clip(1 + price + market + own, 0.05, None)
+    known = {l.crop: measured[l.crop_id] for l in lines if l.crop_id in (measured or {})}
+    p_mult = price_shocks(rng, [known[l.crop]["swing"] * price_vol / VOL["price"] if l.crop in known else price_vol for l in lines], runs, price)
     y_mult = np.clip(1 + yld + rng.normal(0, yield_vol, size=(runs, n)), 0.0, None)
     c_mult = np.clip(1 + cost + rng.normal(0, cost_vol, size=(runs, 1)), 0.3, None)
 
@@ -124,7 +127,8 @@ def monte_carlo(lines, runs=5000, price_vol=0.2, yield_vol=0.15, cost_vol=0.08,
             {"from": float(edges[i]), "to": float(edges[i + 1]), "count": int(counts[i])}
             for i in range(len(counts))
         ],
-        "assumptions": {"price_volatility": price_vol, "yield_volatility": yield_vol, "cost_volatility": cost_vol},
+        "assumptions": {"price_volatility": price_vol, "yield_volatility": yield_vol, "cost_volatility": cost_vol,
+                        "price_swings": known},
     }
 
 

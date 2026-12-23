@@ -30,6 +30,12 @@ without a key. Its free service is **for non-commercial use only** and must be
 credited; a paid KrishiOS needs a paid plan or another source. Only the position of
 the district headquarters is sent.
 
+**Price swings.** The planner's risk figures assume that prices move about 20%. With at least three years to compare
+in the saved Kalimati prices, a crop's own swing is measured instead (`backend/crops/swings.py`): how far a month's
+price was from the same month a year before. Older prices can be loaded with
+`python manage.py load_price_history <file.csv>`; none are included. Open Data Nepal has 2013 to 2023 under CC BY 4.0
+according to its website (opendatanepal.com, "Kalimati Tarkari Dataset"), so its name must be shown when it is used.
+
 **Market prices.** Daily Kalimati wholesale prices for the planned crops, by variety,
 next to the farm's own break-even and last sale price (owners and managers only). The
 market's public address gives only the current day, so KrishiOS saves each day it sees
@@ -287,7 +293,7 @@ cd backend
 pytest
 ```
 
-216 tests: the optimizer against hand-solved problems and 20 random problems;
+219 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics

@@ -114,3 +114,81 @@ def test_copilot_answers_price_offline(farm_setup, monkeypatch):
     assert r.status_code in (200, 201), r.data
     text = Conversation.objects.get(id=conv["id"]).messages.order_by("-id").first().content
     assert "Cabbage: Rs 21.67" in text and "Tomato" not in text
+
+
+def history(path, years=range(2016, 2021)):
+    """Tomato goes 35% up one year and back down the next; cabbage rises 5% every year; both have a
+    strong season. Potato has one year only."""
+    lines = ["Commodity,Date,Unit,Minimum,Maximum,Average"]
+    for y in years:
+        for m in range(1, 13):
+            season = 1.8 if m in (7, 8, 9) else 1
+            for d in range(1, 11):
+                day = f"{y}-{m:02}-{d:02}"
+                tomato, cabbage = 40 * season * (1.35 if y % 2 else 1), 20 * season * 1.05 ** (y - 2016)
+                lines.append(f"Tomato Small(Local),{day},KG,Rs {tomato - 5:.2f},Rs {tomato + 5:.2f},Rs {tomato:.2f}")
+                lines.append(f"Cabbage(Local),{day},Kg,{cabbage - 5:.2f},{cabbage + 5:.2f},{cabbage:.2f}")
+                lines.append(f"Sweet Potato,{day},KG,50,60,55")
+                if y == 2016:
+                    lines.append(f"Potato White,{day},KG,30,40,35")
+    lines += ["Cabbage(Local),not a date,KG,1,2,1.5", "Cabbage(Local),2016-02-20,KG,30,20,25", "Cabbage(Local),2016-02-21,Doz,30,40,35"]
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def test_price_swings_are_measured_from_loaded_history(crops, tmp_path, capsys):  # noqa: F811
+    import math
+
+    from crops.swings import swings
+
+    assert swings() == {}
+    call_command("load_price_history", str(history(tmp_path / "p.csv")))
+    out = capsys.readouterr().out
+    assert "2 rows left out" in out and "1320 prices added" in out
+    found = {Crop.objects.get(id=k).name: v for k, v in swings().items()}
+    assert set(found) == {"Tomato", "Cabbage"}  # one year of potato says nothing
+    assert found["Tomato"]["swing"] == pytest.approx(math.log(1.35), abs=0.01)
+    assert found["Tomato"] | {"swing": 0} == {"swing": 0, "years": 4, "from": 2017, "to": 2020}
+    assert found["Cabbage"]["swing"] == 0.05  # neither the season nor the steady rise is a risk
+    call_command("load_price_history", str(tmp_path / "p.csv"))
+    assert "0 prices added" in capsys.readouterr().out
+    (tmp_path / "bad.csv").write_text("a,b\n1,2")
+    with pytest.raises(CommandError, match="no column"):
+        call_command("load_price_history", str(tmp_path / "bad.csv"))
+
+
+def test_measured_swings_change_the_risk_but_not_the_expected_figures(farm_setup, tmp_path):  # noqa: F811
+    o, farm = farm_setup["owner"], farm_setup["farm"]
+    tomato, cabbage = Crop.objects.get(name="Tomato"), Crop.objects.get(name="Cabbage")
+    body = lambda c: {"farm": farm, "name": "P", "season": c.seasons[0], "start_date": "2027-02-01", "land_ha": 0.5,  # noqa: E731
+                      "budget_npr": 500000, "crops": [{"crop": c.id}]}
+    preview = lambda c: o.post("/api/plans/preview/", body(c), format="json").data  # noqa: E731
+    before = {c.name: preview(c) for c in (tomato, cabbage)}
+    call_command("load_price_history", str(history(tmp_path / "p.csv")))
+    after = {c.name: preview(c) for c in (tomato, cabbage)}
+    pick = lambda d: d["options"]["profit"] if "options" in d else d  # noqa: E731
+    for name in before:
+        b, a = pick(before[name]), pick(after[name])
+        assert b["risk"]["price_swings"] == {} and set(a["risk"]["price_swings"]) == {name}
+        assert a["expected_profit"] == b["expected_profit"] > 0
+    assert pick(after["Tomato"])["risk"]["bad_season_profit"] < pick(before["Tomato"])["risk"]["bad_season_profit"]
+    assert pick(after["Cabbage"])["risk"]["bad_season_profit"] > pick(before["Cabbage"])["risk"]["bad_season_profit"]
+
+
+def test_a_crop_without_history_gets_the_same_seasons_as_before():
+    import numpy as np
+
+    from planner.finance import Line, monte_carlo
+    from planner.optimizer import CropInput, risk_summary
+
+    lines = [Line(1, "A", 1, 30, 20000, 300000), Line(2, "B", 1, 20, 25000, 250000)]
+    assumed = monte_carlo(lines)
+    same = monte_carlo(lines, measured={1: {"swing": 0.2}, 9: {"swing": 0.7}})
+    assert {k: v for k, v in same.items() if k != "assumptions"} == {k: v for k, v in assumed.items() if k != "assumptions"}
+    assert monte_carlo(lines, measured={1: {"swing": 0.5}})["p10"] < assumed["p10"]
+    crop = [CropInput("1", "A", 30, 20000, 300000, 0, 0)]
+    # The figure of the version before measured swings, so that saved plans can still be compared.
+    rng = np.random.default_rng(7)
+    p = np.clip(1 + rng.normal(0, 0.2 * np.sqrt(0.5), (4000, 1)) + rng.normal(0, 0.2 * np.sqrt(0.5), (4000, 1)), 0.05, None)
+    y, c = np.clip(1 + rng.normal(0, 0.15, (4000, 1)), 0, None), np.clip(1 + rng.normal(0, 0.08, (4000, 1)), 0.3, None)
+    assert risk_summary(crop, [1])["expected_profit"] == pytest.approx(float((600000 * p * y - 300000 * c).mean()))

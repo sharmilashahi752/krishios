@@ -1,4 +1,5 @@
 "use client";
+import { PriceSwings } from "@/components/PriceSwings";
 import { Badge, cx } from "@/components/ui";
 import { fromHa, npr, unitName } from "@/lib/format";
 import type { PlanResult, RiskGoal } from "@/lib/types";
@@ -87,7 +88,8 @@ export function PlanOptions({ options, goal, unit, onPick }: {
         })}
       </div>
       <p className="mt-2 text-xs text-stone-500">
-        {tr("“Bad season” is the average profit in the worst 1 of 10 simulated seasons, with prices moving about 20%, yields 15% and costs 8%. These sizes are assumptions, not a forecast.")}
+        {tr("“Bad season” is the average profit in the worst 1 of 10 simulated seasons, with prices moving about 20%, yields 15% and costs 8%. These sizes are assumptions, not a forecast.")}{" "}
+        <PriceSwings swings={Object.values(options).find((r) => r?.risk)?.risk?.price_swings} />
       </p>
     </div>
   );

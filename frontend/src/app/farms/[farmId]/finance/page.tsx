@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { axis, C, grid, moneyAxis, tooltip } from "@/components/charts";
+import { PriceSwings, type Swings } from "@/components/PriceSwings";
 import { Alert, Badge, Button, Card, cx, Loading, PageHeader, Segmented, Select, Stat, Table, Td, TextLink } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
@@ -30,6 +31,7 @@ interface MonteCarlo {
   expected_shortfall_5: number;
   prob_loss: number;
   histogram: { from: number; to: number; count: number }[];
+  assumptions: { price_swings: Swings };
 }
 
 interface Finance {
@@ -250,7 +252,8 @@ function FinanceInner() {
                     </ResponsiveContainer>
                   </div>
                   <p className="mt-2 text-xs text-stone-500">
-                    {tr("Each run draws random changes in market price (shared and per crop), yield and cost around your scenario. In the worst 5% of seasons the average result is {amount}.", { amount: npr(mc.expected_shortfall_5) })}
+                    {tr("Each run draws random changes in market price (shared and per crop), yield and cost around your scenario. In the worst 5% of seasons the average result is {amount}.", { amount: npr(mc.expected_shortfall_5) })}{" "}
+                    <PriceSwings swings={mc.assumptions.price_swings} />
                   </p>
                 </>
               )}

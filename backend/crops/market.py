@@ -36,6 +36,12 @@ def is_import(commodity: str) -> bool:
     return "indian" in commodity.casefold()
 
 
+def crop_matchers():
+    """[(crop, pattern)] to find the market's names of our crops. The name must start with the
+    crop's, so "Sweet Potato" and "Tree Tomato" stay out."""
+    return [(c, re.compile(rf"{re.escape(KALIMATI_NAMES.get(c.name, c.name))}\b", re.I)) for c in Crop.objects.filter(active=True)]
+
+
 def refresh() -> int:
     """Download today's list and save the rows for our crops. Returns how many.
     Raises OSError, or ValueError when the reply is not what we expect."""
@@ -47,9 +53,7 @@ def refresh() -> int:
     except (KeyError, TypeError, AttributeError) as e:
         raise ValueError(f"Unexpected reply from the market: {e!r}") from e
     saved = 0
-    for crop in Crop.objects.filter(active=True):
-        # Must start with the name, so "Sweet Potato" and "Tree Tomato" stay out.
-        own = re.compile(rf"{re.escape(KALIMATI_NAMES.get(crop.name, crop.name))}\b", re.I)
+    for crop, own in crop_matchers():
         for name, unit, low, high, avg in listed:
             if unit == "kg" and own.match(name) and 0 < low <= avg <= high:
                 MarketPrice.objects.update_or_create(

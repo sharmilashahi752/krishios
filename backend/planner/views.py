@@ -5,6 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, audit, require_role
+from crops.swings import swings
 from farms.scoping import OrgScopedViewSet
 
 from . import services
@@ -143,6 +144,6 @@ class PlanViewSet(OrgScopedViewSet):
             "monte_carlo": finance.monte_carlo(
                 lines, runs=int(f("runs", 5000, 200, 20000)),
                 price_vol=f("price_volatility", 0.2, 0, 1), yield_vol=f("yield_volatility", 0.15, 0, 1),
-                cost_vol=f("cost_volatility", 0.08, 0, 1), price=price, yld=yld, cost=cost,
+                cost_vol=f("cost_volatility", 0.08, 0, 1), price=price, yld=yld, cost=cost, measured=swings(),
             ),
         })
