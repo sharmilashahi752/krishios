@@ -3,7 +3,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from accounts.views import MeView, OrganizationViewSet, RegisterView
+from accounts.views import ChangePasswordView, InvitationViewSet, MeView, OrganizationViewSet, RegisterView
 from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
@@ -19,6 +19,7 @@ from accounts.views import platform_stats
 
 router = DefaultRouter()
 router.register("organizations", OrganizationViewSet, basename="organization")
+router.register("invitations", InvitationViewSet, basename="invitation")
 router.register("farms", FarmViewSet)
 router.register("fields", FieldViewSet)
 router.register("crops", CropViewSet)
@@ -47,6 +48,7 @@ urlpatterns = [
     path("api/auth/token/", TokenObtainPairView.as_view()),
     path("api/auth/token/refresh/", TokenRefreshView.as_view()),
     path("api/auth/me/", MeView.as_view()),
+    path("api/auth/password/", ChangePasswordView.as_view()),
     path("api/land-units/", land_units),
     path("api/dashboard/", dashboard),
     path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),

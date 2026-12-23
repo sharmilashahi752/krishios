@@ -1,5 +1,7 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 from crops.models import Crop
 from diary.models import CropCycle
@@ -66,3 +68,10 @@ class Inspection(models.Model):
 
     def __str__(self):
         return f"Inspection {self.pk} ({self.predicted_label or self.status})"
+
+
+@receiver(post_delete, sender=Inspection)
+def delete_file(instance, **kwargs):
+    """Also runs when the whole farm or business is deleted, so no private file stays behind."""
+    if instance.image:
+        transaction.on_commit(lambda: instance.image.storage.delete(instance.image.name))

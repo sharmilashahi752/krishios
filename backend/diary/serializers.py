@@ -11,6 +11,7 @@ from farms.models import Farm, Field
 from farms.serializers import OrgOwnedPrimaryKeyField
 
 from accounts.models import Membership
+from accounts.permissions import org_ids_for
 from .loans import loan_status, overpaid
 from .models import (
     Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task,
@@ -119,10 +120,18 @@ class CropCycleSerializer(HideMoneyMixin, SameFarmMixin, serializers.ModelSerial
         return obj.plan_item.plan_id if obj.plan_item_id else None
 
 
+class ColleagueField(serializers.PrimaryKeyRelatedField):
+    """A person from one of the user's businesses. Anyone else looks like they do not exist."""
+
+    def get_queryset(self):
+        orgs = org_ids_for(self.context["request"].user)
+        return super().get_queryset().filter(memberships__organization_id__in=orgs).distinct()
+
+
 class TaskSerializer(SameFarmMixin, serializers.ModelSerializer):
     farm = FarmField()
     cycle = CycleField(required=False, allow_null=True)
-    assigned_to = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False, allow_null=True)
+    assigned_to = ColleagueField(queryset=User.objects.all(), required=False, allow_null=True)
     assigned_to_name = serializers.CharField(source="assigned_to.username", read_only=True, default=None)
     crop_name = serializers.CharField(source="cycle.crop.name", read_only=True, default=None)
 

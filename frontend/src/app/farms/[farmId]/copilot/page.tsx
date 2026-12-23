@@ -114,7 +114,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
 
 export default function CopilotPage() {
   const { farm, canEdit } = useFarm();
-  const { data: status } = useFetch<CopilotStatus>("/copilot/status/");
+  const { data: status } = useFetch<CopilotStatus>(`/copilot/status/?farm=${farm.id}`);
   const { data: convs, reload } = useFetch<Conversation[]>(`/conversations/?farm=${farm.id}`);
   const [active, setActive] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);

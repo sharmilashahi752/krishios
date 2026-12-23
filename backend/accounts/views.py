@@ -3,17 +3,19 @@ from django.db import transaction
 from django.db.models import Count
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action, api_view
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import AuditLog, Membership, Organization
+from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
     AuditLogSerializer,
+    ChangePasswordSerializer,
+    InvitationSerializer,
     MembershipSerializer,
     OrganizationSerializer,
     RegisterSerializer,
@@ -49,7 +51,62 @@ class MeView(generics.RetrieveAPIView):
         data["memberships"] = MembershipSerializer(
             request.user.memberships.select_related("organization"), many=True
         ).data
+        # True while the password is still the one a farm owner chose for them.
+        data["needs_own_password"] = FirstPassword.objects.filter(user=request.user).exists()
         return Response(data)
+
+
+class ChangePasswordView(APIView):
+    """Change your own password. Every other device is signed out."""
+
+    def post(self, request):
+        s = ChangePasswordSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        with transaction.atomic():
+            request.user.set_password(s.validated_data["new_password"])
+            request.user.save(update_fields=["password"])
+            FirstPassword.objects.filter(user=request.user).delete()
+        refresh = RefreshToken.for_user(request.user)
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
+
+
+def end_membership(membership):
+    """Take someone out of a business. Work still assigned to them goes back to everyone."""
+    from diary.models import Task
+
+    Task.objects.filter(farm__organization_id=membership.organization_id, assigned_to_id=membership.user_id).exclude(
+        status=Task.Status.DONE).update(assigned_to=None)
+    membership.delete()
+
+
+class InvitationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Invitations sent to the signed-in person. Nobody else can see or answer them."""
+
+    serializer_class = InvitationSerializer
+
+    def get_queryset(self):
+        return Invitation.objects.filter(user=self.request.user).select_related("organization", "user", "invited_by")
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def accept(self, request, pk=None):
+        inv = self.get_object()
+        if FirstPassword.objects.filter(user=request.user).exists():
+            # The owner who chose this password could sign in and see the other business.
+            raise ValidationError({"detail": "Choose your own password first. Your farm owner knows the current one."})
+        membership, _ = Membership.objects.get_or_create(
+            user=request.user, organization=inv.organization, defaults={"role": inv.role})
+        audit(request.user, inv.organization_id, "create", membership, f"{request.user.username} joined as {membership.role}")
+        inv.delete()
+        return Response(MembershipSerializer(membership).data)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def decline(self, request, pk=None):
+        inv = self.get_object()
+        audit(request.user, inv.organization_id, "delete", inv, f"{request.user.username} declined the invitation")
+        inv.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class OrganizationViewSet(
@@ -61,14 +118,22 @@ class OrganizationViewSet(
     def get_queryset(self):
         return Organization.objects.filter(id__in=org_ids_for(self.request.user)).order_by("name")
 
+    def locked(self):
+        """The business, locked so that two owners leaving at once cannot leave it without one."""
+        return Organization.objects.select_for_update().get(pk=self.get_object().pk)
+
     @transaction.atomic
     def perform_create(self, serializer):
         org = serializer.save()
         Membership.objects.create(user=self.request.user, organization=org, role=OWNER)
+        audit(self.request.user, org.id, "create", org, org.name)
 
     def perform_update(self, serializer):
         require_role(self.request.user, serializer.instance.id, {OWNER})
-        serializer.save()
+        old = serializer.instance.name
+        org = serializer.save()
+        if org.name != old:
+            audit(self.request.user, org.id, "update", org, f"Renamed from {old} to {org.name}")
 
     @action(detail=True, methods=["get", "post"])
     def members(self, request, pk=None):
@@ -83,22 +148,56 @@ class OrganizationViewSet(
         s.is_valid(raise_exception=True)
         d = s.validated_data
         with transaction.atomic():
-            user = d["user"] or User.objects.create_user(
+            if d["user"]:  # they have their own account, so joining is their decision
+                inv = Invitation.objects.create(user=d["user"], organization=org, role=d["role"], invited_by=request.user)
+                audit(request.user, org.id, "create", inv, f"Invited {d['user'].username} as {inv.role}")
+                return Response({"invited": True, **InvitationSerializer(inv).data}, status=status.HTTP_201_CREATED)
+            user = User.objects.create_user(
                 username=d["username"], password=d["password"], first_name=d.get("first_name", ""))
+            FirstPassword.objects.create(user=user)
             membership = Membership.objects.create(user=user, organization=org, role=d["role"])
-        audit(request.user, org.id, "create", membership, f"Added {user.username} as {membership.role}")
-        return Response(MembershipSerializer(membership).data, status=status.HTTP_201_CREATED)
+            audit(request.user, org.id, "create", membership, f"Added {user.username} as {membership.role}")
+        return Response({"invited": False, **MembershipSerializer(membership).data}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["get"])
+    def invitations(self, request, pk=None):
+        """People this business invited who have not answered yet."""
+        org = self.get_object()
+        require_role(request.user, org.id, EDITORS)
+        return Response(InvitationSerializer(org.invitations.select_related("user", "organization", "invited_by"), many=True).data)
+
+    @action(detail=True, methods=["delete"], url_path=r"invitations/(?P<invitation_id>\d+)")
+    @transaction.atomic
+    def invitation_detail(self, request, pk=None, invitation_id=None):
+        org = self.get_object()
+        require_role(request.user, org.id, {OWNER})
+        inv = generics.get_object_or_404(Invitation, id=invitation_id, organization=org)
+        audit(request.user, org.id, "delete", inv, f"Cancelled the invitation for {inv.user.username}")
+        inv.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def leave(self, request, pk=None):
+        org = self.locked()
+        membership = org.memberships.get(user=request.user)
+        if membership.role == OWNER and not org.memberships.filter(role=OWNER).exclude(user=request.user).exists():
+            raise ValidationError({"detail": "You are the only owner. Make someone else an owner first."})
+        audit(request.user, org.id, "delete", membership, f"{request.user.username} left")
+        end_membership(membership)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["patch", "delete"], url_path=r"members/(?P<member_id>\d+)")
+    @transaction.atomic
     def member_detail(self, request, pk=None, member_id=None):
-        org = self.get_object()
+        org = self.locked()
         require_role(request.user, org.id, {OWNER})
         membership = generics.get_object_or_404(Membership, id=member_id, organization=org)
         if membership.user_id == request.user.id:
             return Response({"detail": "You cannot change your own membership."}, status=400)
         if request.method == "DELETE":
             audit(request.user, org.id, "delete", membership, f"Removed {membership.user.username}")
-            membership.delete()
+            end_membership(membership)
             return Response(status=status.HTTP_204_NO_CONTENT)
         role = request.data.get("role")
         if role not in Membership.Role.values:

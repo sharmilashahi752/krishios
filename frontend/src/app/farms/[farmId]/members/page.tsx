@@ -7,7 +7,7 @@ import { del, orAlert, patch, post } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
-import type { Member } from "@/lib/types";
+import type { Invitation, Member } from "@/lib/types";
 import { dateTime } from "@/lib/format";
 import { td, tr, type Key } from "@/lib/i18n";
 
@@ -31,6 +31,7 @@ export default function MembersPage() {
   const { user } = useAuth();
   const org = farm.organization;
   const { data: members, reload } = useFetch<Member[]>(`/organizations/${org}/members/`);
+  const { data: invited, reload: reloadInvited } = useFetch<Invitation[]>(`/organizations/${org}/invitations/`);
   const { data: log } = useFetch<LogEntry[]>(`/organizations/${org}/audit-log/`);
   const [adding, setAdding] = useState(false);
 
@@ -91,6 +92,32 @@ export default function MembersPage() {
             </Table>
           )}
         </Card>
+        {!!invited?.length && (
+          <Card title={tr("Invited, not answered yet")}>
+            <Table head={[tr("Username"), tr("Role"), ""]}>
+              {invited.map((i) => (
+                <tr key={i.id}>
+                  <Td className="font-medium">{i.username}</Td>
+                  <Td>{td(i.role)}</Td>
+                  <Td className="text-right">
+                    {isOwner && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          await orAlert(() => del(`/organizations/${org}/invitations/${i.id}/`));
+                          reloadInvited();
+                        }}
+                      >
+                        {tr("Cancel invitation")}
+                      </Button>
+                    )}
+                  </Td>
+                </tr>
+              ))}
+            </Table>
+          </Card>
+        )}
         <Card title={tr("Recent changes")}>
           {!log ? (
             <Loading />
@@ -113,7 +140,7 @@ export default function MembersPage() {
         <RecordForm
           fields={[
             { name: "first_name", label: tr("Name") },
-            { name: "username", label: tr("Username"), required: true, hint: tr("If this person already has a KrishiOS account, enter their username.") },
+            { name: "username", label: tr("Username"), required: true, hint: tr("If this person already has a KrishiOS account, enter their username. They join when they accept your invitation.") },
             { name: "password", label: tr("First password"), hint: tr("Only needed for a new account. Share it with them in person.") },
             { name: "role", label: tr("Role"), type: "select", required: true, options: ROLES.map((r) => ({ ...r, label: tr(r.label) })) },
           ]}
@@ -122,6 +149,7 @@ export default function MembersPage() {
           onDone={() => {
             setAdding(false);
             reload();
+            reloadInvited();
           }}
         />
       </Modal>

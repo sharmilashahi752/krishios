@@ -1,5 +1,7 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 
 from accounts.models import Organization
 from farms.models import Farm
@@ -78,3 +80,10 @@ class Message(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+@receiver(post_delete, sender=KnowledgeDocument)
+def delete_file(instance, **kwargs):
+    """Also runs when the whole farm or business is deleted, so no private file stays behind."""
+    if instance.file:
+        transaction.on_commit(lambda: instance.file.storage.delete(instance.file.name))

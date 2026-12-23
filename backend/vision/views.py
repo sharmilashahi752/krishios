@@ -54,7 +54,6 @@ class InspectionViewSet(OrgScopedViewSet):
 
     def perform_destroy(self, instance):
         require_role(self.request.user, instance.farm.organization_id, EDITORS)
-        instance.image.delete(save=False)
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["get"])

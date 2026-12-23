@@ -13,7 +13,7 @@ import { td, tr } from "@/lib/i18n";
 
 export function KnowledgeManager({ organization, canManageShared, searchFarm }: { organization: number | null; canManageShared: boolean; searchFarm?: number }) {
   const [scope, setScope] = useState<"all" | "mine" | "shared">(organization ? "all" : "shared");
-  const { data: docs, reload } = useFetch<KnowledgeDoc[]>(`/knowledge/${scope === "all" ? "" : `?scope=${scope}`}`);
+  const { data: docs, reload } = useFetch<KnowledgeDoc[]>(`/knowledge/?scope=${scope}${organization ? `&organization=${organization}` : ""}`);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"file" | "text">("file");
   const [title, setTitle] = useState("");

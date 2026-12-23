@@ -30,6 +30,36 @@ class Membership(models.Model):
         return f"{self.user} @ {self.organization} ({self.role})"
 
 
+class Invitation(models.Model):
+    """Asks someone who already uses KrishiOS to join another business.
+
+    They become a member only if they accept, so no business can pull a stranger
+    in and read that person's name or email. The row is deleted once answered."""
+
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="invitations")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="invitations")
+    role = models.CharField(max_length=10, choices=Membership.Role.choices, default=Membership.Role.WORKER)
+    invited_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["user", "organization"], name="unique_invitation")]
+
+    def __str__(self):
+        return f"{self.user} invited to {self.organization} ({self.role})"
+
+
+class FirstPassword(models.Model):
+    """Marks an account whose password was chosen by a farm owner, not by its user.
+
+    That owner could sign in as this person, so the person must choose their own
+    password before joining a second business. Deleted when they do."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="first_password")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class AuditLog(models.Model):
     """Records important changes (who changed what, and when)."""
 

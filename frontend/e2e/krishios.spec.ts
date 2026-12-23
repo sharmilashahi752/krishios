@@ -150,3 +150,74 @@ test("sign in says when the server cannot be reached", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText(/could not reach the server/)).toBeVisible();
 });
+
+test("someone with their own farm is invited, joins, and keeps the two businesses apart", async ({ page, browser }) => {
+  // Maya has her own business and farm.
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill("Maya");
+  await page.getByLabel("Farm business name").fill("Maya Nursery");
+  await page.getByLabel("Username").fill("maya");
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "New farm" }).click();
+  await page.getByLabel("Farm name").fill("Maya plot");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Maya plot")).toBeVisible();
+
+  // Sita invites her as a worker.
+  const sita = await (await browser.newContext()).newPage();
+  await login(sita, "sita");
+  await openFarm(sita);
+  await sita.getByRole("link", { name: "People" }).click();
+  await sita.getByRole("button", { name: "Add person" }).click();
+  await sita.getByLabel("Username").fill("maya");
+  await sita.getByRole("button", { name: "Save" }).click();
+  await expect(sita.getByText("Invited, not answered yet")).toBeVisible();
+  await expect(sita.getByText("maya", { exact: true })).toHaveCount(1); // invited, not on the people list
+
+  // Nothing of Sita's is visible until Maya says yes.
+  await page.reload();
+  await expect(page.getByText("Sita invites you to join as worker")).toBeVisible();
+  await expect(page.getByText("Kohalpur farm")).toHaveCount(0);
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page.getByRole("heading", { name: "Sita Vegetable Farm (demo)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Maya Nursery" })).toBeVisible();
+
+  // A worker there, the owner at home.
+  await openFarm(page);
+  await expect(page.getByRole("link", { name: "Expenses" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Switch farm" }).click();
+  await page.getByRole("link", { name: /Maya plot/ }).click();
+  await expect(page.getByRole("link", { name: "Expenses" })).toBeVisible();
+  await expect(page.getByText("Cauliflower")).toHaveCount(0);
+});
+
+test("account page: second business, refusing to leave without an owner, new password", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Farm business name").fill("Bina Farm");
+  await page.getByLabel("Username").fill("bina");
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: "My account" }).click();
+  await page.getByRole("button", { name: "New farm business" }).click();
+  await page.getByLabel("Farm business name").fill("Bina Greenhouse");
+  await page.getByRole("button", { name: "Save" }).click();
+  const row = page.getByRole("row", { name: /Bina Greenhouse/ });
+  await expect(row).toBeVisible();
+  const messages: string[] = [];
+  page.on("dialog", (d) => {
+    messages.push(d.message());
+    void d.accept();
+  });
+  await row.getByRole("button", { name: "Leave" }).click();
+  await expect.poll(() => messages.at(-1)).toContain("You are the only owner");
+
+  await page.getByLabel("Current password").fill("Str0ngpass!x");
+  await page.getByLabel("New password").first().fill("Mustang-hill-77");
+  await page.getByLabel("New password again").fill("Mustang-hill-77");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Password changed. Other devices are signed out.")).toBeVisible();
+  await page.reload(); // still signed in here
+  await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
+  await expect(row).toBeVisible();
+});

@@ -1,11 +1,14 @@
 from rest_framework import serializers
 
+from accounts.models import Organization
 from diary.serializers import FarmField
+from farms.serializers import OrgOwnedPrimaryKeyField
 
 from .models import Conversation, KnowledgeDocument, Message
 
 
 class KnowledgeDocumentSerializer(serializers.ModelSerializer):
+    organization = OrgOwnedPrimaryKeyField(queryset=Organization.objects.all(), org_lookup="id", required=False, allow_null=True)
     shared = serializers.SerializerMethodField()
     uploaded_by_name = serializers.SerializerMethodField()
     file = serializers.FileField(write_only=True, required=False)

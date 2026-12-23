@@ -10,6 +10,7 @@ interface AuthState {
   ready: boolean;
   login: (username: string, password: string) => Promise<void>;
   register: (data: Record<string, string>) => Promise<void>;
+  changePassword: (current: string, next: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -50,13 +51,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refresh();
   }
 
+  async function changePassword(current_password: string, new_password: string) {
+    // The old sign-in stops working everywhere, so keep the new one for this browser.
+    const d = await api<{ access: string; refresh: string }>("/auth/password/", { method: "POST", body: { current_password, new_password } });
+    saveTokens(d.access, d.refresh);
+    await refresh();
+  }
+
   function logout() {
     clearTokens();
     setUser(null);
     location.href = "/login";
   }
 
-  return <Ctx.Provider value={{ user, ready, login, register, logout, refresh }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, ready, login, register, changePassword, logout, refresh }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

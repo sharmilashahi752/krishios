@@ -1,10 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
-from .models import AuditLog, Membership, Organization
+from .models import AuditLog, Invitation, Membership, Organization
 
 User = get_user_model()
 
@@ -47,8 +48,16 @@ class RegisterSerializer(serializers.Serializer):
         return user
 
 
+class MemberUserSerializer(serializers.ModelSerializer):
+    """What colleagues in the same business may see about a person."""
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name", "email"]
+
+
 class MembershipSerializer(serializers.ModelSerializer):
-    user = UserSerializer(read_only=True)
+    user = MemberUserSerializer(read_only=True)
     organization_name = serializers.CharField(source="organization.name", read_only=True)
 
     class Meta:
@@ -59,7 +68,8 @@ class MembershipSerializer(serializers.ModelSerializer):
 
 class AddMemberSerializer(serializers.Serializer):
     """Owner adds a member. Creates the account if the username is new
-    (workers often have no email, so the owner sets a first password)."""
+    (workers often have no email, so the owner sets a first password).
+    Someone who already has an account is invited instead."""
 
     username = serializers.CharField(max_length=150)
     role = serializers.ChoiceField(choices=Membership.Role.choices)
@@ -77,22 +87,61 @@ class AddMemberSerializer(serializers.Serializer):
             validate_password(attrs["password"], User(username=name))
         elif user.memberships.filter(organization=self.context["organization"]).exists():
             raise serializers.ValidationError({"username": "This person is already on the list. Change their role there."})
+        elif user.invitations.filter(organization=self.context["organization"]).exists():
+            raise serializers.ValidationError({"username": "This person is already invited and has not answered yet."})
         elif attrs.get("password"):
             # The owner meant to make a new account; do not let a stranger with that name in.
             raise serializers.ValidationError({"username": (
                 "Someone else already uses this username. Choose another one, "
-                "or leave the password empty if you want to add that person.")})
+                "or leave the password empty if you want to invite that person.")})
         attrs["user"] = user
+        return attrs
+
+
+class InvitationSerializer(serializers.ModelSerializer):
+    """Shown to both sides. The business sees only the username it typed until the person accepts."""
+
+    username = serializers.CharField(source="user.username", read_only=True)
+    organization_name = serializers.CharField(source="organization.name", read_only=True)
+    invited_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Invitation
+        fields = ["id", "organization", "organization_name", "username", "role", "invited_by_name", "created_at"]
+        read_only_fields = fields
+
+    def get_invited_by_name(self, o):
+        return (o.invited_by.first_name or o.invited_by.username) if o.invited_by else None
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("This is not your current password.")
+        return value
+
+    def validate(self, attrs):
+        if attrs["new_password"] == attrs["current_password"]:
+            raise serializers.ValidationError({"new_password": "Choose a password different from the current one."})
+        try:
+            validate_password(attrs["new_password"], self.context["request"].user)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"new_password": e.messages})
         return attrs
 
 
 class OrganizationSerializer(serializers.ModelSerializer):
     my_role = serializers.SerializerMethodField()
+    farms = serializers.IntegerField(source="farms.count", read_only=True)
+    members = serializers.IntegerField(source="memberships.count", read_only=True)
 
     class Meta:
         model = Organization
-        fields = ["id", "name", "created_at", "my_role"]
-        read_only_fields = ["id", "created_at", "my_role"]
+        fields = ["id", "name", "created_at", "my_role", "farms", "members"]
+        read_only_fields = ["id", "created_at"]
 
     def get_my_role(self, obj):
         user = self.context["request"].user

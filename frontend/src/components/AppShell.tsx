@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
 import { td, tr, type Key } from "@/lib/i18n";
 
@@ -93,6 +94,7 @@ const GLOBAL_NAV: NavItem[] = [
   { href: "/farms", label: "My farms", icon: "farms" },
   { href: "/crops", label: "Crop explorer", icon: "crop" },
   { href: "/diseases", label: "Disease library", icon: "leaf" },
+  { href: "/account", label: "My account", icon: "people" },
   { href: "/admin-panel", label: "Platform admin", icon: "shield", staffOnly: true },
 ];
 
@@ -133,12 +135,62 @@ function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem;
   );
 }
 
+/** The current farm and its business; opens a list of the person's other farms. */
+function FarmSwitcher({ farm, onNavigate }: { farm: Farm; onNavigate?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { data: farms } = useFetch<Farm[]>("/farms/");
+  const others = (farms ?? []).filter((f) => f.id !== farm.id);
+  const label = (
+    <>
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+        <Icon name="sprout" className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block truncate text-sm font-semibold">{farm.name}</span>
+        <span className="block truncate text-xs text-stone-500">{farm.organization_name}</span>
+      </span>
+    </>
+  );
+  const box = "flex w-full items-center gap-2 rounded-xl border border-line px-3 py-2";
+  if (others.length === 0) return <div className={cx("mb-2 mt-1", box)}>{label}</div>;
+  return (
+    <div className="mb-2 mt-1">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={tr("Switch farm")} className={cx(box, "hover:bg-stone-50")}>
+        {label}
+        <Icon name="chevronDown" className={cx("h-4 w-4 shrink-0 text-stone-500 transition", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="mt-1 rounded-xl border border-line p-1">
+          {others.map((f) => (
+            <Link
+              key={f.id}
+              href={`/farms/${f.id}`}
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+              className="block rounded-lg px-2.5 py-2 hover:bg-stone-100"
+            >
+              <span className="block truncate text-sm font-medium">{f.name}</span>
+              <span className="block truncate text-xs text-stone-500">
+                {f.organization_name} · {td(f.my_role)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; collapsed: boolean; setCollapsed: (v: boolean) => void; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const base = farm ? `/farms/${farm.id}` : "";
   const name = user ? user.first_name || user.username : "";
-  const role = farm?.my_role ?? user?.memberships?.[0]?.role ?? (user?.is_staff ? "admin" : "member");
+  // Outside a farm there is one role to show only if it is the same in every business.
+  const roles = [...new Set(user?.memberships?.map((m) => m.role))];
+  const role = farm?.my_role ?? (roles.length > 1 ? "" : (roles[0] ?? (user?.is_staff ? "admin" : "member")));
 
   return (
     <aside className={cx("flex h-full flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]", collapsed ? "w-[4.5rem]" : "w-[16.5rem]")}>
@@ -162,15 +214,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
         {farm && (
           <>
             {!collapsed && (
-              <div className="mb-2 mt-1 flex items-center gap-2 rounded-xl border border-line px-3 py-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <Icon name="sprout" className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold">{farm.name}</div>
-                  <div className="truncate text-xs text-stone-500">{farm.organization_name}</div>
-                </div>
-              </div>
+              <FarmSwitcher farm={farm} onNavigate={onNavigate} />
             )}
             {FARM_GROUPS.map((g, gi) => {
               const items = g.items.filter((n) => !n.editorsOnly || farm.my_role !== "worker");
@@ -210,7 +254,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
           {!collapsed && (
             <div className="min-w-0 flex-1 truncate text-sm">
               <span className="font-medium">{name.split(" ")[0]}</span>
-              <span className="text-stone-500"> · {td(role.charAt(0).toUpperCase() + role.slice(1))}</span>
+              {role && <span className="text-stone-500"> · {td(role.charAt(0).toUpperCase() + role.slice(1))}</span>}
             </div>
           )}
           <div className={cx("flex items-center text-stone-500", collapsed && "flex-col")}>

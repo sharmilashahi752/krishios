@@ -71,7 +71,7 @@ def test_adding_people_cannot_let_a_stranger_in_or_lock_the_owner_out(farm, clie
     r = send(o, url, username="bikash", role="worker", password=PW)  # meant as a new account
     assert r.status_code == 400 and "username" in r.data
     r = send(o, url, username="bikash", role="worker")  # meant that person
-    assert r.status_code == 201 and r.data["user"]["username"] == "Bikash"
+    assert r.status_code == 201 and r.data["invited"] and r.data["username"] == "Bikash"  # asked, not added
     me = o.get("/api/auth/me/").data
     assert send(o, url, username=me["username"], role="worker").status_code == 400
     assert Membership.objects.get(organization=farm["org"], user_id=me["id"]).role == "owner"

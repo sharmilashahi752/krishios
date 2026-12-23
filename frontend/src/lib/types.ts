@@ -7,6 +7,26 @@ export interface User {
   email: string;
   is_staff: boolean;
   memberships?: { id: number; organization: number; organization_name: string; role: Role }[];
+  needs_own_password?: boolean; // still using the password a farm owner chose for them
+}
+
+/** A farm business (tenant). */
+export interface Business {
+  id: number;
+  name: string;
+  my_role: Role;
+  farms: number;
+  members: number;
+}
+
+export interface Invitation {
+  id: number;
+  organization: number;
+  organization_name: string;
+  username: string;
+  role: Role;
+  invited_by_name: string | null;
+  created_at: string;
 }
 
 export interface Field {

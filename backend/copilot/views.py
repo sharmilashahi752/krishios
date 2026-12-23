@@ -30,6 +30,10 @@ class KnowledgeDocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     def get_queryset(self):
         qs = KnowledgeDocument.objects.select_related("uploaded_by")
         qs = qs.filter(Q(organization__isnull=True) | Q(organization_id__in=org_ids_for(self.request.user)))
+        # Someone in two businesses sees one business's documents at a time.
+        org = self.request.query_params.get("organization", "")
+        if org:
+            qs = qs.filter(Q(organization__isnull=True) | Q(organization_id=int(org) if org.isdecimal() else 0))
         scope = self.request.query_params.get("scope")
         if scope == "shared":
             qs = qs.filter(organization__isnull=True)
@@ -61,10 +65,11 @@ class KnowledgeDocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         if org:
             audit(self.request.user, org.id, "create", doc, f"Knowledge document '{doc.title}'")
 
+    @transaction.atomic
     def perform_destroy(self, instance):
         self._check_write(instance.organization_id)
-        if instance.file:
-            instance.file.delete(save=False)
+        if instance.organization_id:
+            audit(self.request.user, instance.organization_id, "delete", instance, f"Knowledge document '{instance.title}'")
         instance.delete()
 
     @action(detail=True, methods=["get"])
@@ -152,13 +157,19 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
 
 @api_view(["GET"])
 def copilot_status(request):
+    """?farm=<id> counts only the documents Copilot can read for that farm."""
+    orgs = org_ids_for(request.user)
+    farm_id = request.query_params.get("farm", "")
+    if farm_id:
+        farm = get_object_or_404(Farm, id=farm_id if farm_id.isdecimal() else 0, organization_id__in=orgs)
+        orgs = [farm.organization_id]
     return Response({
         "gemini": bool(settings.GEMINI_API_KEY),
         "model": settings.GEMINI_MODEL if settings.GEMINI_API_KEY else None,
         "embedding_model": settings.GEMINI_EMBED_MODEL if settings.GEMINI_API_KEY else None,
         "vector_store": "pgvector" if pgvector_enabled(connection) else "numpy (development)",
         "documents": KnowledgeDocument.objects.filter(
-            Q(organization__isnull=True) | Q(organization_id__in=org_ids_for(request.user)), status="ready").count(),
+            Q(organization__isnull=True) | Q(organization_id__in=orgs), status="ready").count(),
     })
 
 
