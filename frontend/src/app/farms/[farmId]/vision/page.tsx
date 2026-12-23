@@ -4,7 +4,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { Icon } from "@/components/Icon";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
-import { del, post, upload } from "@/lib/api";
+import { del, post, upload, orAlert } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { dateTime, day, diseaseName, labelize, pct, shortDate } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -39,8 +39,10 @@ function ResultView({ i, canEdit, diseases, onChange }: { i: Inspection; canEdit
   const [notes, setNotes] = useState(i.notes);
 
   async function feedback(fb: "correct" | "wrong") {
-    onChange(await post<Inspection>(`/inspections/${i.id}/feedback/`, { feedback: fb, corrected_disease: corrected ? Number(corrected) : null, notes }));
-    setWrong(false);
+    await orAlert(async () => {
+      onChange(await post<Inspection>(`/inspections/${i.id}/feedback/`, { feedback: fb, corrected_disease: corrected ? Number(corrected) : null, notes }));
+      setWrong(false);
+    });
   }
 
   return (
@@ -168,8 +170,10 @@ function ResultView({ i, canEdit, diseases, onChange }: { i: Inspection; canEdit
               icon="trash"
               onClick={async () => {
                 if (!confirm(tr("Delete this photo?"))) return;
-                await del(`/inspections/${i.id}/`);
-                onChange(null);
+                await orAlert(async () => {
+                  await del(`/inspections/${i.id}/`);
+                  onChange(null);
+                });
               }}
             >
               {tr("Delete photo")}
@@ -277,7 +281,7 @@ export default function VisionPage() {
               </>
             )}
           </div>
-          <input ref={input} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+          <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
 
           <div className="mt-4 space-y-3">
             <Label label={tr("Crop cycle (optional)")} hint={tr("Helps the model check that the photo matches the crop.")}>

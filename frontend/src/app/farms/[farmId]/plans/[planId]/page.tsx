@@ -5,7 +5,7 @@ import { useState } from "react";
 import { GOAL_LABEL } from "@/components/planner/PlanOptions";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Badge, Button, Card, Label, Loading, Modal, PageHeader, Select, TextLink } from "@/components/ui";
-import { del, post } from "@/lib/api";
+import { del, post, orAlert } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { area, day, npr, num, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -72,8 +72,10 @@ export default function PlanDetail() {
                   variant="danger"
                   onClick={async () => {
                     if (!confirm(tr("Delete this draft plan?"))) return;
-                    await del(`/plans/${plan.id}/`);
-                    router.push(`/farms/${farm.id}/plans`);
+                    await orAlert(async () => {
+                      await del(`/plans/${plan.id}/`);
+                      router.push(`/farms/${farm.id}/plans`);
+                    });
                   }}
                 >
                   {tr("Delete")}
@@ -87,7 +89,7 @@ export default function PlanDetail() {
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await post(`/plans/${plan.id}/archive/`, {});
+                  await orAlert(() => post(`/plans/${plan.id}/archive/`, {}));
                   reload();
                 }}
               >

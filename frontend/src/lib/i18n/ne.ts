@@ -927,6 +927,10 @@ export const ne = {
   "Open loans": "ऋण हेर्नुहोस्",
   "Includes {income} subsidies and {interest} loan interest": "{income} अनुदान र {interest} ऋण ब्याज समेत",
   "Cash received (sales, subsidies, loans) minus cash paid (expenses, repayments)": "पाएको नगद (बिक्री, अनुदान, ऋण) बाट तिरेको नगद (खर्च, किस्ता) घटाएर",
+  "KrishiOS could not reach the server. Check your connection and try again.": "KrishiOS सर्भरसँग जोडिन सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
+  "Only the farm owner and managers can open this page.": "यो पृष्ठ फार्मको मालिक र व्यवस्थापकले मात्र खोल्न सक्छन्।",
+  "Letters and numbers, no spaces.": "अक्षर र अङ्क मात्र, खाली ठाउँ नराख्नुहोस्।",
+  "Enter how much land you want to plant. You can also add your fields on the dashboard first.": "कति जग्गामा लगाउने हो, लेख्नुहोस्। पहिले ड्यासबोर्डमा आफ्ना खेत थप्न पनि सक्नुहुन्छ।",
 } as const;
 
 export type Key = keyof typeof ne;

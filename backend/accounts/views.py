@@ -25,6 +25,7 @@ User = get_user_model()
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    authentication_classes = []  # an old, expired login must not block signing up
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -78,18 +79,13 @@ class OrganizationViewSet(
             return Response(MembershipSerializer(qs, many=True).data)
 
         require_role(request.user, org.id, {OWNER})
-        s = AddMemberSerializer(data=request.data)
+        s = AddMemberSerializer(data=request.data, context={"organization": org})
         s.is_valid(raise_exception=True)
-        user, created = User.objects.get_or_create(
-            username=s.validated_data["username"],
-            defaults={"first_name": s.validated_data.get("first_name", "")},
-        )
-        if created:
-            user.set_password(s.validated_data["password"])
-            user.save()
-        membership, _ = Membership.objects.update_or_create(
-            user=user, organization=org, defaults={"role": s.validated_data["role"]}
-        )
+        d = s.validated_data
+        with transaction.atomic():
+            user = d["user"] or User.objects.create_user(
+                username=d["username"], password=d["password"], first_name=d.get("first_name", ""))
+            membership = Membership.objects.create(user=user, organization=org, role=d["role"])
         audit(request.user, org.id, "create", membership, f"Added {user.username} as {membership.role}")
         return Response(MembershipSerializer(membership).data, status=status.HTTP_201_CREATED)
 

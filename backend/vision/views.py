@@ -35,7 +35,6 @@ class InspectionViewSet(OrgScopedViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     http_method_names = ["get", "post", "delete"]
 
-    @transaction.atomic
     def perform_create(self, serializer):
         org_id = serializer.validated_data["farm"].organization_id
         require_role(self.request.user, org_id, self.write_roles)
@@ -46,11 +45,12 @@ class InspectionViewSet(OrgScopedViewSet):
         p = classifier.predict(data, crop.name if crop else None)
         disease = Disease.objects.filter(label=p.label).first() if p.label else None
         quality = {**p.quality, "reasons": p.reasons}
-        obj = serializer.save(created_by=self.request.user, status=p.status, predicted_label=p.label,
-                              confidence=p.confidence, top_k=p.top_k, quality=quality,
-                              model_version=p.model_version, disease=disease,
-                              crop=crop or (disease.crop if disease else None))
-        audit(self.request.user, org_id, "create", obj, f"Leaf photo checked: {p.label or p.status}")
+        with transaction.atomic():  # after the slow model run, so others can save meanwhile
+            obj = serializer.save(created_by=self.request.user, status=p.status, predicted_label=p.label,
+                                  confidence=p.confidence, top_k=p.top_k, quality=quality,
+                                  model_version=p.model_version, disease=disease,
+                                  crop=crop or (disease.crop if disease else None))
+            audit(self.request.user, org_id, "create", obj, f"Leaf photo checked: {p.label or p.status}")
 
     def perform_destroy(self, instance):
         require_role(self.request.user, instance.farm.organization_id, EDITORS)

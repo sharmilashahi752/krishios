@@ -38,10 +38,28 @@ function formatError(data: unknown): string {
   return String(data);
 }
 
+/** fetch, but a server that cannot be reached gives a message people understand. */
+async function send(url: string, init: RequestInit) {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new ApiError(0, tr("KrishiOS could not reach the server. Check your connection and try again."));
+  }
+}
+
+/** Run a one-click action (delete, mark paid…) and tell the user if it was refused. */
+export async function orAlert(action: () => Promise<unknown>) {
+  try {
+    await action();
+  } catch (e) {
+    alert((e as Error).message);
+  }
+}
+
 async function refreshAccess(): Promise<boolean> {
   const refresh = localStorage.getItem(REFRESH);
   if (!refresh) return false;
-  const r = await fetch(`${API_URL}/auth/token/refresh/`, {
+  const r = await send(`${API_URL}/auth/token/refresh/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh }),
@@ -54,7 +72,7 @@ async function refreshAccess(): Promise<boolean> {
 
 export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown } = {}, retry = true): Promise<T> {
   const token = typeof window !== "undefined" ? localStorage.getItem(ACCESS) : null;
-  const r = await fetch(`${API_URL}${path}`, {
+  const r = await send(`${API_URL}${path}`, {
     method: options.method ?? "GET",
     headers: {
       "Content-Type": "application/json",
@@ -82,7 +100,7 @@ export const del = (path: string) => api(path, { method: "DELETE" });
 /** multipart/form-data POST (photos, documents). */
 export async function upload<T = unknown>(path: string, form: FormData, retry = true): Promise<T> {
   const token = localStorage.getItem(ACCESS);
-  const r = await fetch(`${API_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
+  const r = await send(`${API_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
   if (r.status === 401 && retry && (await refreshAccess())) return upload<T>(path, form, false);
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, data);
@@ -92,7 +110,7 @@ export async function upload<T = unknown>(path: string, form: FormData, retry = 
 /** Fetch a protected file (e.g. a leaf photo) and return an object URL for <img src>. */
 export async function blobUrl(path: string, retry = true): Promise<string> {
   const token = localStorage.getItem(ACCESS);
-  const r = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const r = await send(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (r.status === 401 && retry && (await refreshAccess())) return blobUrl(path, false);
   if (!r.ok) throw new ApiError(r.status, null);
   return URL.createObjectURL(await r.blob());

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { RecordForm } from "@/components/RecordForm";
 import { Badge, Button, Card, Loading, Modal, PageHeader, Select, Table, Td } from "@/components/ui";
-import { del, patch, post } from "@/lib/api";
+import { del, orAlert, patch, post } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
@@ -57,7 +57,7 @@ export default function MembersPage() {
                         className="w-auto py-1"
                         value={m.role}
                         onChange={async (e) => {
-                          await patch(`/organizations/${org}/members/${m.id}/`, { role: e.target.value });
+                          await orAlert(() => patch(`/organizations/${org}/members/${m.id}/`, { role: e.target.value }));
                           reload();
                         }}
                       >
@@ -78,7 +78,7 @@ export default function MembersPage() {
                         variant="ghost"
                         onClick={async () => {
                           if (!confirm(tr("Remove {user} from {org}?", { user: m.user.username, org: farm.organization_name }))) return;
-                          await del(`/organizations/${org}/members/${m.id}/`);
+                          await orAlert(() => del(`/organizations/${org}/members/${m.id}/`));
                           reload();
                         }}
                       >

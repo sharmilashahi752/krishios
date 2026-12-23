@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import { Alert, Badge, Button, Card, Loading, PageHeader, Stat, Table, Td } from "@/components/ui";
-import { patch } from "@/lib/api";
+import { orAlert, patch } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { day, npr } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -67,12 +67,11 @@ function People({ people, kind, canEdit, onPaid }: { people: Person[]; kind: "sa
                       disabled={busy === r.id}
                       onClick={async () => {
                         setBusy(r.id);
-                        try {
+                        await orAlert(async () => {
                           await patch(`/${kind}/${r.id}/`, { paid_npr: r.amount.toFixed(2) });
                           onPaid();
-                        } finally {
-                          setBusy(null);
-                        }
+                        });
+                        setBusy(null);
                       }}
                     >
                       {tr("Mark fully paid")}

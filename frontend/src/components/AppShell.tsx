@@ -86,6 +86,9 @@ const FARM_GROUPS: NavGroup[] = [
 
 const FARM_NAV: NavItem[] = FARM_GROUPS.flatMap((g) => g.items);
 
+/** Pages about money, plans and people, which a worker cannot open even by typing the address. */
+export const isEditorsOnly = (pathname: string) => FARM_NAV.some((n) => n.editorsOnly && pathname.split("/")[3] === n.href.slice(1));
+
 const GLOBAL_NAV: NavItem[] = [
   { href: "/farms", label: "My farms", icon: "farms" },
   { href: "/crops", label: "Crop explorer", icon: "crop" },

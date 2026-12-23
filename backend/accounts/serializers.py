@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from rest_framework import serializers
@@ -18,7 +19,7 @@ class UserSerializer(serializers.ModelSerializer):
 class RegisterSerializer(serializers.Serializer):
     """Creates a user and their own organization, with the user as owner."""
 
-    username = serializers.CharField(max_length=150)
+    username = serializers.CharField(max_length=150, validators=[UnicodeUsernameValidator()])
     password = serializers.CharField(write_only=True)
     email = serializers.EmailField(required=False, allow_blank=True)
     first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
@@ -66,11 +67,22 @@ class AddMemberSerializer(serializers.Serializer):
     first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
     def validate(self, attrs):
-        exists = User.objects.filter(username=attrs["username"]).exists()
-        if not exists:
+        # "RAM" and "ram" are the same person, as in sign-up.
+        name = attrs["username"]
+        user = User.objects.filter(username=name).first() or User.objects.filter(username__iexact=name).first()
+        if user is None:
+            UnicodeUsernameValidator()(name)
             if not attrs.get("password"):
                 raise serializers.ValidationError({"password": "Set a password for the new account."})
-            validate_password(attrs["password"], User(username=attrs["username"]))
+            validate_password(attrs["password"], User(username=name))
+        elif user.memberships.filter(organization=self.context["organization"]).exists():
+            raise serializers.ValidationError({"username": "This person is already on the list. Change their role there."})
+        elif attrs.get("password"):
+            # The owner meant to make a new account; do not let a stranger with that name in.
+            raise serializers.ValidationError({"username": (
+                "Someone else already uses this username. Choose another one, "
+                "or leave the password empty if you want to add that person.")})
+        attrs["user"] = user
         return attrs
 
 

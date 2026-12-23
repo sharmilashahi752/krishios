@@ -1,5 +1,3 @@
-import datetime as dt
-
 from django.conf import settings
 from django.db import connection, transaction
 from django.db.models import Q
@@ -11,7 +9,8 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, audit, org_ids_for, require_role, role_in
-from diary.models import CropCycle, Expense, Task
+from diary.models import CropCycle
+from diary.serializers import ExpenseSerializer, TaskSerializer
 from farms.models import Farm
 
 from . import agent, rag
@@ -131,14 +130,18 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
             cycle = None
             if d.get("crop"):
                 cycle = CropCycle.objects.filter(farm=farm, crop__name__iexact=d["crop"]).exclude(status="closed").first()
+            # The same checks as the Tasks and Expenses pages: the model can propose a bad date or amount.
+            data = {"farm": farm.id, "cycle": cycle.id if cycle else None}
+            if act["type"] == "task":
+                s = TaskSerializer(data={**data, "title": d["title"], "due_date": d.get("due_date")},
+                                   context={"request": request})
+            else:
+                s = ExpenseSerializer(data={**data, "date": d["date"], "category": d["category"],
+                                            "description": d.get("description", ""),
+                                            "amount_npr": f"{float(d['amount_npr']):.2f}"}, context={"request": request})
+            s.is_valid(raise_exception=True)
             with transaction.atomic():
-                if act["type"] == "task":
-                    due = dt.date.fromisoformat(d["due_date"]) if d.get("due_date") else None
-                    obj = Task.objects.create(farm=farm, cycle=cycle, title=d["title"], due_date=due)
-                else:
-                    obj = Expense.objects.create(farm=farm, cycle=cycle, date=dt.date.fromisoformat(d["date"]),
-                                                 category=d["category"], description=d.get("description", ""),
-                                                 amount_npr=d["amount_npr"], recorded_by=request.user)
+                obj = s.save() if act["type"] == "task" else s.save(recorded_by=request.user)
                 audit(request.user, farm.organization_id, "create", obj, f"From Copilot: {act['summary']}")
             act["status"], act["object_id"] = "confirmed", obj.id
         else:
@@ -161,5 +164,6 @@ def copilot_status(request):
 
 @api_view(["GET"])
 def knowledge_search(request):
-    farm = get_object_or_404(Farm, id=request.query_params.get("farm") or 0, organization_id__in=org_ids_for(request.user))
+    farm_id = request.query_params.get("farm", "")
+    farm = get_object_or_404(Farm, id=farm_id if farm_id.isdecimal() else 0, organization_id__in=org_ids_for(request.user))
     return Response(rag.search(request.query_params.get("q", ""), farm.organization_id, k=8))

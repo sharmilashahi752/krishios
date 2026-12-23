@@ -144,12 +144,15 @@ with NumPy. Decide before the first `migrate`; the column type is fixed then.
 
 ## Tests
 
+`backend/tests/test_real_use.py` holds the mistakes and misuse found by using the app as an
+owner, a worker and a stranger, such as deleting a crop with sales or repaying a loan twice.
+
 ```bash
 cd backend
 pytest
 ```
 
-109 tests: the optimizer against hand-solved problems and 20 random problems;
+128 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation; role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
 and dashboards (workers never get money figures); Vision (honest no-model
@@ -167,9 +170,11 @@ cd frontend
 npm run test:e2e
 ```
 
+To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` first.
+
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 6 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 11 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali.

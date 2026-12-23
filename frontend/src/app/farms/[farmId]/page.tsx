@@ -8,7 +8,7 @@ import { MarketCard } from "@/components/Market";
 import { WeatherCard } from "@/components/Weather";
 import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { del, patch, post } from "@/lib/api";
+import { del, orAlert, patch, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { area, day, fromHa, kg, labelize, npr, num, pct, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -286,9 +286,11 @@ export default function FarmOverview() {
                 className="mt-2"
                 onClick={async () => {
                   if (!confirm(tr("Delete field {name}?", { name: editing.name }))) return;
-                  await del(`/fields/${editing.id}/`);
-                  setEditing(null);
-                  reloadFarm();
+                  await orAlert(async () => {
+                    await del(`/fields/${editing.id}/`);
+                    setEditing(null);
+                    reloadFarm();
+                  });
                 }}
               >
                 {tr("Delete field")}

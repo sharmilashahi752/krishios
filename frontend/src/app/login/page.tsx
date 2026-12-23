@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
 import { Alert, Button, Input, Label } from "@/components/ui";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { tr } from "@/lib/i18n";
 
@@ -24,8 +25,8 @@ export default function LoginPage() {
     try {
       await login(username, password);
       router.replace("/farms");
-    } catch {
-      setError(tr("Wrong username or password."));
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 401 ? tr("Wrong username or password.") : (err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -43,7 +44,7 @@ export default function LoginPage() {
         </div>
         <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-white p-7 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.18)]">
           <Label label={tr("Username")}>
-            <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+            <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required />
           </Label>
           <Label label={tr("Password")}>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />

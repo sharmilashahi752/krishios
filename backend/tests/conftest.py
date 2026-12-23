@@ -22,3 +22,9 @@ def no_outside_calls(monkeypatch):
     cache.clear()
     monkeypatch.setattr(services, "fetch_json", offline)
     monkeypatch.setattr(market, "fetch_json", offline)
+
+
+@pytest.fixture(autouse=True)
+def fast_passwords(settings):
+    """The real password hash is slow on purpose; the tests make hundreds of logins."""
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

@@ -110,8 +110,8 @@ def test_full_season_plan_vs_actual(farm_setup):
     c = cycles[0]
     o.post("/api/expenses/", {"farm": fid, "cycle": c["id"], "date": "2026-10-20", "category": "seed", "amount_npr": "10000"}, format="json")
     o.post("/api/expenses/", {"farm": fid, "date": "2026-10-20", "category": "equipment", "amount_npr": "5000"}, format="json")
-    assert w.post("/api/harvests/", {"cycle": c["id"], "date": "2027-01-20", "quantity_kg": 500}, format="json").status_code == 201
-    o.post("/api/sales/", {"cycle": c["id"], "date": "2027-01-22", "buyer": "Kalimati trader", "quantity_kg": 400, "price_npr_per_kg": "30"}, format="json")
+    assert w.post("/api/harvests/", {"cycle": c["id"], "date": "2026-11-20", "quantity_kg": 500}, format="json").status_code == 201
+    o.post("/api/sales/", {"cycle": c["id"], "date": "2026-11-22", "buyer": "Kalimati trader", "quantity_kg": 400, "price_npr_per_kg": "30"}, format="json")
 
     rep = o.get(f"/api/farms/{fid}/report/", {"plan": plan["id"]}).data
     row = next(x for x in rep["cycles"] if x["cycle"] == c["id"])

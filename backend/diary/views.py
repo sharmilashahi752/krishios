@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.permissions import EDITORS, WORKER, role_in
 from farms.scoping import OrgScopedViewSet
@@ -9,6 +9,7 @@ from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, 
 from .serializers import (
     ActivitySerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
     LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
+    check_sold, stock_after,
 )
 
 ALL = EDITORS | {WORKER}
@@ -19,10 +20,33 @@ class RecordedByMixin:
         return {"recorded_by": self.request.user}
 
 
+class OwnRecordsMixin:
+    """Workers may change or delete only the records they made themselves."""
+
+    def _check_own(self, obj):
+        if role_in(self.request.user, self.org_id_of(obj)) == WORKER and obj.recorded_by_id != self.request.user.id:
+            raise PermissionDenied("You can only change records you made yourself.")
+
+    def perform_update(self, serializer):
+        self._check_own(serializer.instance)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        self._check_own(instance)
+        super().perform_destroy(instance)
+
+
 class CropCycleViewSet(OrgScopedViewSet):
-    queryset = CropCycle.objects.select_related("crop", "field", "plan_item")
+    queryset = CropCycle.objects.select_related("crop", "field", "plan_item", "farm")
     serializer_class = CropCycleSerializer
     filterset_fields = ["farm", "status", "crop"]
+
+    def perform_destroy(self, instance):
+        # Deleting the cycle would silently delete its harvests and sales too.
+        if instance.harvests.exists() or instance.sales.exists():
+            raise ValidationError("This crop cycle has harvests or sales, and they would be lost. "
+                                  "Set its status to Closed, or delete those records first.")
+        super().perform_destroy(instance)
 
 
 class TaskViewSet(OrgScopedViewSet):
@@ -58,7 +82,7 @@ class TaskViewSet(OrgScopedViewSet):
         super().perform_update(serializer)
 
 
-class ActivityViewSet(RecordedByMixin, OrgScopedViewSet):
+class ActivityViewSet(OwnRecordsMixin, RecordedByMixin, OrgScopedViewSet):
     """Everyone on the farm can log activities; people edit only their own
     unless they are an owner or manager."""
 
@@ -66,19 +90,6 @@ class ActivityViewSet(RecordedByMixin, OrgScopedViewSet):
     serializer_class = ActivitySerializer
     filterset_fields = ["farm", "cycle", "task", "date"]
     write_roles = ALL
-
-    def _check_own(self, obj):
-        role = role_in(self.request.user, obj.farm.organization_id)
-        if role == WORKER and obj.recorded_by_id != self.request.user.id:
-            raise PermissionDenied("You can only change activities you recorded.")
-
-    def perform_update(self, serializer):
-        self._check_own(serializer.instance)
-        super().perform_update(serializer)
-
-    def perform_destroy(self, instance):
-        self._check_own(instance)
-        super().perform_destroy(instance)
 
 
 class ExpenseViewSet(RecordedByMixin, OrgScopedViewSet):
@@ -95,20 +106,33 @@ class InventoryItemViewSet(OrgScopedViewSet):
 
 
 class StockMovementViewSet(OrgScopedViewSet):
-    queryset = StockMovement.objects.select_related("item")
+    queryset = StockMovement.objects.select_related("item__farm", "expense")
     serializer_class = StockMovementSerializer
     filterset_fields = ["item", "item__farm", "kind", "cycle"]
     org_lookup = "item__farm__organization_id"
 
+    def perform_destroy(self, instance):
+        if instance.expense_id:
+            raise ValidationError("This purchase is also in Expenses. Delete the expense first, then this record.")
+        left = stock_after(instance.item, without=instance)
+        if left < -1e-9 and left < instance.item.quantity:
+            raise ValidationError("Part of this stock is already used, so this record cannot be deleted.")
+        super().perform_destroy(instance)
 
-class HarvestViewSet(RecordedByMixin, OrgScopedViewSet):
-    """Workers may record harvests (it is daily field work)."""
+
+class HarvestViewSet(OwnRecordsMixin, RecordedByMixin, OrgScopedViewSet):
+    """Workers may record harvests (it is daily field work) and correct their own."""
 
     queryset = Harvest.objects.select_related("cycle__crop", "recorded_by")
     serializer_class = HarvestSerializer
     filterset_fields = ["cycle", "cycle__farm"]
     org_lookup = "cycle__farm__organization_id"
     write_roles = ALL
+
+    def perform_destroy(self, instance):
+        left = sum(h.quantity_kg for h in instance.cycle.harvests.all()) - instance.quantity_kg
+        check_sold(instance.cycle, left)
+        super().perform_destroy(instance)
 
 
 class SaleViewSet(RecordedByMixin, OrgScopedViewSet):

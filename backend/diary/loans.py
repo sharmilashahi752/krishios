@@ -45,6 +45,12 @@ def loan_status(loan, today=None, repayments=None):
     }
 
 
+def overpaid(loan, repayments):
+    """True if any repayment is more than was owed on its day, given all the others."""
+    reps = sorted(repayments, key=lambda r: (r.date, r.id or 0))
+    return any(float(r.amount_npr) > loan_status(loan, r.date, reps[:i])["owed_now"] + 0.5 for i, r in enumerate(reps))
+
+
 def interest_cost(farm, until=None):
     """Interest built up on all the farm's loans until `until` (default today): a farm cost."""
     from .models import Loan

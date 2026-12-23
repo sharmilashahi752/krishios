@@ -1,7 +1,8 @@
 from rest_framework.decorators import action, api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
-from accounts.permissions import EDITORS, role_in
+from accounts.permissions import EDITORS, OWNER, require_role, role_in
 
 from .models import LAND_UNITS_HA, Farm, Field
 from .scoping import OrgScopedViewSet
@@ -17,6 +18,18 @@ class FarmViewSet(OrgScopedViewSet):
     def org_id_from_data(self, validated):
         return validated["organization"].id
 
+    def perform_update(self, serializer):
+        # Otherwise a manager could move the whole farm into a business of their own.
+        org = serializer.validated_data.get("organization")
+        if org and org.id != serializer.instance.organization_id:
+            raise ValidationError("Records cannot be moved to another organization.")
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        """Deleting a farm deletes every record on it, so only the owner may."""
+        require_role(self.request.user, instance.organization_id, {OWNER})
+        super().perform_destroy(instance)
+
     @action(detail=True, methods=["get"])
     def summary(self, request, pk=None):
         from diary.reports import farm_summary
@@ -31,7 +44,6 @@ class FarmViewSet(OrgScopedViewSet):
     @action(detail=True, methods=["get"])
     def report(self, request, pk=None):
         """Planned vs actual profit. ?plan=<id> limits it to one plan."""
-        from accounts.permissions import require_role
         from diary.reports import farm_report
 
         farm = self.get_object()
@@ -42,7 +54,6 @@ class FarmViewSet(OrgScopedViewSet):
     @action(detail=True, methods=["get"])
     def money(self, request, pk=None):
         """Money owed both ways (credit sales and credit purchases) and cash so far."""
-        from accounts.permissions import require_role
         from diary.reports import money_owed
 
         farm = self.get_object()
@@ -92,7 +103,7 @@ def _dashboard_extras(farm, user, role):
                                 "confidence": i.confidence, "created_at": i.created_at} for i in insp],
         "disease_alerts": Inspection.objects.filter(
             farm=farm, created_at__date__gte=today - timezone.timedelta(days=14), disease__is_healthy=False,
-            status="confident").count(),
+            status="confident").exclude(feedback="wrong").count(),
         "crops_growing": [{"id": c.id, "crop": c.crop.name, "status": c.status, "area_ha": c.area_ha,
                            "start_date": c.start_date, "expected_end_date": c.expected_end_date}
                           for c in CropCycle.objects.filter(farm=farm).exclude(status="closed").select_related("crop")],

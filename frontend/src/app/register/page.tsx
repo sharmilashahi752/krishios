@@ -48,8 +48,8 @@ export default function RegisterPage() {
           <Label label={tr("Farm business name")} hint={tr("For example, Sita Vegetable Farm")}>
             <Input value={form.organization_name} onChange={set("organization_name")} required />
           </Label>
-          <Label label={tr("Username")}>
-            <Input value={form.username} onChange={set("username")} autoComplete="username" required />
+          <Label label={tr("Username")} hint={tr("Letters and numbers, no spaces.")}>
+            <Input value={form.username} onChange={set("username")} autoComplete="username" autoCapitalize="none" required />
           </Label>
           <Label label={tr("Email (optional)")}>
             <Input type="email" value={form.email} onChange={set("email")} />

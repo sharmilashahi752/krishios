@@ -80,3 +80,73 @@ async function openFarmNe(page: Page) {
   await expect(page.getByText("नमस्ते", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("ड्यासबोर्ड", { exact: false }).first()).toBeVisible();
 }
+
+test("typing the address of a money page does not open it for a worker", async ({ page }) => {
+  await login(page, "ram");
+  await openFarm(page);
+  const farm = page.url();
+  for (const p of ["expenses", "money", "loans", "planner", "report", "members"]) {
+    await page.goto(`${farm}/${p}`);
+    await expect(page.getByText("Only the farm owner and managers can open this page.")).toBeVisible();
+  }
+  await page.goto(`${farm}/inventory`);
+  await expect(page.getByText("Urea").first()).toBeVisible();
+  await expect(page.getByText("Unit cost")).toHaveCount(0);
+  await expect(page.getByText(/Rs \d/)).toHaveCount(0);
+});
+
+test("changing a figure removes plans that no longer match it", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Crop planner" }).click();
+  await page.getByRole("button", { name: "Find the best plans" }).click();
+  await expect(page.getByRole("radio")).toHaveCount(3, { timeout: 30_000 });
+  await page.getByLabel("Budget for this season (Rs)").fill("20000");
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save as draft plan" })).toHaveCount(0);
+  await page.getByLabel(/^Land to plant/).fill("0");
+  await page.getByRole("button", { name: "Find the best plans" }).click();
+  await expect(page.getByText(/Enter how much land you want to plant/)).toBeVisible();
+});
+
+test("a refused delete says why", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Crop cycles" }).first().click();
+  const messages: string[] = [];
+  page.on("dialog", (d) => {
+    messages.push(d.message());
+    void d.accept();
+  });
+  await page.getByRole("row", { name: /Cauliflower/ }).last().getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect.poll(() => messages.at(-1)).toContain("has harvests or sales");
+});
+
+test("a new owner starts with an empty farm", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill("Hari");
+  await page.getByLabel("Farm business name").fill("Hari Tarkari");
+  await page.getByLabel("Username").fill("hari thapa");
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(/Enter a valid username/)).toBeVisible();
+  await page.getByLabel("Username").fill("hari");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("No farms yet.")).toBeVisible();
+  await page.getByRole("button", { name: "New farm" }).click();
+  await page.getByLabel("Farm name").fill("Hari farm");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Hari farm").first().click();
+  await expect(page.getByText("Namaste, Hari")).toBeVisible();
+  await expect(page.getByText("Kohalpur farm")).toHaveCount(0);
+});
+
+test("sign in says when the server cannot be reached", async ({ page }) => {
+  await page.route("**/api/auth/token/", (r) => r.abort());
+  await page.goto("/login");
+  await page.getByLabel("Username").fill("sita");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(/could not reach the server/)).toBeVisible();
+});

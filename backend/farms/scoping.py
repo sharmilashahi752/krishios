@@ -7,6 +7,11 @@ from accounts.models import Membership
 from accounts.permissions import EDITORS, WORKER, audit, require_role
 
 
+def _farm_id(parent):
+    """The farm a parent record (farm, crop cycle, stock item or loan) belongs to."""
+    return getattr(parent, "farm_id", parent.pk)
+
+
 class OrgScopedViewSet(viewsets.ModelViewSet):
     """Only shows records from the user's organizations and checks the
     user's role before any write.
@@ -58,8 +63,12 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
         org_id = self.org_id_of(serializer.instance)
         require_role(self.request.user, org_id, self.write_roles)
         parent = self.org_lookup.split("__")[0]
-        if parent in serializer.validated_data and self.org_id_from_data(serializer.validated_data) != org_id:
-            raise ValidationError("Records cannot be moved to another organization.")
+        if parent in serializer.validated_data:
+            if self.org_id_from_data(serializer.validated_data) != org_id:
+                raise ValidationError("Records cannot be moved to another organization.")
+            # Its crop cycle, stock or payments would stay behind on the old farm.
+            if _farm_id(serializer.validated_data[parent]) != _farm_id(getattr(serializer.instance, parent)):
+                raise ValidationError("Records cannot be moved to another farm.")
         obj = serializer.save()
         audit(self.request.user, org_id, "update", obj, str(obj))
 

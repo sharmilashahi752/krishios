@@ -1,8 +1,8 @@
 "use client";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AppShell } from "@/components/AppShell";
+import { AppShell, isEditorsOnly } from "@/components/AppShell";
 import { Alert, Loading } from "@/components/ui";
 import { useRequireUser } from "@/lib/auth";
 import { FarmProvider } from "@/lib/farm";
@@ -12,6 +12,7 @@ import { tr } from "@/lib/i18n";
 
 export default function FarmLayout({ children }: { children: ReactNode }) {
   const user = useRequireUser();
+  const pathname = usePathname();
   const { farmId } = useParams<{ farmId: string }>();
   const { data: farm, error, reload } = useFetch<Farm>(user ? `/farms/${farmId}/` : null);
 
@@ -23,6 +24,10 @@ export default function FarmLayout({ children }: { children: ReactNode }) {
         </div>
       ) : !farm ? (
         <Loading />
+      ) : farm.my_role === "worker" && isEditorsOnly(pathname) ? (
+        <div className="max-w-3xl">
+          <Alert>{tr("Only the farm owner and managers can open this page.")}</Alert>
+        </div>
       ) : (
         <FarmProvider farm={farm} reloadFarm={reload}>
           {children}

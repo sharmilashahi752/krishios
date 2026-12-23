@@ -228,7 +228,13 @@ def optimize(crops: list[CropInput], limits: Limits, risk: str = "profit", scena
     revenue = sum(a.revenue for a in allocations)
     cost = sum(a.cost for a in allocations)
     msg = "Optimal plan found."
-    if revenue - cost <= TOL:
+    can_grow = [cr for cr, (_, hi) in zip(crops, bounds) if hi > TOL]
+    if not can_grow:
+        msg = "None of these crops can be planted on this farm in this season, see the reason for each crop below."
+    elif not np.any(x > TOL) and any(cr.net_per_ha > 0 for cr in can_grow) and any(
+            b_ub[i] <= TOL and any(A_ub[i][j] > 0 for j, cr in enumerate(crops) if cr in can_grow) for i in range(m)):
+        msg = "There is no budget, water, labour or irrigated land to plant with, so the plan is empty. Check your limits."
+    elif revenue - cost <= TOL:
         msg = ("No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing."
                if risk == "profit" else
                "Every crop mix loses money in a bad season with these assumptions, so the safest plan is to plant nothing.")

@@ -33,7 +33,7 @@ export default function ActivitiesPage() {
         addLabel={tr("Log activity")}
         columns={[
           { head: tr("Date"), cell: (a) => day(a.date), className: "num whitespace-nowrap" },
-          { head: tr("Crop"), cell: (a) => td(a.crop_name) ?? "Whole farm" },
+          { head: tr("Crop"), cell: (a) => td(a.crop_name) ?? tr("Whole farm") },
           { head: tr("What was done"), cell: (a) => a.description },
           { head: tr("Hours"), cell: (a) => num(a.labour_hours, 1), className: "num" },
           { head: tr("By"), cell: (a) => a.recorded_by_name },

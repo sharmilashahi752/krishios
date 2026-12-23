@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from accounts.models import Membership
 from accounts.permissions import EDITORS, require_role
+from diary.loans import finance_summary
 from diary.models import CropCycle, Expense, Sale, Task
 from diary.reports import farm_summary
 from farms.models import Farm
@@ -33,7 +34,9 @@ def dashboard(request):
         if role in EDITORS:
             spent = float(Expense.objects.filter(farm=f).aggregate(s=Sum("amount_npr"))["s"] or 0)
             revenue = sum(x.amount_npr for x in Sale.objects.filter(cycle__farm=f))
-            row.update(spent=spent, revenue=revenue, profit=revenue - spent)
+            f_ = finance_summary(f)  # same profit as the farm's own dashboard
+            row.update(spent=spent, revenue=revenue,
+                       profit=revenue + f_["other_income"] - spent - f_["interest_so_far"])
         rows.append(row)
     my_tasks = Task.objects.filter(farm__in=farms, assigned_to=request.user).exclude(status=Task.Status.DONE)
     return Response({

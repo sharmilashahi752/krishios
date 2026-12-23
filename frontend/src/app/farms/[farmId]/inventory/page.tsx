@@ -93,7 +93,7 @@ export default function InventoryPage() {
             { head: tr("Item"), cell: (m) => m.item_name },
             { head: tr("Movement"), cell: (m) => (m.kind === "in" ? <Badge tone="green">{tr("In")}</Badge> : m.kind === "out" ? <Badge tone="amber">{tr("Out")}</Badge> : <Badge>{tr("Adjust")}</Badge>) },
             { head: tr("Quantity"), cell: (m) => `${num(m.quantity, 2)} ${td(m.unit)}`, className: "num" },
-            { head: tr("Unit cost"), cell: (m) => (m.unit_cost_npr ? npr(m.unit_cost_npr, 2) : "–"), className: "num" },
+            ...(canEdit ? [{ head: tr("Unit cost"), cell: (m: Movement) => (m.unit_cost_npr ? npr(m.unit_cost_npr, 2) : "–"), className: "num" }] : []),
             { head: tr("Note"), cell: (m) => m.note || (m.expense ? tr("Added to expenses") : "") },
           ]}
           fields={[

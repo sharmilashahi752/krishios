@@ -1,3 +1,5 @@
+import math
+
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -69,6 +71,8 @@ class PlanViewSet(OrgScopedViewSet):
         require_role(request.user, plan.farm.organization_id, EDITORS)
         if plan.status != Plan.Status.DRAFT:
             return Response({"detail": "Only draft plans can be approved."}, status=400)
+        if not plan.items.filter(area_ha__gt=1e-6).exists():
+            return Response({"detail": "This plan plants nothing, so there is nothing to approve."}, status=400)
         s = ApproveSerializer(data=request.data, context={"plan": plan})
         s.is_valid(raise_exception=True)
         cycles = services.approve_plan(plan, request.user, s.validated_data.get("fields"))
@@ -108,6 +112,8 @@ class PlanViewSet(OrgScopedViewSet):
         def f(name, default, lo, hi):
             try:
                 v = float(request.data.get(name, default))
+                if not math.isfinite(v):
+                    v = default
             except (TypeError, ValueError):
                 v = default
             return min(max(v, lo), hi)

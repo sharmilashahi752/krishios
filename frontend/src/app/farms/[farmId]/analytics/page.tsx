@@ -159,7 +159,8 @@ export default function AnalyticsPage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <Card title={tr("Yield per hectare: plan vs actual")} icon="harvest">
-            <div className="h-64">
+            {a.crops.length === 0 && <p className="text-sm text-stone-600">{tr("No crop cycles yet.")}</p>}
+            <div className={a.crops.length === 0 ? "hidden" : "h-64"}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={yieldChart}>
                   <CartesianGrid {...grid} />

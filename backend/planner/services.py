@@ -33,6 +33,9 @@ def build_inputs(farm, season, crop_rows):
     """crop_rows: list of dicts with crop (Crop) and optional overrides.
 
     Returns a list of dicts holding every PlanItem field (except results)."""
+    def given(row, name, default):  # 0 is an answer; only an empty box means "use the KrishiOS figure"
+        return default if row.get(name) is None else row[name]
+
     irrigated = irrigated_area(farm)
     items = []
     for row in crop_rows:
@@ -44,9 +47,9 @@ def build_inputs(farm, season, crop_rows):
         items.append(
             dict(
                 crop=crop,
-                price_npr_per_kg=row.get("price_npr_per_kg") or crop.expected_price_npr_per_kg,
-                yield_kg_per_ha=row.get("yield_kg_per_ha") or crop.expected_yield_kg_per_ha,
-                cost_npr_per_ha=row.get("cost_npr_per_ha") or crop.cost_npr_per_ha,
+                price_npr_per_kg=given(row, "price_npr_per_kg", crop.expected_price_npr_per_kg),
+                yield_kg_per_ha=given(row, "yield_kg_per_ha", crop.expected_yield_kg_per_ha),
+                cost_npr_per_ha=given(row, "cost_npr_per_ha", crop.cost_npr_per_ha),
                 water_m3_per_ha=crop.water_m3_per_ha,
                 labour_days_per_ha=crop.labour_days_per_ha,
                 min_area_ha=row.get("min_area_ha") or 0.0,

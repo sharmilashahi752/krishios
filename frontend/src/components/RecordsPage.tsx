@@ -2,12 +2,12 @@
 // List + add/edit/delete for one kind of farm record.
 import { useState, type ReactNode } from "react";
 
-import { del, patch, post } from "@/lib/api";
+import { del, orAlert, patch, post } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { tr } from "@/lib/i18n";
 
 import { RecordForm, type FieldSpec } from "./RecordForm";
-import { Button, Card, Loading, Modal, Table, Td } from "./ui";
+import { Alert, Button, Card, Loading, Modal, Table, Td } from "./ui";
 
 export interface Column<T> {
   head: string;
@@ -46,7 +46,7 @@ export function RecordsSection<T extends { id: number }>({
   footer?: (rows: T[]) => ReactNode;
   onChange?: () => void;
 }) {
-  const { data, reload } = useFetch<T[]>(listPath);
+  const { data, error, reload } = useFetch<T[]>(listPath);
   const [editing, setEditing] = useState<T | "new" | null>(null);
   const done = () => {
     setEditing(null);
@@ -65,7 +65,7 @@ export function RecordsSection<T extends { id: number }>({
       }
     >
       {!data ? (
-        <Loading />
+        error ? <Alert>{error}</Alert> : <Loading />
       ) : (
         <>
           <Table head={[...columns.map((c) => c.head), ""]} empty={data.length === 0}>
@@ -105,8 +105,10 @@ export function RecordsSection<T extends { id: number }>({
                 className="mt-2"
                 onClick={async () => {
                   if (!confirm(tr("Delete this record?"))) return;
-                  await del(`${apiPath}${editing.id}/`);
-                  done();
+                  await orAlert(async () => {
+                    await del(`${apiPath}${editing.id}/`);
+                    done();
+                  });
                 }}
               >
                 {tr("Delete")}

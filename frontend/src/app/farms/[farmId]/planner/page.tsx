@@ -88,8 +88,17 @@ export default function PlannerPage() {
   }, [crops]);
 
   const unreviewed = useMemo(() => crops?.filter((c) => !c.reviewed) ?? [], [crops]);
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
-  const setRow = (i: number, patch: Partial<CropRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  // The plans on screen belong to the figures they were worked out from, so changing
+  // a figure removes them. Otherwise "Save" would store a different plan than the one shown.
+  const change = (part: Partial<typeof form>) => {
+    setForm({ ...form, ...part });
+    if (!("name" in part)) setOptions(null);
+  };
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => change({ [k]: e.target.value });
+  const setRow = (i: number, patch: Partial<CropRow>) => {
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+    setOptions(null);
+  };
 
   /** Refill the price column. Crops without a Kalimati price keep the KrishiOS figure. */
   function fillPrices(from: PriceSource, part: string) {
@@ -118,9 +127,10 @@ export default function PlannerPage() {
       crops: rows.map((r) => ({
         crop: r.crop.id,
         include: r.include,
-        price_npr_per_kg: Number(r.price) * factor,
-        yield_kg_per_ha: Number(r.yield),
-        cost_npr_per_ha: Number(r.cost),
+        // An empty box means "use the KrishiOS figure"; a typed 0 is 0.
+        price_npr_per_kg: (r.price === "" ? r.crop.expected_price_npr_per_kg : Number(r.price)) * factor,
+        yield_kg_per_ha: r.yield === "" ? null : Number(r.yield),
+        cost_npr_per_ha: r.cost === "" ? null : Number(r.cost),
         min_area_ha: r.min ? toHa(Number(r.min), unit) : 0,
         max_area_ha: r.max ? toHa(Number(r.max), unit) : null,
       })),
@@ -128,6 +138,10 @@ export default function PlannerPage() {
   }
 
   async function run() {
+    if (!(Number(form.land) > 0)) {
+      setOptions(null);
+      return setError(tr("Enter how much land you want to plant. You can also add your fields on the dashboard first."));
+    }
     setBusy(true);
     setError(null);
     try {
@@ -197,7 +211,7 @@ export default function PlannerPage() {
                 </Select>
             </Label>
             <Label label={tr("Start date")}>
-              <DateInput value={form.start_date} required onChange={(d) => setForm({ ...form, start_date: d })} />
+              <DateInput value={form.start_date} required onChange={(d) => change({ start_date: d })} />
             </Label>
             <Label label={tr("Land to plant ({unit})", { unit: unitLabel })} hint={tr("Your fields total {total} {unit}, {irrigated} irrigated.", { total: fromHa(farm.total_area_ha, unit).toFixed(2), unit: unitLabel, irrigated: fromHa(farm.irrigated_area_ha, unit).toFixed(2) })}>
               <Input type="number" step="any" min="0" value={form.land} onChange={set("land")} />
@@ -281,7 +295,7 @@ export default function PlannerPage() {
                   <Button variant="secondary" onClick={keepScenario}>
                     {tr("Keep for comparison")}
                   </Button>
-                  <Button onClick={save} disabled={busy}>
+                  <Button onClick={save} disabled={busy || !result.items.some((x) => x.area_ha > 1e-6)}>
                     {tr("Save as draft plan")}
                   </Button>
                 </div>
