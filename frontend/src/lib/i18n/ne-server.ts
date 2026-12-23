@@ -415,6 +415,8 @@ export const neServer: Record<string, string> = {
   role: ne.Role,
   image: ne.Photo,
   message: "प्रश्न",
+  "Sign in again.": "फेरि साइन इन गर्नुहोस्।",
+  "This request came from another website.": "यो अनुरोध अर्को वेबसाइटबाट आएको हो।",
   status: "अवस्था",
   category: "वर्ग",
   description: "विवरण",

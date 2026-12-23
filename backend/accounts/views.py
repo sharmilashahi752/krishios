@@ -9,14 +9,15 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from billing import services as billing
 from config.throttles import LoginThrottle, SignUpThrottle
 
 from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
-from . import export, password_reset
+from . import export, password_reset, session
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
@@ -36,6 +37,36 @@ User = get_user_model()
 class LoginView(TokenObtainPairView):
     throttle_classes = [LoginThrottle]
 
+    def post(self, request, *args, **kwargs):
+        session.check_origin(request)
+        response = super().post(request, *args, **kwargs)
+        return session.set_cookie(response, response.data.pop("refresh"))
+
+
+class RefreshView(APIView):
+    """A new access key for a browser that holds the sign-in cookie."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        session.check_origin(request)
+        s = TokenRefreshSerializer(data={"refresh": request.COOKIES.get(session.COOKIE, "")})
+        try:
+            s.is_valid(raise_exception=True)
+        except (TokenError, ValidationError, User.DoesNotExist):
+            return Response({"detail": "Sign in again."}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response({"access": s.validated_data["access"]})
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        session.check_origin(request)
+        return session.end(request, Response(status=status.HTTP_204_NO_CONTENT))
+
 
 class RegisterView(APIView):
     throttle_classes = [SignUpThrottle]
@@ -43,14 +74,11 @@ class RegisterView(APIView):
     authentication_classes = []  # an old, expired login must not block signing up
 
     def post(self, request):
+        session.check_origin(request)
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        refresh = RefreshToken.for_user(user)
-        return Response(
-            {"user": UserSerializer(user).data, "access": str(refresh.access_token), "refresh": str(refresh)},
-            status=status.HTTP_201_CREATED,
-        )
+        return session.signed_in(user, status.HTTP_201_CREATED, user=UserSerializer(user).data)
 
 
 class MeView(generics.RetrieveDestroyAPIView):
@@ -71,7 +99,7 @@ class MeView(generics.RetrieveDestroyAPIView):
                 raise ValidationError({"detail": "You are the only owner of a farm business. Delete the business or make someone else an owner first."})
             end_membership(m)
         user.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return session.end(request, Response(status=status.HTTP_204_NO_CONTENT))
 
     def get_object(self):
         return self.request.user
@@ -93,8 +121,7 @@ class ChangePasswordView(APIView):
         s = ChangePasswordSerializer(data=request.data, context={"request": request})
         s.is_valid(raise_exception=True)
         password_reset.set_password(request.user, s.validated_data["new_password"])
-        refresh = RefreshToken.for_user(request.user)
-        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
+        return session.signed_in(request.user)
 
 
 class ResetPasswordView(APIView):
@@ -106,6 +133,7 @@ class ResetPasswordView(APIView):
     authentication_classes = []
 
     def post(self, request):
+        session.check_origin(request)
         s = ResetPasswordSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         user = s.validated_data["user"]
@@ -113,8 +141,7 @@ class ResetPasswordView(APIView):
             # The same answer for a wrong name, a wrong code and an old code.
             raise ValidationError({"detail": "The username or the code is not right, or the code is too old. Ask for a new code."})
         password_reset.set_password(user, s.validated_data["new_password"])
-        refresh = RefreshToken.for_user(user)
-        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
+        return session.signed_in(user)
 
 
 @api_view(["POST"])

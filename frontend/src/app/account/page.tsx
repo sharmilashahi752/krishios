@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { MyInvitations } from "@/components/Invitations";
 import { RecordForm } from "@/components/RecordForm";
 import { Alert, Badge, Button, Card, Input, Label, Loading, Modal, PageHeader, Table, Td } from "@/components/ui";
-import { blobUrl, clearTokens, del, orAlert, patch, post } from "@/lib/api";
+import { blobUrl, del, forgetSignIn, orAlert, patch, post } from "@/lib/api";
 import { useAuth, useRequireUser } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
 import type { Business } from "@/lib/types";
@@ -130,7 +130,7 @@ export default function AccountPage() {
             const password = new FormData(e.currentTarget).get("password");
             await orAlert(async () => {
               await del("/auth/me/", { password });
-              clearTokens();
+              forgetSignIn();
               location.href = "/";
             });
           }}

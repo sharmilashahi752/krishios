@@ -1,10 +1,9 @@
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenRefreshView
 
 from accounts.views import (
-    ChangePasswordView, InvitationViewSet, LoginView, MeView, OrganizationViewSet, RegisterView, ResetPasswordView,
+    ChangePasswordView, InvitationViewSet, LoginView, LogoutView, MeView, OrganizationViewSet, RefreshView, RegisterView, ResetPasswordView,
     admin_reset_code,
 )
 from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
@@ -53,7 +52,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/register/", RegisterView.as_view()),
     path("api/auth/token/", LoginView.as_view()),
-    path("api/auth/token/refresh/", TokenRefreshView.as_view()),
+    path("api/auth/token/refresh/", RefreshView.as_view()),
+    path("api/auth/logout/", LogoutView.as_view()),
     path("api/auth/me/", MeView.as_view()),
     path("api/auth/password/", ChangePasswordView.as_view()),
     path("api/auth/reset-password/", ResetPasswordView.as_view()),

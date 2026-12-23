@@ -1,23 +1,52 @@
-// Small fetch wrapper for the Django REST API (JWT in localStorage).
+// Small fetch wrapper for the Django REST API.
+// The access key lives only in this file's memory. The key that keeps someone signed in is in a
+// cookie that scripts cannot read (backend/accounts/session.py).
 import { td, tr } from "./i18n";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+// The cookie belongs to one host name, so use the one in the address bar.
+const LOCAL = typeof window !== "undefined" && location.hostname === "127.0.0.1" ? "127.0.0.1" : "localhost";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? `http://${LOCAL}:8000/api`;
 
-const ACCESS = "krishios.access";
-const REFRESH = "krishios.refresh";
+/** Says that this browser is signed in (not a key). It changes at every sign-in, so other tabs notice. */
+const SIGNED_IN = "krishios.signed-in";
+/** Someone signed out while the server could not be reached. */
+const SIGN_OUT = "krishios.sign-out";
 
-export function saveTokens(access: string, refresh: string) {
-  localStorage.setItem(ACCESS, access);
-  localStorage.setItem(REFRESH, refresh);
+let access: string | null = null;
+
+export function signedIn(key: string) {
+  access = key;
+  localStorage.removeItem(SIGN_OUT);
+  localStorage.setItem(SIGNED_IN, String(Date.now()));
 }
 
-export function clearTokens() {
-  localStorage.removeItem(ACCESS);
-  localStorage.removeItem(REFRESH);
+export function forgetSignIn() {
+  access = null;
+  localStorage.removeItem(SIGNED_IN);
 }
 
-export function hasToken() {
-  return typeof window !== "undefined" && !!localStorage.getItem(ACCESS);
+export function isSignedIn() {
+  return typeof window !== "undefined" && !!localStorage.getItem(SIGNED_IN);
+}
+
+/** Sign out here and on the server. Without a connection the server hears it at the next visit. */
+export async function signOut() {
+  forgetSignIn();
+  localStorage.setItem(SIGN_OUT, "1");
+  await finishSignOut();
+}
+
+export async function finishSignOut() {
+  if (!localStorage.getItem(SIGN_OUT)) return;
+  const r = await fetch(`${API_URL}/auth/logout/`, { method: "POST", credentials: "include" }).catch(() => null);
+  if (r?.ok) localStorage.removeItem(SIGN_OUT);
+}
+
+/** Runs when another tab signs in or out, so this one does not go on as someone else. */
+export function onOtherTab(run: () => void) {
+  const listen = (e: StorageEvent) => e.key === SIGNED_IN && run();
+  window.addEventListener("storage", listen);
+  return () => window.removeEventListener("storage", listen);
 }
 
 export class ApiError extends Error {
@@ -56,35 +85,45 @@ export async function orAlert(action: () => Promise<unknown>) {
   }
 }
 
-async function refreshAccess(): Promise<boolean> {
-  const refresh = localStorage.getItem(REFRESH);
-  if (!refresh) return false;
-  const r = await send(`${API_URL}/auth/token/refresh/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh }),
+let renewing: Promise<boolean> | null = null;
+
+/** Get a new access key with the cookie. Requests that need one at the same moment share it. */
+function renew(): Promise<boolean> {
+  renewing ??= (async () => {
+    const r = await send(`${API_URL}/auth/token/refresh/`, { method: "POST", credentials: "include" });
+    if (r.status >= 500) throw new ApiError(r.status, null); // the server is ill, not the sign-in
+    access = r.ok ? (await r.json()).access : null;
+    return r.ok;
+  })().finally(() => {
+    renewing = null;
   });
-  if (!r.ok) return false;
-  const d = await r.json();
-  localStorage.setItem(ACCESS, d.access);
-  return true;
+  return renewing;
 }
 
-export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown } = {}, retry = true): Promise<T> {
-  const token = typeof window !== "undefined" ? localStorage.getItem(ACCESS) : null;
-  const r = await send(`${API_URL}${path}`, {
+/** fetch with the access key, which is renewed when it is missing or too old. */
+async function authorized(path: string, init: RequestInit = {}) {
+  const call = () =>
+    send(`${API_URL}${path}`, {
+      ...init,
+      // The sign-in cookie is only for these addresses.
+      credentials: path.startsWith("/auth/") ? "include" : "same-origin",
+      headers: { ...init.headers, ...(access ? { Authorization: `Bearer ${access}` } : {}) },
+    });
+  if (!access && isSignedIn()) await renew();
+  const used = access;
+  const r = await call();
+  if (r.status === 401 && used && (await renew())) return call();
+  return r;
+}
+
+export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+  const r = await authorized(path, {
     method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { "Content-Type": "application/json" },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  if (r.status === 401 && retry && (await refreshAccess())) {
-    return api<T>(path, options, false);
-  }
   if (r.status === 401) {
-    clearTokens();
+    forgetSignIn();
     if (typeof window !== "undefined" && !location.pathname.startsWith("/login")) location.href = "/login";
   }
   if (r.status === 204) return undefined as T;
@@ -98,20 +137,16 @@ export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method:
 export const del = (path: string, body?: unknown) => api(path, { method: "DELETE", body });
 
 /** multipart/form-data POST (photos, documents). */
-export async function upload<T = unknown>(path: string, form: FormData, retry = true): Promise<T> {
-  const token = localStorage.getItem(ACCESS);
-  const r = await send(`${API_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
-  if (r.status === 401 && retry && (await refreshAccess())) return upload<T>(path, form, false);
+export async function upload<T = unknown>(path: string, form: FormData): Promise<T> {
+  const r = await authorized(path, { method: "POST", body: form });
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, data);
   return data as T;
 }
 
 /** Fetch a protected file (e.g. a leaf photo) and return an object URL for <img src>. */
-export async function blobUrl(path: string, retry = true): Promise<string> {
-  const token = localStorage.getItem(ACCESS);
-  const r = await send(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-  if (r.status === 401 && retry && (await refreshAccess())) return blobUrl(path, false);
+export async function blobUrl(path: string): Promise<string> {
+  const r = await authorized(path);
   if (!r.ok) throw new ApiError(r.status, null);
   return URL.createObjectURL(await r.blob());
 }

@@ -479,11 +479,34 @@ test("the change list shows the old and the new value", async ({ page }) => {
   const farm = page.url().split("/")[4];
   // The config sends port 8000 to the test backend when it runs elsewhere.
   await page.evaluate(async (farm) => {
+    const { access } = await fetch("http://localhost:8000/api/auth/token/refresh/", { method: "POST", credentials: "include" }).then((r) => r.json());
     const api = (path: string, method: string, body: object) =>
-      fetch(`http://localhost:8000/api${path}`, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("krishios.access")}` }, body: JSON.stringify(body) }).then((r) => r.json());
+      fetch(`http://localhost:8000/api${path}`, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` }, body: JSON.stringify(body) }).then((r) => r.json());
     const e = await api("/expenses/", "POST", { farm: Number(farm), date: "2026-12-01", category: "seed", amount_npr: "500" });
     await api(`/expenses/${e.id}/`, "PATCH", { amount_npr: "50" });
   }, farm);
   await page.reload();
   await expect(page.getByText(/500\.00 → 50\.00/).first()).toBeVisible();
+});
+
+test("the sign-in survives a reload but no script can read its key", async ({ page, context }) => {
+  await login(page, "sita");
+  await page.reload();
+  await expect(page.getByText("Kohalpur farm").first()).toBeVisible();
+  const seen = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie);
+  expect(seen).not.toContain("eyJ"); // how every key begins
+  const cookie = (await context.cookies("http://localhost:8000/api/auth/")).find((c) => c.name === "krishios_refresh");
+  expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Strict" });
+});
+
+test("signing out ends the session in every tab", async ({ page, context }) => {
+  await login(page, "sita");
+  const other = await context.newPage();
+  await other.goto("/farms");
+  await expect(other.getByText("Kohalpur farm").first()).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await expect(other).toHaveURL(/\/login/, { timeout: 15_000 });
+  await page.goto("/farms");
+  await expect(page).toHaveURL(/\/login/);
 });
