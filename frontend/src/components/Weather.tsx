@@ -71,7 +71,7 @@ export function condition(code: number | null): { icon: IconName; label: Key } {
 const DAY_MS = 86400000;
 
 /** "21 Dec, 23 Dec – 25 Dec": three or more days in a row become a range. */
-function dayList(dates: string[]) {
+export function dayList(dates: string[]) {
   const runs: string[][] = [];
   for (const d of dates) {
     const run = runs[runs.length - 1];
@@ -81,7 +81,7 @@ function dayList(dates: string[]) {
   return runs.flatMap((r) => (r.length > 2 ? [`${dayMonth(r[0])} – ${dayMonth(r[r.length - 1])}`] : r.map(dayMonth))).join(", ");
 }
 
-function adviceText(a: Advice) {
+export function adviceText(a: Advice) {
   const days = dayList(a.dates);
   const crops = "crops" in a ? a.crops.map((c) => td(c)).join(", ") : "";
   switch (a.code) {
@@ -136,11 +136,10 @@ export function DayStrip({ days }: { days: WeatherDay[] }) {
   );
 }
 
-/** Dashboard card: the week and the urgent warnings only. Loads on its own so a slow forecast never holds up the page. */
+/** Dashboard card: the week only; the advisor above it lists the warnings. Loads on its own so a slow forecast never holds up the page. */
 export function WeatherCard() {
   const { farm } = useFarm();
   const { data: w, error } = useFetch<FarmWeather>(`/farms/${farm.id}/weather/`);
-  const urgent = w?.advice.filter((a) => a.level === "red" || a.level === "amber").slice(0, 3) ?? [];
   return (
     <Card
       title={w?.district ? tr("Weather in {district}", { district: districtName(w) }) : tr("Weather")}
@@ -157,10 +156,7 @@ export function WeatherCard() {
       ) : w.status === "unavailable" ? (
         <p className="text-sm text-stone-600">{tr("The weather service could not be reached. Try again in a few minutes.")}</p>
       ) : (
-        <div className="space-y-3">
-          <DayStrip days={w.days} />
-          {urgent.length > 0 && <AdviceList advice={urgent} />}
-        </div>
+        <DayStrip days={w.days} />
       )}
     </Card>
   );

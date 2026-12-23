@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type DragEvent } from "react";
 
+import { ErrorNote } from "@/components/Billing";
 import { Icon } from "@/components/Icon";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
@@ -199,7 +200,7 @@ export default function VisionPage() {
   const [cycle, setCycle] = useState("");
   const [crop, setCrop] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<Inspection | null>(null);
   const [open, setOpen] = useState<Inspection | null>(null);
   const [drag, setDrag] = useState(false);
@@ -207,7 +208,7 @@ export default function VisionPage() {
 
   function pick(f: File | undefined) {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return setError(tr("Please choose a photo (JPG or PNG)."));
+    if (!f.type.startsWith("image/")) return setError(new Error(tr("Please choose a photo (JPG or PNG).")));
     setError(null);
     setFile(f);
     setResult(null);
@@ -229,7 +230,7 @@ export default function VisionPage() {
       setResult(r);
       reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(e);
     } finally {
       setBusy(false);
     }
@@ -307,7 +308,7 @@ export default function VisionPage() {
                 </Select>
               </Label>
             )}
-            {error && <Alert>{error}</Alert>}
+            {error != null && <ErrorNote error={error} />}
             <Button className="w-full" icon="vision" disabled={!file || busy} onClick={check}>
               {busy ? tr("Checking…") : tr("Check photo")}
             </Button>

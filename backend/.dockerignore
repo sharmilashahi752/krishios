@@ -1,0 +1,9 @@
+.venv
+.env
+.pytest_cache
+**/__pycache__
+*.sqlite3
+*.bak
+*.log
+media
+staticfiles

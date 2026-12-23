@@ -90,8 +90,7 @@ export function Markdown({ text, onCite }: { text: string; onCite?: (n: number) 
         </p>,
       );
     } else if (!line.trim()) {
-      flushPara();
-      flushList();
+      flushPara(); // a list goes on after a blank line, so its numbers do not start again
     } else {
       flushList();
       para.push(line);

@@ -1,0 +1,86 @@
+# A public KrishiOS on one server. See "Put it online" in the README.
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+name: krishios
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  environment: &env
+    DJANGO_DEBUG: "false"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set it in .env.prod}
+    DJANGO_ALLOWED_HOSTS: ${DOMAIN:?set it in .env.prod},localhost
+    CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+    NUM_PROXIES: "1"
+    POSTGRES_DB: krishios
+    POSTGRES_USER: krishios
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env.prod}
+    POSTGRES_HOST: db
+    REDIS_URL: redis://redis:6379/0
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    WEATHER_API_URL: ${WEATHER_API_URL:-https://api.open-meteo.com/v1/forecast}
+  volumes:
+    - media:/app/media
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: krishios
+      POSTGRES_USER: krishios
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krishios"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  # Runs once at every start, before the site.
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: python manage.py migrate --noinput
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"]
+      interval: 30s
+      start_period: 60s
+
+  # Saves the day's market prices and sends the alerts, four times a day.
+  jobs:
+    <<: *backend
+    command: sh -c "while true; do python manage.py fetch_market_prices; python manage.py send_alerts; sleep 21600; done"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [backend, frontend]
+
+volumes:
+  pgdata:
+  media:
+  caddy:

@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 
+import { AdminBilling } from "@/components/AdminBilling";
 import { AppShell } from "@/components/AppShell";
 import { KnowledgeManager } from "@/components/KnowledgeManager";
 import { ResetCodeModal, type ResetCodeInfo } from "@/components/ResetCode";
-import { Alert, Badge, Button, Card, Input, Loading, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
+import { Alert, Badge, Button, Card, Input, Loading, PageHeader, Stat, Status, TextLink } from "@/components/ui";
 import { API_URL, orAlert, post } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
-import { shortDate } from "@/lib/format";
 import { td, tr } from "@/lib/i18n";
 
 interface Stats {
@@ -24,7 +24,6 @@ interface Stats {
   shared_documents: number;
   private_documents: number;
   conversations: number;
-  tenants: { id: number; name: string; members: number; farms: number; created_at: string }[];
 }
 
 export default function AdminPanel() {
@@ -105,20 +104,8 @@ export default function AdminPanel() {
               </Card>
             </div>
 
+            <AdminBilling />
             <ResetPasswordCard />
-
-            <Card title={tr("Tenants")} icon="people">
-              <Table head={[tr("Farm business"), tr("Members"), tr("Farms"), tr("Joined")]} empty={s.tenants.length === 0}>
-                {s.tenants.map((t) => (
-                  <tr key={t.id}>
-                    <Td className="font-medium">{t.name}</Td>
-                    <Td className="num">{t.members}</Td>
-                    <Td className="num">{t.farms}</Td>
-                    <Td className="text-stone-500">{shortDate(t.created_at)}</Td>
-                  </tr>
-                ))}
-              </Table>
-            </Card>
 
             <div>
               <h2 className="mb-3 flex items-center gap-2 text-[1rem] font-semibold">

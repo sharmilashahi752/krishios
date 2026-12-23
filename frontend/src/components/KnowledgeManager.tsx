@@ -3,6 +3,7 @@
 // base (organization documents) and the platform admin (shared documents).
 import { useState } from "react";
 
+import { ErrorNote } from "./Billing";
 import { Icon } from "./Icon";
 import { Alert, Badge, Button, Card, Input, Label, Loading, Modal, Segmented, Status, Table, Td, Textarea } from "./ui";
 import { api, del, post, upload } from "@/lib/api";
@@ -21,7 +22,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [chunks, setChunks] = useState<{ doc: KnowledgeDoc; items: { index: number; page: number | null; text: string }[] } | null>(null);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<{ title: string; page: number | null; text: string; shared: boolean }[] | null>(null);
@@ -46,7 +47,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
       setText("");
       reload();
     } catch (e) {
-      setError((e as Error).message);
+      setError(e);
     } finally {
       setBusy(false);
     }
@@ -191,7 +192,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
               <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("Paste notes, buyer terms, a recommendation from your technician…")} />
             </Label>
           )}
-          {error && <Alert>{error}</Alert>}
+          {error != null && <ErrorNote error={error} />}
           <div className="flex justify-end">
             <Button onClick={save} disabled={busy || (mode === "file" ? !file : !text.trim())}>
               {busy ? tr("Reading and indexing…") : tr("Add document")}

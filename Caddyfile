@@ -1,0 +1,15 @@
+# Caddy gets and renews the HTTPS certificate by itself.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	@django path /api/* /admin/* /static/*
+	reverse_proxy @django backend:8000
+	reverse_proxy frontend:3000
+}

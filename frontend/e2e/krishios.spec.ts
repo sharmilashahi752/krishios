@@ -250,3 +250,83 @@ test("the platform admin can make a code for a farm owner", async ({ page }) => 
   await page.getByRole("button", { name: "Make code" }).click();
   await expect(page.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/)).toBeVisible();
 });
+
+test("the home page shows the prices, and a signed-in person goes to the farms", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Grower" })).toContainText("Rs 499");
+  await page.getByRole("link", { name: "Try free for 30 days" }).click();
+  await expect(page).toHaveURL(/\/register/);
+  await login(page, "sita");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/farms/);
+});
+
+test("the advisor turns a warning into a task", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  const urea = page.getByRole("listitem").filter({ hasText: "Low stock: Urea (10 kg)" });
+  await urea.getByRole("button", { name: "Add task" }).click();
+  await expect(urea.getByText("In your tasks")).toBeVisible();
+  await page.getByRole("link", { name: "Tasks", exact: true }).click();
+  await expect(page.getByText("Buy Urea")).toBeVisible();
+});
+
+test("a new farm is guided, tries the plan free, pays, and the platform admin approves", async ({ page, browser }) => {
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/register");
+  await page.getByLabel("Farm business name").fill("Kiran Farm");
+  await page.getByLabel("Username").fill("kiran");
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "New farm" }).click();
+  await page.getByLabel("Farm name").fill("Kiran plot");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Kiran plot").first().click();
+  await expect(page.getByText("0 of 4 done")).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "Add your fields" }).getByRole("button").click();
+  await page.getByLabel("Field name").fill("Upper");
+  await page.getByLabel(/^Area/).fill("5");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("1 of 4 done")).toBeVisible();
+
+  // The admin has not said where to pay yet, so no payment can be sent.
+  await page.getByRole("link", { name: "Plan and usage" }).click();
+  await expect(page.getByText(/Free trial of the Grower plan until/)).toBeVisible();
+  await page.getByRole("button", { name: "Choose Business" }).click();
+  await expect(page.getByText("Payment details are not set up yet.", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Transaction code")).toHaveCount(0);
+
+  const admin = await (await browser.newContext()).newPage();
+  admin.on("dialog", (d) => void d.accept());
+  await login(admin, "admin");
+  await admin.goto("/admin-panel");
+  await admin.getByRole("button", { name: "Payment details" }).click();
+  await admin.getByLabel(/How to pay/).fill("eSewa ID: test");
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByText("Farm owners cannot see where to pay yet.", { exact: false })).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Choose Business" }).click();
+  await expect(page.getByText("eSewa ID: test")).toBeVisible();
+  await page.getByLabel("Transaction code").fill("TEST-123");
+  await page.getByRole("button", { name: "I have paid" }).click();
+  await expect(page.getByText(/waiting to be checked/)).toBeVisible();
+
+  await admin.reload();
+  await admin.getByRole("row", { name: /Kiran Farm.*TEST-123/ }).getByRole("button", { name: "Money received" }).click();
+  await expect(admin.getByText("No payments are waiting.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(/Business plan, paid until/)).toBeVisible();
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await expect(page.getByText(/Payment received\. Your Business plan runs until/)).toBeVisible();
+});
+
+test("a manager sees the plan but cannot change it", async ({ page }) => {
+  await login(page, "gita");
+  await expect(page.getByRole("link", { name: "Plan and usage" })).toBeVisible();
+  await page.goto("/billing");
+  await expect(page.getByText(/plan, given by KrishiOS/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Choose/ })).toHaveCount(0);
+  await expect(page.getByText("Only the farm owner can change the plan.")).toBeVisible();
+});

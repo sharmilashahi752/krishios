@@ -368,6 +368,24 @@ export const neServer: Record<string, string> = {
   "Please keep questions under 2000 characters.": "प्रश्न २००० अक्षरभन्दा छोटो राख्नुहोस्।",
   "This proposal was already handled.": "यो प्रस्ताव पहिल्यै टुङ्गिसक्यो।",
 
+// Plans and payments
+  Free: "नि:शुल्क",
+  Grower: "किसान",
+  Business: "व्यवसाय",
+  "A payment is already waiting to be checked.": "एउटा भुक्तानी पहिल्यै जाँच्न बाँकी छ।",
+  "This payment was already checked.": "यो भुक्तानी जाँचिसकिएको छ।",
+  "This transaction code was already sent.": "यो कारोबार कोड पहिल्यै पठाइएको छ।",
+  "This plan has no price for that period.": "यो अवधिका लागि प्याकेजको मूल्य राखिएको छैन।",
+  "Write why, so the farmer knows what to do.": "किसानलाई थाहा होस् भनेर कारण लेख्नुहोस्।",
+  "Choose a plan.": "प्याकेज छान्नुहोस्।",
+  "Enter 1 to 3650 days.": "१ देखि ३६५० दिनसम्म राख्नुहोस्।",
+  "The Free plan cannot have a price.": "नि:शुल्क प्याकेजको मूल्य राख्न मिल्दैन।",
+  "Platform admins only.": ne["Platform admins only."],
+  reference: ne["Transaction code"],
+  tier: ne["Subscription plan"],
+  days: ne.Days,
+  reason: ne.Reason,
+
   // Form field names used in front of an error
   username: ne.Username,
   password: ne.Password,
@@ -430,6 +448,13 @@ export const nePatterns: [RegExp, Translate][] = [
   [/^(.+) earned the most per hectare \(NPR (\S+)\/ha\)\.$/, ([crop, n], td) => `${td(crop)}ले प्रति हेक्टर सबैभन्दा बढी कमायो (रु ${n}/हेक्टर)।`],
 
   [/^Only (\S+) (.+) in stock\.$/, ([n, unit]) => `मौज्दात ${n} ${unit} मात्र छ।`],
+  [/^Your plan allows (\d+) farms\. Upgrade to add another\.$/, ([n]) => `तपाईंको प्याकेजमा ${n} फार्म मात्र मिल्छ। अर्को थप्न ठूलो प्याकेज लिनुहोस्।`],
+  [/^Your plan allows (\d+) people, including open invitations\. Upgrade to add another\.$/, ([n]) => `तपाईंको प्याकेजमा निमन्त्रणासहित ${n} जना मात्र मिल्छ। अर्को थप्न ठूलो प्याकेज लिनुहोस्।`],
+  [/^Your plan allows (\d+) private documents\. Upgrade to add another\.$/, ([n]) => `तपाईंको प्याकेजमा ${n} निजी कागजात मात्र मिल्छ। अर्को थप्न ठूलो प्याकेज लिनुहोस्।`],
+  [/^Your business has used its (\d+) leaf photo checks for this month\. Upgrade for more\.$/, ([n]) => `तपाईंको व्यवसायको यो महिनाको ${n} फोटो जाँच सकियो। थप चाहिए ठूलो प्याकेज लिनुहोस्।`],
+  [/^Your business has used its (\d+) AI questions for this month\. Upgrade for more\.$/, ([n]) => `तपाईंको व्यवसायको यो महिनाको ${n} AI प्रश्न सकियो। थप चाहिए ठूलो प्याकेज लिनुहोस्।`],
+  [/^You already own (\d+) businesses on the Free plan\. Upgrade one of them to open another\.$/, ([n]) => `नि:शुल्क प्याकेजमा तपाईंका ${n} व्यवसाय भइसके। अर्को खोल्न एउटाको प्याकेज बढाउनुहोस्।`],
+  [/^Request was throttled\.(?: Expected available in (\d+) seconds?\.)?$/, ([n]) => (n ? `धेरै पटक प्रयास भयो। ${n} सेकेन्डपछि फेरि गर्नुहोस्।` : "धेरै पटक प्रयास भयो। केही बेरपछि फेरि गर्नुहोस्।")],
   [/^Your role \((\w+)\) cannot do this\.$/, ([role], td) => `तपाईंको भूमिका (${td(role)}) ले यो गर्न मिल्दैन।`],
   [/^The password is too similar to the (.+)\.$/, () => "पासवर्ड तपाईंको नाम वा इमेलसँग धेरै मिल्छ।"],
 

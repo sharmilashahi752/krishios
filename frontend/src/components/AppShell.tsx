@@ -8,6 +8,7 @@ import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
 import { td, tr, type Key } from "@/lib/i18n";
 
+import { Bell } from "./Bell";
 import { Icon, type IconName } from "./Icon";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo, LogoMark } from "./Logo";
@@ -94,6 +95,7 @@ const GLOBAL_NAV: NavItem[] = [
   { href: "/farms", label: "My farms", icon: "farms" },
   { href: "/crops", label: "Crop explorer", icon: "crop" },
   { href: "/diseases", label: "Disease library", icon: "leaf" },
+  { href: "/billing", label: "Plan and usage", icon: "wallet", editorsOnly: true },
   { href: "/account", label: "My account", icon: "people" },
   { href: "/admin-panel", label: "Platform admin", icon: "shield", staffOnly: true },
 ];
@@ -243,7 +245,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
             <div className="mx-2 my-3 border-t border-line" />
           </>
         )}
-        {GLOBAL_NAV.filter((n) => !n.staffOnly || user?.is_staff).map((n) => (
+        {GLOBAL_NAV.filter((n) => (!n.staffOnly || user?.is_staff) && (!n.editorsOnly || user?.memberships?.some((m) => m.role !== "worker"))).map((n) => (
           <NavLink key={n.href} item={n} href={n.href} active={pathname.startsWith(n.href) && (n.href !== "/farms" || !farm)} collapsed={collapsed} onNavigate={onNavigate} />
         ))}
       </nav>
@@ -347,7 +349,8 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
             </button>
           )}
           <Breadcrumb farm={farm} />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <Bell />
             <LanguageSwitch />
           </div>
         </header>

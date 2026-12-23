@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { AdvisorCard } from "@/components/Advisor";
 import { RecordForm } from "@/components/RecordForm";
 import { Icon, type IconName } from "@/components/Icon";
 import { MarketCard } from "@/components/Market";
+import { SetupGuide } from "@/components/SetupGuide";
 import { WeatherCard } from "@/components/Weather";
-import { Alert, Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
+import { Badge, Button, Card, cx, Loading, Modal, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { del, orAlert, patch, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
@@ -57,7 +59,7 @@ function Progress({ value, tone = "green" }: { value: number; tone?: "green" | "
 export default function FarmOverview() {
   const { farm, canEdit, unit, reloadFarm } = useFarm();
   const { user } = useAuth();
-  const { data: s } = useFetch<Summary>(`/farms/${farm.id}/summary/`);
+  const { data: s, reload: reloadSummary } = useFetch<Summary>(`/farms/${farm.id}/summary/`);
   const [editing, setEditing] = useState<Field | "new" | null>(null);
   const unitLabel = unitName(unit);
   const base = `/farms/${farm.id}`;
@@ -79,6 +81,9 @@ export default function FarmOverview() {
           </>
         }
       />
+
+      {s && <SetupGuide hasCrops={s.active_cycles > 0 || !!s.season || s.harvest_kg_total > 0} hasCosts={(s.money?.spent ?? 0) > 0} onAddField={() => setEditing("new")} />}
+      <AdvisorCard onTaskAdded={reloadSummary} />
 
       {s?.season && (
         <section className="mb-4 overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
@@ -121,15 +126,6 @@ export default function FarmOverview() {
           </>
         )}
       </div>
-
-      {s && (s.low_stock.length > 0 || s.overdue_tasks > 0 || s.disease_alerts > 0 || (s.money?.loans_overdue ?? 0) > 0) && (
-        <div className="mt-4 space-y-2">
-          {(s.money?.loans_overdue ?? 0) > 0 && <Alert tone="red">{tr("A loan is past its due date; interest keeps growing.")} <TextLink href={`${base}/loans`}>{tr("Open loans")}</TextLink></Alert>}
-          {s.overdue_tasks > 0 && <Alert tone="red">{tr(s.overdue_tasks > 1 ? "{n} tasks are overdue." : "{n} task is overdue.", { n: s.overdue_tasks })} <TextLink href={`${base}/tasks`}>{tr("Open tasks")}</TextLink></Alert>}
-          {s.disease_alerts > 0 && <Alert tone="amber">{tr("Krishi Vision found a possible disease in the last two weeks.")} <TextLink href={`${base}/vision`}>{tr("Review photos")}</TextLink></Alert>}
-          {s.low_stock.length > 0 && <Alert tone="amber">{tr("Low stock: {items}", { items: s.low_stock.map((i) => `${i.name} (${num(i.quantity, 1)} ${td(i.unit)})`).join(", ") })}</Alert>}
-        </div>
-      )}
 
       <WeatherCard />
       <MarketCard />

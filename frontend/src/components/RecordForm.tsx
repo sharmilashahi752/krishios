@@ -3,8 +3,9 @@
 // repeating the same input code.
 import { useState, type FormEvent } from "react";
 
+import { ErrorNote } from "./Billing";
 import { DateInput } from "./DateInput";
-import { Alert, Button, Input, Label, Select, Textarea } from "./ui";
+import { Button, Input, Label, Select, Textarea } from "./ui";
 import { tr } from "@/lib/i18n";
 
 export type FieldSpec = {
@@ -32,7 +33,7 @@ export function RecordForm({
   onDone?: () => void;
 }) {
   const [values, setValues] = useState<Record<string, unknown>>(initial);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const set = (k: string, v: unknown) => setValues((s) => ({ ...s, [k]: v }));
@@ -44,7 +45,7 @@ export function RecordForm({
     const clean: Record<string, unknown> = {};
     for (const f of fields) {
       let v = values[f.name];
-      if (v === "" && !f.required) v = f.type === "text" || f.type === "textarea" ? "" : null;
+      if (v === "" && !f.required) v = !f.type || f.type === "text" || f.type === "textarea" ? "" : null;
       if (f.type === "number" && v !== null && v !== "" && v !== undefined) v = Number(v);
       if (f.type === "select" && v !== null && v !== "" && f.options?.every((o) => typeof o.value === "number")) v = Number(v);
       clean[f.name] = v;
@@ -53,7 +54,7 @@ export function RecordForm({
       await onSubmit(clean);
       onDone?.();
     } catch (err) {
-      setError((err as Error).message);
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -99,7 +100,7 @@ export function RecordForm({
           </Label>
         );
       })}
-      {error && <Alert>{error}</Alert>}
+      {error != null && <ErrorNote error={error} />}
       <div className="flex justify-end gap-2 pt-2">
         <Button type="submit" disabled={busy}>
           {busy ? tr("Saving…") : submitLabel}
