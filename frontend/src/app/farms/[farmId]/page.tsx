@@ -82,7 +82,8 @@ export default function FarmOverview() {
         }
       />
 
-      {s && <SetupGuide hasCrops={s.active_cycles > 0 || !!s.season || s.harvest_kg_total > 0} hasCosts={(s.money?.spent ?? 0) > 0} onAddField={() => setEditing("new")} />}
+      {/* Without internet the money is unknown, not zero. */}
+      {s?.money && <SetupGuide hasCrops={s.active_cycles > 0 || !!s.season || s.harvest_kg_total > 0} hasCosts={s.money.spent > 0} onAddField={() => setEditing("new")} />}
       <AdvisorCard onTaskAdded={reloadSummary} />
 
       {s?.season && (

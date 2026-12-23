@@ -665,6 +665,7 @@ test("the dashboard and other pages make sense without internet", async ({ page,
   await expect(page.getByText("Open tasks")).toBeVisible();
   await expect(page.getByText("Loading…")).toHaveCount(0);
   await expect(page.getByText("Total spent")).toHaveCount(0); // money is not kept on the phone
+  await expect(page.getByText("Set up your farm")).toHaveCount(0); // nor taken for zero
   await page.goto(`${farm}/analytics`);
   await expect(page.getByText("This page needs internet.")).toBeVisible();
   await page.getByRole("link", { name: "My farms" }).click();
