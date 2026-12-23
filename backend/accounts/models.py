@@ -60,6 +60,15 @@ class FirstPassword(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class ResetCode(models.Model):
+    """A one-time code for someone who forgot their password. Only a hash is stored."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reset_code")
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    wrong_tries = models.PositiveSmallIntegerField(default=0)
+
+
 class AuditLog(models.Model):
     """Records important changes (who changed what, and when)."""
 

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { ResetCodeModal, type ResetCodeInfo } from "@/components/ResetCode";
 import { RecordForm } from "@/components/RecordForm";
 import { Badge, Button, Card, Loading, Modal, PageHeader, Select, Table, Td } from "@/components/ui";
 import { del, orAlert, patch, post } from "@/lib/api";
@@ -33,6 +34,7 @@ export default function MembersPage() {
   const { data: members, reload } = useFetch<Member[]>(`/organizations/${org}/members/`);
   const { data: invited, reload: reloadInvited } = useFetch<Invitation[]>(`/organizations/${org}/invitations/`);
   const { data: log } = useFetch<LogEntry[]>(`/organizations/${org}/audit-log/`);
+  const [code, setCode] = useState<ResetCodeInfo | null>(null);
   const [adding, setAdding] = useState(false);
 
   return (
@@ -73,6 +75,18 @@ export default function MembersPage() {
                     )}
                   </Td>
                   <Td className="text-right">
+                    {isOwner && m.role !== "owner" && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          if (!confirm(tr("Make a code so {user} can choose a new password?", { user: m.user.username }))) return;
+                          await orAlert(async () => setCode(await post<ResetCodeInfo>(`/organizations/${org}/members/${m.id}/reset-code/`, {})));
+                        }}
+                      >
+                        {tr("Reset password")}
+                      </Button>
+                    )}
                     {isOwner && m.user.id !== user?.id && (
                       <Button
                         size="sm"
@@ -136,6 +150,7 @@ export default function MembersPage() {
           )}
         </Card>
       </div>
+      <ResetCodeModal info={code} onClose={() => setCode(null)} />
       <Modal open={adding} onClose={() => setAdding(false)} title={tr("Add a person")}>
         <RecordForm
           fields={[

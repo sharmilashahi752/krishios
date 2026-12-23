@@ -55,6 +55,11 @@ password before it can join a second business, because that owner knows the firs
 The **My account** page creates, renames and leaves businesses and changes the password
 (which signs out other devices). A business always keeps at least one owner.
 
+**Forgotten passwords** need no email. The farm owner makes a one-time code for a worker or
+manager on the People page; a platform admin makes one for a farm owner. The code works once,
+for 24 hours and five tries. An owner cannot make one for someone who also belongs to, or is
+invited to, another business (`accounts/password_reset.py`).
+
 ## Run it on your computer
 
 You need **Python 3.11+** and **Node.js 20+**.
@@ -161,7 +166,7 @@ cd backend
 pytest
 ```
 
-139 tests: the optimizer against hand-solved problems and 20 random problems;
+144 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -184,23 +189,24 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 13 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 15 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
-switches to Nepali; an invited person joins a second business and the two stay apart.
+switches to Nepali; an invited person joins a second business and the two stay apart;
+a worker with a forgotten password gets a code from the owner.
 
 ## API overview
 
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
-- `auth/register/`, `auth/me/`, `auth/password/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
+- `auth/register/`, `auth/me/`, `auth/password/`, `auth/reset-password/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
 - `farms/` (+ `summary/`, `report/?plan=`, `money/`, `analytics/`, `weather/`, `market/`), `fields/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
 - `inspections/` (+ `image/`, `feedback/`), `vision/status/`
 - `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
-- `admin/stats/` (platform admins)
+- `admin/stats/`, `admin/reset-code/` (platform admins)
 
 ## Project layout
 

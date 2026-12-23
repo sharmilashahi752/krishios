@@ -221,3 +221,32 @@ test("account page: second business, refusing to leave without an owner, new pas
   await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
   await expect(row).toBeVisible();
 });
+
+test("a worker who forgot the password gets a code from the owner", async ({ page, browser }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "People" }).click();
+  page.on("dialog", (d) => void d.accept());
+  await page.getByRole("row", { name: /ram/ }).first().getByRole("button", { name: "Reset password" }).click();
+  const code = await page.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/).innerText();
+
+  const ram = await (await browser.newContext()).newPage();
+  await ram.goto("/login");
+  await ram.getByRole("link", { name: "Forgot your password?" }).click();
+  await ram.getByLabel("Username").fill("ram");
+  await ram.getByLabel("Code").fill("AAAA-AAAA");
+  await ram.getByLabel("New password").fill("Mustang-hill-77");
+  await ram.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(ram.getByText(/the code is not right/)).toBeVisible();
+  await ram.getByLabel("Code").fill(code);
+  await ram.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(ram.getByText("Kohalpur farm")).toBeVisible();
+});
+
+test("the platform admin can make a code for a farm owner", async ({ page }) => {
+  await login(page, "admin");
+  await page.goto("/admin-panel");
+  await page.getByLabel("Username").fill("sita");
+  await page.getByRole("button", { name: "Make code" }).click();
+  await expect(page.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/)).toBeVisible();
+});

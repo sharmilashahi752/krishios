@@ -1,8 +1,11 @@
 "use client";
+import { useState } from "react";
+
 import { AppShell } from "@/components/AppShell";
 import { KnowledgeManager } from "@/components/KnowledgeManager";
-import { Alert, Badge, Card, Loading, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
-import { API_URL } from "@/lib/api";
+import { ResetCodeModal, type ResetCodeInfo } from "@/components/ResetCode";
+import { Alert, Badge, Button, Card, Input, Loading, PageHeader, Stat, Status, Table, Td, TextLink } from "@/components/ui";
+import { API_URL, orAlert, post } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
 import { shortDate } from "@/lib/format";
@@ -102,6 +105,8 @@ export default function AdminPanel() {
               </Card>
             </div>
 
+            <ResetPasswordCard />
+
             <Card title={tr("Tenants")} icon="people">
               <Table head={[tr("Farm business"), tr("Members"), tr("Farms"), tr("Joined")]} empty={s.tenants.length === 0}>
                 {s.tenants.map((t) => (
@@ -125,5 +130,32 @@ export default function AdminPanel() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+/** For farm owners who forgot their password: nobody in their business can help them. */
+function ResetPasswordCard() {
+  const [username, setUsername] = useState("");
+  const [code, setCode] = useState<ResetCodeInfo | null>(null);
+  return (
+    <Card title={tr("Reset a password")} icon="shield">
+      <p className="mb-3 text-sm text-stone-500">{tr("Check that the person asking really owns the account before you give them a code.")}</p>
+      <form
+        className="flex max-w-md gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await orAlert(async () => {
+            setCode(await post<ResetCodeInfo>("/admin/reset-code/", { username }));
+            setUsername("");
+          });
+        }}
+      >
+        <Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder={tr("Username")} aria-label={tr("Username")} autoCapitalize="none" required />
+        <Button type="submit" className="shrink-0">
+          {tr("Make code")}
+        </Button>
+      </form>
+      <ResetCodeModal info={code} onClose={() => setCode(null)} />
+    </Card>
   );
 }

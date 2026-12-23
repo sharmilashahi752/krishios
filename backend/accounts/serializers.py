@@ -114,6 +114,21 @@ class InvitationSerializer(serializers.ModelSerializer):
         return (o.invited_by.first_name or o.invited_by.username) if o.invited_by else None
 
 
+class ResetPasswordSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    code = serializers.CharField(max_length=20)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        name = attrs["username"]
+        attrs["user"] = User.objects.filter(username=name).first() or User.objects.filter(username__iexact=name).first()
+        try:  # before the code, so a weak password does not use up a try
+            validate_password(attrs["new_password"], User(username=name))
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"new_password": e.messages})
+        return attrs
+
+
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(write_only=True)

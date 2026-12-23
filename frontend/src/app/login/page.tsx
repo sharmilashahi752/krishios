@@ -53,6 +53,11 @@ export default function LoginPage() {
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? tr("Signing in…") : tr("Sign in")}
           </Button>
+          <p className="text-center text-sm">
+            <Link href="/reset-password" className="font-medium text-stone-500 hover:text-ink">
+              {tr("Forgot your password?")}
+            </Link>
+          </p>
           <p className="pt-1 text-center text-sm text-stone-500">
             {tr("New farm?")}{" "}
             <Link href="/register" className="font-semibold text-brand-600 hover:text-brand-700">

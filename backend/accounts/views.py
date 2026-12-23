@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
+from . import password_reset
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
@@ -19,6 +20,7 @@ from .serializers import (
     MembershipSerializer,
     OrganizationSerializer,
     RegisterSerializer,
+    ResetPasswordSerializer,
     UserSerializer,
 )
 
@@ -62,12 +64,44 @@ class ChangePasswordView(APIView):
     def post(self, request):
         s = ChangePasswordSerializer(data=request.data, context={"request": request})
         s.is_valid(raise_exception=True)
-        with transaction.atomic():
-            request.user.set_password(s.validated_data["new_password"])
-            request.user.save(update_fields=["password"])
-            FirstPassword.objects.filter(user=request.user).delete()
+        password_reset.set_password(request.user, s.validated_data["new_password"])
         refresh = RefreshToken.for_user(request.user)
         return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
+
+
+class ResetPasswordView(APIView):
+    """Choose a new password with a one-time code from the farm owner or a platform admin."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        s = ResetPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        user = s.validated_data["user"]
+        if not password_reset.check_code(user, s.validated_data["code"]):
+            # The same answer for a wrong name, a wrong code and an old code.
+            raise ValidationError({"detail": "The username or the code is not right, or the code is too old. Ask for a new code."})
+        password_reset.set_password(user, s.validated_data["new_password"])
+        refresh = RefreshToken.for_user(user)
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh)})
+
+
+@api_view(["POST"])
+def admin_reset_code(request):
+    """Platform admin: a one-time code for anyone who forgot their password."""
+    if not request.user.is_staff:
+        raise PermissionDenied("Platform admins only.")
+    user = User.objects.filter(username__iexact=str(request.data.get("username", "")).strip(), is_active=True).first()
+    if user is None:
+        raise ValidationError({"username": "Nobody uses this username."})
+    if user.is_staff:
+        raise ValidationError({"username": "A platform admin's password cannot be reset here."})
+    with transaction.atomic():
+        data = password_reset.make_code(user)
+        for m in user.memberships.all():  # the businesses they can open should know
+            audit(request.user, m.organization_id, "update", m, f"Platform admin made a password reset code for {user.username}")
+    return Response(data)
 
 
 def end_membership(membership):
@@ -158,6 +192,17 @@ class OrganizationViewSet(
             membership = Membership.objects.create(user=user, organization=org, role=d["role"])
             audit(request.user, org.id, "create", membership, f"Added {user.username} as {membership.role}")
         return Response({"invited": False, **MembershipSerializer(membership).data}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path=r"members/(?P<member_id>\d+)/reset-code")
+    @transaction.atomic
+    def reset_code(self, request, pk=None, member_id=None):
+        org = self.get_object()
+        require_role(request.user, org.id, {OWNER})
+        membership = generics.get_object_or_404(Membership.objects.select_related("user"), id=member_id, organization=org)
+        if not password_reset.owner_may_reset(membership):
+            raise PermissionDenied("Only a platform admin can reset this person's password.")
+        audit(request.user, org.id, "update", membership, f"Made a password reset code for {membership.user.username}")
+        return Response(password_reset.make_code(membership.user))
 
     @action(detail=True, methods=["get"])
     def invitations(self, request, pk=None):

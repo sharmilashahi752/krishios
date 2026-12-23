@@ -958,6 +958,23 @@ export const ne = {
   "Invited, not answered yet": "निमन्त्रणा पठाइएको, जवाफ आएको छैन",
   "Cancel invitation": "निमन्त्रणा रद्द गर्नुहोस्",
   "Switch farm": "अर्को फार्ममा जानुहोस्",
+  // ---- Forgotten password
+  "Forgot your password?": "पासवर्ड बिर्सनुभयो?",
+  "Choose a new password": "नयाँ पासवर्ड राख्नुहोस्",
+  "You need a code. Workers and managers get one from their farm owner. Farm owners get one from the KrishiOS platform admin.": "तपाईंलाई कोड चाहिन्छ। कामदार र व्यवस्थापकले फार्म मालिकबाट पाउँछन्। फार्म मालिकले KrishiOS प्लेटफर्म एडमिनबाट पाउँछन्।",
+  "Code": "कोड",
+  "8 letters and numbers, valid for 24 hours.": "८ वटा अक्षर र अङ्क, २४ घण्टासम्म चल्छ।",
+  "Save and sign in": "सेभ गरेर साइन इन गर्नुहोस्",
+  "Back to sign in": "साइन इनमा फर्कनुहोस्",
+  "Password reset code": "पासवर्ड बदल्ने कोड",
+  "Give this code to {user} in person or by phone. It works once, until {time}.": "यो कोड {user} लाई भेटेर वा फोनबाट दिनुहोस्। यो एक पटक मात्र, {time} सम्म चल्छ।",
+  "They open “Forgot your password?” on the sign-in page and choose a new password.": "उहाँले साइन इन पृष्ठमा “पासवर्ड बिर्सनुभयो?” खोलेर नयाँ पासवर्ड राख्नुहुन्छ।",
+  "Anyone with this code can sign in as this person. It is not shown again.": "यो कोड भएको जोसुकैले यस व्यक्तिको खाता खोल्न सक्छ। यो फेरि देखाइँदैन।",
+  "Make a code so {user} can choose a new password?": "{user} ले नयाँ पासवर्ड राख्न कोड बनाउने हो?",
+  "Reset password": "पासवर्ड रिसेट",
+  "Reset a password": "पासवर्ड रिसेट गर्नुहोस्",
+  "Check that the person asking really owns the account before you give them a code.": "कोड दिनुअघि माग्ने व्यक्ति खाताको असली मालिक हो कि होइन, पक्का गर्नुहोस्।",
+  "Make code": "कोड बनाउनुहोस्",
 } as const;
 
 export type Key = keyof typeof ne;
