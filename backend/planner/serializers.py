@@ -41,6 +41,17 @@ class PlanInputSerializer(serializers.Serializer):
         return attrs
 
 
+class RotationInputSerializer(serializers.Serializer):
+    farm = OrgOwnedPrimaryKeyField(queryset=Farm.objects.all())
+    seasons_ahead = serializers.ChoiceField(choices=[3, 6], required=False, default=3)
+    rest = serializers.ChoiceField(choices=[1, 2], required=False, default=2)
+    budget_npr = serializers.FloatField(min_value=0)
+    labour_days = serializers.FloatField(required=False, allow_null=True, min_value=0)
+    max_share = serializers.FloatField(required=False, default=1.0, min_value=0.05, max_value=1.0)
+    use_own = serializers.BooleanField(required=False, default=False)
+    save = serializers.BooleanField(required=False, default=False)
+
+
 class PlanItemSerializer(serializers.ModelSerializer):
     crop_name = serializers.CharField(source="crop.name", read_only=True)
     expected_yield_kg = serializers.FloatField(read_only=True)

@@ -9,7 +9,7 @@ from farms.scoping import OrgScopedViewSet
 
 from . import services
 from .models import Plan
-from .serializers import ApproveSerializer, PlanInputSerializer, PlanSerializer
+from .serializers import ApproveSerializer, PlanInputSerializer, PlanSerializer, RotationInputSerializer
 
 
 class PlanViewSet(OrgScopedViewSet):
@@ -44,6 +44,23 @@ class PlanViewSet(OrgScopedViewSet):
         items = services.build_inputs(farm, data["season"], data.pop("crops"))
         results = services.options(items, data, services.irrigated_area(farm))
         return Response({goal: services.result_to_dict(items, r) for goal, r in results.items()})
+
+    @action(detail=False, methods=["post"])
+    def rotation(self, request):
+        """Several seasons planned together, field by field. {"save": true} also stores them as drafts."""
+        s = RotationInputSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        data = dict(s.validated_data)
+        farm, save = data.pop("farm"), data.pop("save")
+        require_role(request.user, farm.organization_id, EDITORS)
+        if not any(f.area_ha > 0 for f in farm.fields.all()):
+            return Response({"detail": "Add your fields first. Rotation is planned field by field."}, status=400)
+        out, plans = services.rotation_plan(farm, user=request.user if save else None, **data)
+        if out is None:
+            return Response({"detail": "KrishiOS could not work out a rotation in time. Try 3 seasons."}, status=400)
+        for plan in plans:
+            audit(request.user, farm.organization_id, "create", plan, f"Plan '{plan.name}' from the rotation planner")
+        return Response({**out, "plans": [p.id for p in plans]}, status=status.HTTP_201_CREATED if plans else 200)
 
     @action(detail=False, methods=["post"])
     def preview(self, request):

@@ -47,6 +47,16 @@ Gemini to put them in order, using only those facts and cited guides (`brief.py`
 new alerts, new tasks and plan messages. `python manage.py send_alerts` creates the alerts;
 run it daily.
 
+**Crop rotation.** The rotation page plans the next 3 or 6 seasons together, field by field, with a
+mixed-integer linear programme (`backend/planner/rotation.py`). A field grows one plant family per season
+and the family stays away for 1 or 2 seasons; what grew there before counts. The page also shows how much
+expected profit rotation costs. It does not count harvest lost to soil disease, and with 2 seasons of rest
+a family can come back after one year, sooner than the 2-3 years the guides advise. Each season can be
+saved as a draft plan; approving it creates one crop cycle per field.
+
+**Change log.** Edits made on the farm pages keep the old and the new value, shown on the People page.
+Changes made in the Django admin are not in it.
+
 **Following a sick crop.** After a sick leaf photo, one press adds two tasks: check the plants today and
 take a new photo in 5 days. The advisor asks for that photo if nobody took it, and says when the newest
 photo looks healthy, without calling the crop cured. The farm's own correction of a result counts
@@ -239,7 +249,7 @@ cd backend
 pytest
 ```
 
-190 tests: the optimizer against hand-solved problems and 20 random problems;
+197 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -262,7 +272,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 24 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 26 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;
@@ -280,7 +290,7 @@ All under `/api/`, JWT auth (`POST /api/auth/token/`).
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
 - `inspections/` (+ `image/`, `feedback/`), `vision/status/`
 - `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
-- `farms/<id>/own-figures/`, `farms/<id>/advisor/`, `farms/<id>/brief/`, `notifications/` (+ `read/`)
+- `plans/rotation/` (several seasons together), `farms/<id>/own-figures/`, `farms/<id>/advisor/`, `farms/<id>/brief/`, `notifications/` (+ `read/`)
 - `billing/tiers/` (public), `billing/<business>/` (+ `payments/`), `organizations/<id>/export/`, `health/`
 - `admin/stats/`, `admin/reset-code/`, `admin/billing/` (+ `payments/`, `tiers/`, `settings/`, `organizations/`) (platform admins)
 

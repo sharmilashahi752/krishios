@@ -42,6 +42,7 @@ const FARM_GROUPS: NavGroup[] = [
     icon: "decide",
     items: [
       { href: "/planner", label: "Crop planner", icon: "planner", editorsOnly: true },
+      { href: "/rotation", label: "Crop rotation", icon: "refresh", editorsOnly: true },
       { href: "/plans", label: "Plans", icon: "plans", editorsOnly: true },
     ],
   },

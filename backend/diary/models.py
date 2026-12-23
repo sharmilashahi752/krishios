@@ -17,7 +17,8 @@ class CropCycle(models.Model):
     farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="cycles")
     field = models.ForeignKey(Field, null=True, blank=True, on_delete=models.SET_NULL, related_name="cycles")
     crop = models.ForeignKey(Crop, on_delete=models.PROTECT)
-    plan_item = models.OneToOneField("planner.PlanItem", null=True, blank=True, on_delete=models.SET_NULL, related_name="cycle")
+    # A crop planned on two fields becomes two cycles.
+    plan_item = models.ForeignKey("planner.PlanItem", null=True, blank=True, on_delete=models.SET_NULL, related_name="cycles")
     area_ha = models.FloatField()
     start_date = models.DateField()
     expected_end_date = models.DateField(null=True, blank=True)
@@ -158,6 +159,9 @@ class StockMovement(models.Model):
     class Meta:
         ordering = ["-date", "-id"]
 
+    def __str__(self):
+        return f"{self.date} {self.item} {self.kind} {self.quantity:g} {self.item.unit}"
+
     @property
     def signed_quantity(self):
         if self.kind == self.Kind.OUT:
@@ -178,6 +182,9 @@ class Harvest(models.Model):
     class Meta:
         ordering = ["-date", "-id"]
 
+    def __str__(self):
+        return f"{self.date} {self.cycle.crop} {self.quantity_kg:g} kg"
+
 
 class Sale(models.Model):
     cycle = models.ForeignKey(CropCycle, on_delete=models.CASCADE, related_name="sales")
@@ -191,6 +198,9 @@ class Sale(models.Model):
 
     class Meta:
         ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date} {self.cycle.crop} {self.quantity_kg:g} kg"
 
     @property
     def amount_npr(self):
@@ -238,6 +248,9 @@ class LoanRepayment(models.Model):
     class Meta:
         ordering = ["-date", "-id"]
 
+    def __str__(self):
+        return f"{self.date} {self.loan.lender} NPR {self.amount_npr}"
+
 
 class OtherIncome(models.Model):
     """Farm income that is not a crop sale, such as a government subsidy or a grant."""
@@ -258,3 +271,6 @@ class OtherIncome(models.Model):
 
     class Meta:
         ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date} {self.get_kind_display()} NPR {self.amount_npr}"

@@ -55,6 +55,10 @@ TASKS = {
 }
 
 
+FAMILY = {"Tomato": "Solanaceae", "Potato": "Solanaceae", "Cabbage": "Brassicaceae", "Cauliflower": "Brassicaceae",
+          "Cucumber": "Cucurbitaceae"}
+
+
 class Command(BaseCommand):
     help = "Create or update the five prototype crops with sourced Nepal coefficients."
 
@@ -63,7 +67,7 @@ class Command(BaseCommand):
             crop, created = Crop.objects.update_or_create(
                 name=name,
                 defaults=dict(
-                    name_ne=ne, expected_yield_kg_per_ha=y, expected_price_npr_per_kg=p, cost_npr_per_ha=c,
+                    name_ne=ne, family=FAMILY[name], expected_yield_kg_per_ha=y, expected_price_npr_per_kg=p, cost_npr_per_ha=c,
                     water_m3_per_ha=w, labour_days_per_ha=l, duration_days=d, seasons=seasons,
                     source=source, source_date=date, reviewed=False,
                 ),

@@ -96,6 +96,8 @@ export interface PlanItem {
   suitable: boolean;
   suitability_note: string;
   area_ha: number;
+  /** Fields chosen by the rotation planner: [field id, ha]. */
+  field_areas?: [number, number][];
   expected_revenue: number;
   expected_cost: number;
   expected_profit: number;

@@ -119,7 +119,11 @@ export default function PlanDetail() {
           {planted.map((i) => (
             <Label key={i.crop} label={`${td(i.crop_name)} – ${area(i.area_ha, unit)}`}>
               <Select value={fields[i.crop] ?? ""} onChange={(e) => setFields({ ...fields, [i.crop]: e.target.value })}>
-                <option value="">{tr("Choose field later")}</option>
+                <option value="">
+                  {i.field_areas?.length
+                    ? i.field_areas.map(([id, ha]) => `${farm.fields.find((f) => f.id === id)?.name ?? "?"} ${area(ha, unit)}`).join(", ")
+                    : tr("Choose field later")}
+                </option>
                 {farm.fields.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name} ({area(f.area_ha, unit)}

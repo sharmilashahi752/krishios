@@ -7,6 +7,7 @@ from crops.models import Crop
 from diary.models import CropCycle, Task
 
 from .models import Plan, PlanItem
+from . import rotation
 from .optimizer import CropInput, Limits, optimize
 
 
@@ -123,7 +124,7 @@ def result_to_dict(items, result):
 
 
 @transaction.atomic
-def save_plan(farm, user, header: dict, items, result) -> Plan:
+def save_plan(farm, user, header: dict, items, result, field_areas=None) -> Plan:
     plan = Plan.objects.create(
         farm=farm, created_by=user, solver_status=result.status, solver_message=result.message[:255],
         expected_revenue=result.revenue, expected_cost=result.cost, expected_profit=result.profit,
@@ -134,7 +135,8 @@ def save_plan(farm, user, header: dict, items, result) -> Plan:
         a = by_key.get(str(it["crop"].id))
         PlanItem.objects.create(
             plan=plan, area_ha=a.area if a else 0.0, expected_revenue=a.revenue if a else 0.0,
-            expected_cost=a.cost if a else 0.0, expected_profit=a.profit if a else 0.0, **it,
+            expected_cost=a.cost if a else 0.0, expected_profit=a.profit if a else 0.0,
+            field_areas=(field_areas or {}).get(it["crop"].id, []), **it,
         )
     return plan
 
@@ -151,24 +153,61 @@ def approve_plan(plan: Plan, user, field_for_crop: dict | None = None):
     cycles = []
     for item in plan.items.select_related("crop").filter(area_ha__gt=1e-6):
         crop = item.crop
-        cycle = CropCycle.objects.create(
-            farm=plan.farm,
-            field=field_for_crop.get(crop.id),
-            crop=crop,
-            plan_item=item,
-            area_ha=item.area_ha,
-            start_date=plan.start_date,
-            expected_end_date=plan.start_date + timedelta(days=crop.duration_days),
-            planned_yield_kg=item.expected_yield_kg,
-            planned_revenue=item.expected_revenue,
-            planned_cost=item.expected_cost,
-        )
-        Task.objects.bulk_create(
-            [
-                Task(farm=plan.farm, cycle=cycle, title=f"{crop.name}: {t.title}",
-                     due_date=plan.start_date + timedelta(days=t.day_offset))
-                for t in crop.task_templates.all()
-            ]
-        )
-        cycles.append(cycle)
+        # The rotation planner has already chosen the fields; the farmer can still name another one.
+        known = {f.id: f for f in plan.farm.fields.all()}
+        parts = [(field_for_crop.get(crop.id), item.area_ha)]
+        if item.field_areas and crop.id not in field_for_crop:
+            parts = [(known.get(field), ha) for field, ha in item.field_areas]
+        for field, ha in parts:
+            share = ha / item.area_ha
+            cycle = CropCycle.objects.create(
+                farm=plan.farm,
+                field=field,
+                crop=crop,
+                plan_item=item,
+                area_ha=ha,
+                start_date=plan.start_date,
+                expected_end_date=plan.start_date + timedelta(days=crop.duration_days),
+                planned_yield_kg=item.expected_yield_kg * share,
+                planned_revenue=item.expected_revenue * share,
+                planned_cost=item.expected_cost * share,
+            )
+            Task.objects.bulk_create(
+                [
+                    Task(farm=plan.farm, cycle=cycle, title=f"{crop.name}: {t.title}",
+                         due_date=plan.start_date + timedelta(days=t.day_offset))
+                    for t in crop.task_templates.all()
+                ]
+            )
+            cycles.append(cycle)
     return cycles
+
+
+def rotation_plan(farm, *, use_own=False, seasons_ahead, rest, budget_npr, labour_days=None, max_share=1.0, user=None):
+    """Several seasons planned together. With a user the seasons are also saved as draft plans."""
+    from analytics.services import own_figures
+
+    own = {o["crop"]: o for o in own_figures(farm)} if use_own else {}
+
+    def figure(crop, name, reference):
+        return own.get(crop.id, {}).get(name, {}).get("use", reference)
+
+    rows = [{"crop": c, "price": figure(c, "price", c.expected_price_npr_per_kg),
+             "yield": figure(c, "yield", c.expected_yield_kg_per_ha), "cost": figure(c, "cost", c.cost_npr_per_ha)}
+            for c in Crop.objects.filter(active=True)]
+    out, drafts = rotation.plan(farm, rows, timezone.localdate(), seasons_ahead=seasons_ahead, rest=rest,
+                                budget=budget_npr, labour=labour_days, max_share=max_share)
+    if out is None or user is None:
+        return out, []
+    land = sum(f.area_ha for f in farm.fields.all())
+    chosen = [{"crop": r["crop"], "price_npr_per_kg": r["price"], "yield_kg_per_ha": r["yield"], "cost_npr_per_ha": r["cost"]} for r in rows]
+    plans = []
+    with transaction.atomic():
+        for index, areas in drafts:
+            season, start = rotation.SEASONS[index % 3], rotation.season_start(index)
+            items = build_inputs(farm, season, chosen)
+            result = rotation.as_result(items, {c: sum(ha for _, ha in w) for c, w in areas.items()}, land=land, budget=budget_npr, labour=labour_days)
+            header = dict(name=f"{season.title()} plan {start:%Y-%m-%d}", season=season, start_date=start, land_ha=land,
+                          budget_npr=budget_npr, labour_days=labour_days, max_share=max_share, risk_goal="profit")
+            plans.append(save_plan(farm, user, header, items, result, areas))
+    return out, plans

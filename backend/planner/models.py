@@ -59,6 +59,7 @@ class PlanItem(models.Model):
     max_area_ha = models.FloatField(null=True, blank=True)
     suitable = models.BooleanField(default=True)
     suitability_note = models.CharField(max_length=200, blank=True)
+    field_areas = models.JSONField(default=list, blank=True, help_text="From the rotation planner: [[field id, ha]]")
     # Result
     area_ha = models.FloatField(default=0)
     expected_revenue = models.FloatField(default=0)

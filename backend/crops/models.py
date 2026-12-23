@@ -15,6 +15,7 @@ class Crop(models.Model):
 
     name = models.CharField(max_length=60, unique=True)
     name_ne = models.CharField("Nepali name", max_length=60, blank=True)
+    family = models.CharField(max_length=40, blank=True, help_text="Plant family. Crops of one family share soil diseases, so they are rotated.")
     expected_yield_kg_per_ha = models.FloatField(help_text="Marketable yield")
     expected_price_npr_per_kg = models.FloatField(help_text="Farm-gate estimate, not Kalimati wholesale")
     cost_npr_per_ha = models.FloatField(help_text="Included production cost")

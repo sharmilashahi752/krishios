@@ -41,7 +41,24 @@ def org_ids_for(user):
     return Membership.objects.filter(user=user).values_list("organization_id", flat=True)
 
 
-def audit(user, organization_id, action, obj, summary=""):
+def snapshot(obj):
+    """{field: (stored value, text to show)}, to compare a record before and after a change."""
+    out = {}
+    for f in obj._meta.concrete_fields:
+        if f.primary_key or getattr(f, "auto_now", False):
+            continue
+        value = getattr(obj, f.attname)
+        shown = getattr(obj, f.name) if f.is_relation and value is not None else value
+        out[f.name] = (value, None if shown in (None, "") else str(shown)[:120])
+    return out
+
+
+def changes_since(before, obj):
+    now = snapshot(obj)
+    return [[name, old[1], now[name][1]] for name, old in before.items() if old[0] != now[name][0]]
+
+
+def audit(user, organization_id, action, obj, summary="", changes=()):
     AuditLog.objects.create(
         organization_id=organization_id,
         user=user if user.is_authenticated else None,
@@ -49,6 +66,7 @@ def audit(user, organization_id, action, obj, summary=""):
         model=obj.__class__.__name__,
         object_id=str(obj.pk),
         summary=summary[:255],
+        changes=list(changes),
     )
 
 

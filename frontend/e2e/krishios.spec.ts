@@ -457,3 +457,33 @@ test("a sick leaf is followed up with two tasks", async ({ page }) => {
   await expect(page.getByText("Check Tomato for Early blight").first()).toBeVisible();
   await expect(page.getByText("Take a new photo of the Tomato").first()).toBeVisible();
 });
+
+test("the coming seasons are planned together with crop rotation", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Crop rotation" }).click();
+  await page.getByRole("button", { name: "Plan the rotation" }).click();
+  await expect(page.getByText("What to plant where")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Not irrigated, and these crops need water").first()).toBeVisible();
+  await page.getByText("1 season", { exact: true }).click(); // an answer to other choices must not stay on screen
+  await expect(page.getByText("What to plant where")).toHaveCount(0);
+  await page.getByRole("button", { name: "Plan the rotation" }).click();
+  await page.getByRole("button", { name: "Save each season as a draft plan" }).click();
+  await expect(page.getByText("Saved as draft plans.")).toBeVisible({ timeout: 30_000 });
+});
+
+test("the change list shows the old and the new value", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/members"));
+  const farm = page.url().split("/")[4];
+  // The config sends port 8000 to the test backend when it runs elsewhere.
+  await page.evaluate(async (farm) => {
+    const api = (path: string, method: string, body: object) =>
+      fetch(`http://localhost:8000/api${path}`, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("krishios.access")}` }, body: JSON.stringify(body) }).then((r) => r.json());
+    const e = await api("/expenses/", "POST", { farm: Number(farm), date: "2026-12-01", category: "seed", amount_npr: "500" });
+    await api(`/expenses/${e.id}/`, "PATCH", { amount_npr: "50" });
+  }, farm);
+  await page.reload();
+  await expect(page.getByText(/500\.00 → 50\.00/).first()).toBeVisible();
+});

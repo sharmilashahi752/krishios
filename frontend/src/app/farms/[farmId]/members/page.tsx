@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
 import type { Invitation, Member } from "@/lib/types";
-import { dateTime } from "@/lib/format";
+import { dateTime, day } from "@/lib/format";
 import { td, tr, type Key } from "@/lib/i18n";
 
 interface LogEntry {
@@ -17,6 +17,8 @@ interface LogEntry {
   action: string;
   model: string;
   summary: string;
+  /** For an update: field, old value, new value. */
+  changes: [string, string | null, string | null][];
   username: string | null;
   created_at: string;
 }
@@ -26,6 +28,12 @@ const ROLES: { value: string; label: Key }[] = [
   { value: "manager", label: "Manager – plans, records and reports" },
   { value: "worker", label: "Worker – tasks, daily log and harvests" },
 ];
+
+/** A stored value as people read it: dates in their calendar, choices in their language. */
+function shown(v: string | null) {
+  if (v === null) return "–";
+  return /^\d{4}-\d\d-\d\d$/.test(v) ? day(v) : td(v);
+}
 
 export default function MembersPage() {
   const { farm, isOwner } = useFarm();
@@ -142,7 +150,14 @@ export default function MembersPage() {
                   <Td className="num whitespace-nowrap">{dateTime(l.created_at)}</Td>
                   <Td>{l.username ?? "–"}</Td>
                   <Td>
-                    <span className="capitalize">{td(l.action)}</span> {td(l.model.toLowerCase())}: {l.summary}
+                    <span>
+                      <span className="capitalize">{td(l.action)}</span> {td(l.model.toLowerCase())}: {l.summary}
+                      {l.changes.map(([field, old, now]) => (
+                        <span key={field} className="block text-xs text-stone-500">
+                          {td(field.replaceAll("_", " "))}: <s>{shown(old)}</s> → <span className="font-medium text-ink">{shown(now)}</span>
+                        </span>
+                      ))}
+                    </span>
                   </Td>
                 </tr>
               ))}

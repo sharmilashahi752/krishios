@@ -4,7 +4,7 @@ from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
 
 from accounts.models import Membership
-from accounts.permissions import EDITORS, WORKER, audit, require_role
+from accounts.permissions import EDITORS, WORKER, audit, changes_since, require_role, snapshot
 
 
 def _farm_id(parent):
@@ -69,8 +69,12 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
             # Its crop cycle, stock or payments would stay behind on the old farm.
             if _farm_id(serializer.validated_data[parent]) != _farm_id(getattr(serializer.instance, parent)):
                 raise ValidationError("Records cannot be moved to another farm.")
+        before = snapshot(serializer.instance)
         obj = serializer.save()
-        audit(self.request.user, org_id, "update", obj, str(obj))
+        obj.refresh_from_db()  # so a typed 100 and a stored 100.00 are not a change
+        changes = changes_since(before, obj)
+        if changes:
+            audit(self.request.user, org_id, "update", obj, str(obj), changes)
 
     @transaction.atomic
     def perform_destroy(self, instance):

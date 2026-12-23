@@ -171,4 +171,4 @@ class AuditLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AuditLog
-        fields = ["id", "action", "model", "object_id", "summary", "username", "created_at"]
+        fields = ["id", "action", "model", "object_id", "summary", "changes", "username", "created_at"]

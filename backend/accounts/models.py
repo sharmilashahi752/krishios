@@ -78,6 +78,7 @@ class AuditLog(models.Model):
     model = models.CharField(max_length=50)
     object_id = models.CharField(max_length=40)
     summary = models.CharField(max_length=255, blank=True)
+    changes = models.JSONField(default=list, blank=True, help_text="For an update: [field, old value, new value]")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
