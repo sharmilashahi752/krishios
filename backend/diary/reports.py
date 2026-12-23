@@ -56,15 +56,21 @@ def farm_wide_cost(farm, since=None, until=None):
 
 def cycle_rows(cycles):
     rows = []
+    cycles = list(cycles)
+
+    def totals(model, field):  # one question for all cycles, not one for each
+        return dict(model.objects.filter(cycle__in=[c.id for c in cycles]).order_by().values_list("cycle").annotate(Sum(field)))
+
+    harvests, expenses = totals(Harvest, "quantity_kg"), totals(Expense, "amount_npr")
     charges = {}
     for c in cycles:
         if c.farm_id not in charges:
             charges[c.farm_id] = stock_charges(c.farm_id)[0]
-        harvested = _f(c.harvests.aggregate(s=Sum("quantity_kg"))["s"])
+        harvested = _f(harvests.get(c.id))
         sold_kg = sum(s.quantity_kg for s in c.sales.all())
         revenue = sum(s.amount_npr for s in c.sales.all())
         stock_used = charges[c.farm_id].get(c.id, 0.0)
-        cost = _f(c.expenses.aggregate(s=Sum("amount_npr"))["s"]) + stock_used
+        cost = _f(expenses.get(c.id)) + stock_used
         planned_profit = c.planned_revenue - c.planned_cost
         planned_price = c.plan_item.price_npr_per_kg if c.plan_item_id else (
             c.planned_revenue / c.planned_yield_kg if c.planned_yield_kg else None)

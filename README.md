@@ -272,8 +272,11 @@ when `pg_dump` is installed (`PG_BIN` names its folder), with PostgreSQL.
 ## Tests
 
 All server tests also passed on PostgreSQL 16 on 2026-12-23 (without pgvector). With 300 made-up businesses in it, a farm
-with 3,000 expenses, tasks and daily logs each got every page's data in under 0.7 seconds, one request at a
-time; many people at once has not been tested.
+with 3,000 expenses, tasks and daily logs each got every page's data in under 0.7 seconds. With 100 people at
+once, each pressing something every few seconds, half of the answers came within 0.6 seconds and 95% within
+1.4 seconds; at most 2 of about 1,000 requests were refused, and no record was saved twice although each was
+sent three times. With 200 people the test server refused about a fifth of the requests. That was one laptop
+running two of Django's development servers; the real server program has not been tested.
 
 
 `backend/tests/test_real_use.py` holds the mistakes and misuse found by using the app as an
@@ -284,7 +287,7 @@ cd backend
 pytest
 ```
 
-215 tests: the optimizer against hand-solved problems and 20 random problems;
+216 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics

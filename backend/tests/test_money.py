@@ -117,3 +117,19 @@ def test_loan_interest_repayments_and_subsidy(approved):
     worker = approved["worker"]
     assert worker.get(f"/api/loans/?farm={fid}").data == [] or worker.get(f"/api/loans/?farm={fid}").status_code == 403
     assert worker.post("/api/other-income/", {"farm": fid, "date": "2026-11-01", "amount_npr": "1"}, format="json").status_code in (400, 403)
+
+
+def test_the_report_asks_the_database_the_same_few_questions_for_any_number_of_crops(farm_setup, django_assert_max_num_queries):  # noqa: F811
+    from crops.models import Crop
+    from diary.models import CropCycle, Expense, Harvest
+    from diary.reports import cycle_rows
+
+    crop, farm = Crop.objects.first(), farm_setup["farm"]
+    for n in range(1, 9):
+        c = CropCycle.objects.create(farm_id=farm, crop=crop, area_ha=1, start_date="2026-01-01")
+        for _ in range(2):
+            Expense.objects.create(farm_id=farm, cycle=c, date="2026-01-02", category="seed", amount_npr=n)
+            Harvest.objects.create(cycle=c, date="2026-03-02", quantity_kg=n * 10)
+    with django_assert_max_num_queries(6):
+        rows = cycle_rows(CropCycle.objects.order_by("id").select_related("crop", "plan_item").prefetch_related("sales"))
+    assert [(r["actual"]["cost"], r["actual"]["harvested_kg"]) for r in rows] == [(2 * n, 20 * n) for n in range(1, 9)]
