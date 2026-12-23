@@ -14,7 +14,7 @@ from diary.views import (
 )
 from farms.views import FarmViewSet, FieldViewSet, land_units
 from planner.views import PlanViewSet
-from analytics.views import dashboard, farm_analytics_view
+from analytics.views import dashboard, farm_analytics_view, own_figures_view
 from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
 from vision.views import DiseaseViewSet, InspectionViewSet, model_status
 from weather.views import districts, farm_weather_view
@@ -60,6 +60,7 @@ urlpatterns = [
     path("api/land-units/", land_units),
     path("api/dashboard/", dashboard),
     path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),
+    path("api/farms/<int:farm_id>/own-figures/", own_figures_view),
     path("api/farms/<int:farm_id>/weather/", farm_weather_view),
     path("api/farms/<int:farm_id>/market/", farm_market_view),
     path("api/farms/<int:farm_id>/advisor/", farm_advisor),

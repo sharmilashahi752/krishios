@@ -10,7 +10,7 @@ from diary.models import CropCycle, Expense, Sale, Task
 from diary.reports import farm_summary
 from farms.models import Farm
 
-from .services import farm_analytics
+from .services import farm_analytics, own_figures
 
 
 @api_view(["GET"])
@@ -18,6 +18,13 @@ def farm_analytics_view(request, farm_id):
     farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
     require_role(request.user, farm.organization_id, EDITORS)
     return Response(farm_analytics(farm))
+
+
+@api_view(["GET"])
+def own_figures_view(request, farm_id):
+    farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
+    require_role(request.user, farm.organization_id, EDITORS)
+    return Response(own_figures(farm))
 
 
 @api_view(["GET"])

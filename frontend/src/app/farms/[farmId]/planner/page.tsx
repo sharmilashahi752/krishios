@@ -9,7 +9,7 @@ import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
-import { dayMonth, fromHa, npr, SEASONS, today, toHa, unitName } from "@/lib/format";
+import { dayMonth, fromHa, npr, num, SEASONS, today, toHa, unitName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import type { Crop, Plan, PlanResult, RiskGoal } from "@/lib/types";
 import { getLang, td, tr } from "@/lib/i18n";
@@ -31,6 +31,12 @@ interface Scenario {
 
 type PriceSource = "default" | "market";
 
+/** What the farm itself got from a crop in finished seasons (backend/analytics/services.py, own_figures). */
+type Figure = "price" | "yield" | "cost";
+type Own = { crop: number } & Partial<Record<Figure, { own: number; seasons: number; use: number; far_off: boolean }>>;
+
+const reference = (c: Crop): Record<Figure, number> => ({ price: c.expected_price_npr_per_kg, yield: c.expected_yield_kg_per_ha, cost: c.cost_npr_per_ha });
+
 // Farmers get less than the Kalimati price: traders say it roughly doubles on the
 // way there (Kathmandu Post, 8 Apr 2022). A starting point, the farmer sets their own.
 const DEFAULT_SHARE = "50";
@@ -43,6 +49,17 @@ function guessSeason() {
   return m >= 10 || m <= 1 ? "winter" : m <= 5 ? "spring" : "summer";
 }
 
+function OwnFigure({ value: v }: { value: Own[Figure] }) {
+  if (!v) return null;
+  const value = num(v.own, v.own < 1000 ? 1 : 0);
+  return (
+    <div className="mt-1 text-xs text-stone-500">
+      <span className="whitespace-nowrap">{v.seasons === 1 ? tr("Your farm: {value} (1 season)", { value }) : tr("Your farm: {value} ({n} seasons)", { value, n: v.seasons })}</span>
+      {v.far_off && <span className="block text-amber-700">{tr("Very different. Check your records.")}</span>}
+    </div>
+  );
+}
+
 export default function PlannerPage() {
   const { farm, unit } = useFarm();
   const router = useRouter();
@@ -50,6 +67,9 @@ export default function PlannerPage() {
   const { data: market } = useFetch<FarmMarket>(`/farms/${farm.id}/market/`);
   const unitLabel = unitName(unit);
   const kalimati = useMemo(() => new Map(market?.crops.flatMap((c) => (c.price ? [[c.crop, c.price] as const] : []))), [market]);
+  const { data: ownRows } = useFetch<Own[]>(`/farms/${farm.id}/own-figures/`);
+  const own = useMemo(() => new Map(ownRows?.map((o) => [o.crop, o] as const)), [ownRows]);
+  const [learn, setLearn] = useState(false);
   const [source, setSource] = useState<PriceSource>("default");
   const [share, setShare] = useState(DEFAULT_SHARE);
 
@@ -100,14 +120,29 @@ export default function PlannerPage() {
     setOptions(null);
   };
 
-  /** Refill the price column. Crops without a Kalimati price keep the KrishiOS figure. */
+  /** The figure to start from: the KrishiOS one, or that mixed with the farm's own seasons. */
+  const figure = (c: Crop, k: Figure, mixed = learn) => String((mixed && own.get(c.id)?.[k]?.use) || reference(c)[k]);
+
+  /** Refill yield, cost and price (a chosen Kalimati price stays). */
+  function fillOwn(mixed: boolean) {
+    setLearn(mixed);
+    setOptions(null);
+    setRows(rows.map((r) => ({
+      ...r,
+      yield: figure(r.crop, "yield", mixed),
+      cost: figure(r.crop, "cost", mixed),
+      price: source === "market" && kalimati.has(r.crop.id) ? r.price : figure(r.crop, "price", mixed),
+    })));
+  }
+
+  /** Refill the price column. Crops without a Kalimati price keep the starting figure. */
   function fillPrices(from: PriceSource, part: string) {
     setSource(from);
     setShare(part);
     setOptions(null); // they were worked out from the old prices
     setRows(rows.map((r) => {
       const k = from === "market" ? kalimati.get(r.crop.id) : undefined;
-      return { ...r, price: k ? farmPrice(k.avg, part) : String(r.crop.expected_price_npr_per_kg) };
+      return { ...r, price: k ? farmPrice(k.avg, part) : figure(r.crop, "price") };
     }));
   }
 
@@ -236,6 +271,22 @@ export default function PlannerPage() {
 
         <div className="space-y-6 min-w-0">
           <Card title={tr("Crops and assumptions")} actions={<span className="text-xs text-stone-500">{tr("Per hectare, edit to match your farm")}</span>}>
+            {own.size > 0 && (
+              <div className="mb-4 space-y-2 rounded-xl border border-line p-4">
+                <div className="text-sm font-medium text-stone-700">{tr("Your farm's own results")}</div>
+                <p className="text-sm text-stone-600">
+                  {tr("You have finished seasons of {crops}. KrishiOS can mix what you really got with its general figures. One season counts half, two count two thirds, because one good or bad season can be luck.", {
+                    crops: rows.filter((r) => own.has(r.crop.id)).map((r) => td(r.crop.name)).join(", "),
+                  })}
+                </p>
+                <Segmented
+                  value={learn ? "own" : "default"}
+                  onChange={(v) => fillOwn(v === "own")}
+                  options={[{ value: "default", label: tr("KrishiOS figures only") }, { value: "own", label: tr("Mixed with your past seasons") }]}
+                />
+                <p className="text-xs text-stone-500">{tr("Costs you did not link to a crop, and family work you did not record, are not in your own cost.")}</p>
+              </div>
+            )}
             {kalimati.size > 0 && (
               <div className="mb-4 grid gap-4 rounded-xl border border-line p-4 lg:grid-cols-2">
                 <div>
@@ -268,10 +319,13 @@ export default function PlannerPage() {
                   </Td>
                   {(["price", "yield", "cost", "min", "max"] as const).map((k) => (
                     <Td key={k}>
-                      <Input type="number" step="any" min="0" className="min-w-24 px-2 py-1" value={r[k]} onChange={(e) => setRow(i, { [k]: e.target.value })} />
-                      {k === "price" && kalimati.has(r.crop.id) && (
-                        <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>
-                      )}
+                      <div>
+                        <Input type="number" step="any" min="0" className="min-w-24 px-2 py-1" value={r[k]} onChange={(e) => setRow(i, { [k]: e.target.value })} />
+                        {(k === "price" || k === "yield" || k === "cost") && <OwnFigure value={own.get(r.crop.id)?.[k]} />}
+                        {k === "price" && kalimati.has(r.crop.id) && (
+                          <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>
+                        )}
+                      </div>
                     </Td>
                   ))}
                 </tr>

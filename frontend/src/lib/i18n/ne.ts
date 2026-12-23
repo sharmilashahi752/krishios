@@ -1215,6 +1215,16 @@ export const ne = {
   "The two answers differ. In our small test neither was right even half of the time then, so do not treat on this photo alone. Take another photo or ask an agriculture technician.": "दुई उत्तर फरक छन्। हाम्रो सानो जाँचमा यस्तो बेला कुनै पनि उत्तर आधा पटक पनि सही थिएन, त्यसैले यो फोटो मात्र हेरेर उपचार नगर्नुहोस्। अर्को फोटो खिच्नुहोस् वा कृषि प्राविधिकलाई सोध्नुहोस्।",
   "Check the plant closely or ask an agriculture technician before you treat.": "उपचार गर्नुअघि बोट राम्ररी जाँच्नुहोस् वा कृषि प्राविधिकलाई सोध्नुहोस्।",
   "A leaf photo, only if you press “Ask Gemini for a second opinion”: it goes to Google without the place and time stored in it.": "पातको फोटो, “Gemini सँग पनि सोध्नुहोस्” थिच्नुभयो भने मात्र: फोटोमा भएको ठाउँ र समय हटाएर Google लाई पठाइन्छ।",
+
+  // ---- The farm's own past seasons in the planner
+  "Your farm's own results": "तपाईंको फार्मकै नतिजा",
+  "KrishiOS figures only": "KrishiOS मात्र",
+  "Mixed with your past seasons": "मेरो नतिजासँग मिलाएर",
+  "You have finished seasons of {crops}. KrishiOS can mix what you really got with its general figures. One season counts half, two count two thirds, because one good or bad season can be luck.": "तपाईंका {crops} का सिजन सकिएका छन्। KrishiOS ले तपाईंले साँच्चै पाएको नतिजा र आफ्ना सामान्य अङ्क मिलाउन सक्छ। एक सिजनको आधा र दुई सिजनको दुई तिहाइ महत्त्व हुन्छ, किनकि एउटा राम्रो वा नराम्रो सिजन संयोग पनि हुन सक्छ।",
+  "Costs you did not link to a crop, and family work you did not record, are not in your own cost.": "बालीसँग नजोडिएको खर्च र नलेखिएको परिवारको श्रम तपाईंको आफ्नै लागतमा समावेश छैन।",
+  "Your farm: {value} (1 season)": "तपाईंको फार्म: {value} (१ सिजन)",
+  "Your farm: {value} ({n} seasons)": "तपाईंको फार्म: {value} ({n} सिजन)",
+  "Very different. Check your records.": "धेरै फरक छ। आफ्नो रेकर्ड जाँच्नुहोस्।",
 } as const;
 
 export type Key = keyof typeof ne;

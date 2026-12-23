@@ -79,6 +79,49 @@ def crop_rows(farm):
     return out
 
 
+PRIOR_SEASONS = 1  # the KrishiOS figure counts as much as this many seasons of the farm's own
+OWN_YEARS = 3  # older prices and costs say little about the next season
+FAR_OFF = 0.5  # own result this far from the KrishiOS figure: ask the farmer to check the records
+
+
+def own_figures(farm):
+    """What the farm itself got from each crop, for the planner.
+
+    Only finished (closed) seasons count, because a running one is not fully harvested. One season
+    can be luck, so `use` mixes the farm's result with the KrishiOS figure: one season counts half,
+    two count two thirds, three count three quarters. A figure the farm never recorded is left out."""
+    since = timezone.localdate().replace(day=1, month=1)
+    since = since.replace(year=since.year - OWN_YEARS)
+    cycles = list(CropCycle.objects.filter(farm=farm, status=CropCycle.Status.CLOSED, start_date__gte=since, area_ha__gt=0)
+                  .select_related("crop", "plan_item").prefetch_related("sales"))
+    crop_of = {c.id: c.crop for c in cycles}
+    # figure -> (total, what it is divided by) of one season
+    parts = {
+        "yield": lambda r: (r["actual"]["harvested_kg"], r["area_ha"]),
+        "price": lambda r: (r["actual"]["revenue"], r["actual"]["sold_kg"]),
+        "cost": lambda r: (r["actual"]["cost"], r["area_ha"]),
+    }
+    sums = {}
+    for r in cycle_rows(cycles):
+        crop = crop_of[r["cycle"]]
+        for name, part in parts.items():
+            top, bottom = part(r)
+            if top > 0 and bottom > 0:
+                s = sums.setdefault(crop, {}).setdefault(name, [0.0, 0.0, 0])
+                s[0], s[1], s[2] = s[0] + top, s[1] + bottom, s[2] + 1
+    out = []
+    for crop, figures in sorted(sums.items(), key=lambda x: x[0].name):
+        reference = {"yield": crop.expected_yield_kg_per_ha, "price": crop.expected_price_npr_per_kg, "cost": crop.cost_npr_per_ha}
+        row = {"crop": crop.id}
+        for name, (top, bottom, n) in figures.items():
+            own, ref, digits = top / bottom, reference[name], 2 if name == "price" else 0
+            row[name] = {"own": round(own, digits), "seasons": n,
+                         "use": round((n * own + PRIOR_SEASONS * ref) / (n + PRIOR_SEASONS), digits),
+                         "far_off": ref > 0 and abs(own - ref) / ref > FAR_OFF}
+        out.append(row)
+    return out
+
+
 def lessons(crops):
     """Plain-language findings the farmer can carry into the next plan."""
     tips = []

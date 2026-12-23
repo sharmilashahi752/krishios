@@ -422,3 +422,20 @@ test("a second opinion on a leaf photo is asked only on the button", async ({ pa
   await expect(page.getByText(/Both gave the same answer/)).toBeVisible();
   expect(asked).toBe(1);
 });
+
+test("the planner mixes in what the farm really got in past seasons", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Crop planner" }).click();
+  const row = page.getByRole("row").filter({ hasText: "Your farm:" }).first();
+  await expect(row.getByText(/Your farm: .*season/).first()).toBeVisible();
+  const yields = row.locator('input[type="number"]').nth(1);
+  const general = Number(await yields.inputValue());
+  await page.getByText("Mixed with your past seasons").click();
+  await expect(yields).not.toHaveValue(String(general));
+  await page.getByRole("button", { name: "Find the best plans" }).click();
+  await expect(page.getByRole("button", { name: "Save as draft plan" })).toBeVisible({ timeout: 30_000 });
+  await page.getByText("KrishiOS figures only").click(); // plans from other figures must not stay on screen
+  await expect(page.getByRole("button", { name: "Save as draft plan" })).toHaveCount(0);
+  await expect(yields).toHaveValue(String(general));
+});
