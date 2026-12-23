@@ -3,7 +3,9 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 
 import { Icon } from "@/components/Icon";
 import { Markdown } from "@/components/Markdown";
-import { Badge, Button, cx, Loading } from "@/components/ui";
+import { MicButton } from "@/components/MicButton";
+import { ProposedRecord } from "@/components/ProposedRecord";
+import { Button, cx, Loading } from "@/components/ui";
 import { api, del, post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { useFetch } from "@/lib/hooks";
@@ -61,22 +63,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
         </div>
 
         {m.actions.map((a) => (
-          <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 px-4 py-3 text-sm">
-            <Icon name={a.type === "task" ? "tasks" : "expenses"} className="h-4 w-4 text-amber-700" />
-            <span className="flex-1 font-medium text-amber-900">{td(a.summary)}</span>
-            {a.status === "pending" ? (
-              <>
-                <Button size="sm" icon="check" onClick={() => onAction(m, a.id, "confirm")}>
-                  {tr("Confirm")}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => onAction(m, a.id, "reject")}>
-                  {tr("Dismiss")}
-                </Button>
-              </>
-            ) : (
-              <Badge tone={a.status === "confirmed" ? "green" : "stone"}>{a.status === "confirmed" ? tr("Saved") : tr("Dismissed")}</Badge>
-            )}
-          </div>
+          <ProposedRecord key={a.id} a={a} onDecide={(d) => onAction(m, a.id, d)} />
         ))}
 
         {m.citations.length > 0 && (
@@ -122,8 +109,14 @@ export default function CopilotPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const justMade = useRef<number | null>(null);
+  const typed = useRef(""); // what was in the box before the microphone was pressed
 
   useEffect(() => {
+    if (active != null && active === justMade.current) {
+      justMade.current = null; // its messages are already on screen; loading now would wipe the question
+      return;
+    }
     if (active == null) {
       setMessages([]);
       return;
@@ -154,6 +147,7 @@ export default function CopilotPage() {
       let id = active;
       if (id == null) {
         id = (await post<Conversation>("/conversations/", { farm: farm.id })).id;
+        justMade.current = id;
         setActive(id);
       }
       const reply = await post<ChatMessage>(`/conversations/${id}/ask/`, { message: question });
@@ -169,6 +163,7 @@ export default function CopilotPage() {
   }
 
   async function onAction(m: ChatMessage, id: number, decision: "confirm" | "reject") {
+    setError(null);
     try {
       const updated = await post<ChatMessage>(`/conversations/${active}/actions/${m.id}/${id}/`, { decision });
       setMessages((ms) => ms.map((x) => (x.id === m.id ? updated : x)));
@@ -243,9 +238,27 @@ export default function CopilotPage() {
               <div className="text-xs text-stone-500">{tr("Answers from your farm records and agricultural guides")}</div>
             </div>
           </div>
-          <Button size="sm" variant="secondary" icon="plus" className="lg:hidden" onClick={() => setActive(null)}>
-            {tr("New")}
-          </Button>
+          <div className="flex items-center gap-2 lg:hidden">
+            {convs && convs.length > 0 && (
+              <select
+                aria-label={tr("Earlier chats")}
+                value={active ?? ""}
+                disabled={busy}
+                onChange={(e) => setActive(e.target.value ? Number(e.target.value) : null)}
+                className="h-9 w-28 rounded-full border border-stone-200 bg-white px-3 text-sm sm:w-48"
+              >
+                <option value="">{tr("Earlier chats")}</option>
+                {convs.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title || tr("New chat")}
+                  </option>
+                ))}
+              </select>
+            )}
+            <Button size="sm" variant="secondary" icon="plus" className="lg:hidden" onClick={() => setActive(null)}>
+              {tr("New")}
+            </Button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
@@ -256,6 +269,7 @@ export default function CopilotPage() {
               </span>
               <h2 className="text-xl font-semibold">{tr("How can I help on {farm}?", { farm: farm.name })}</h2>
               <p className="mt-1 text-sm text-stone-500">{tr("Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.")}</p>
+              <p className="mt-2 text-sm text-stone-500">{tr("You can also tell me what happened, for example “Sold 40 kg of tomato to Ram at Rs 60”. I fill in the record and you confirm it.")}</p>
               <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
                 {(canEdit ? SUGGESTIONS_EDITOR : SUGGESTIONS_WORKER).map((s) => (
                   <button key={s} onClick={() => send(tr(s))} className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/40">
@@ -293,6 +307,15 @@ export default function CopilotPage() {
               rows={1}
               placeholder={tr("Ask in English or नेपाली…")}
               className="max-h-40 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[0.9375rem] outline-none placeholder:text-stone-400"
+            />
+            <MicButton
+              disabled={busy}
+              onStart={() => {
+                typed.current = text.trim();
+                setError(null);
+              }}
+              onText={(heard) => setText([typed.current, heard].filter(Boolean).join(" "))}
+              onError={setError}
             />
             <Button type="submit" icon="send" disabled={busy || !text.trim()} aria-label={tr("Send")}>
               {tr("Send")}

@@ -11,11 +11,9 @@ from rest_framework.response import Response
 from accounts.permissions import EDITORS, audit, org_ids_for, require_role, role_in
 from billing.services import check_room
 from config.throttles import AIThrottle
-from diary.models import CropCycle
-from diary.serializers import ExpenseSerializer, TaskSerializer
 from farms.models import Farm
 
-from . import agent, rag
+from . import agent, rag, records
 from .fields import pgvector_enabled
 from .models import Conversation, KnowledgeDocument
 from .serializers import ConversationDetailSerializer, ConversationSerializer, KnowledgeDocumentSerializer, MessageSerializer
@@ -128,34 +126,18 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
     def resolve_action(self, request, pk=None, message_id=None, action_id=None):
         """Confirm or reject a change the assistant proposed. Body: {"decision": "confirm"|"reject"}."""
         conv = self.get_object()
-        msg = get_object_or_404(conv.messages, id=message_id)
-        act = next((a for a in msg.actions if str(a["id"]) == str(action_id)), None)
-        if not act or act["status"] != "pending":
-            raise ValidationError("This proposal was already handled.")
-        if request.data.get("decision") == "confirm":
-            farm = conv.farm
-            require_role(request.user, farm.organization_id, EDITORS)
-            d = act["data"]
-            cycle = None
-            if d.get("crop"):
-                cycle = CropCycle.objects.filter(farm=farm, crop__name__iexact=d["crop"]).exclude(status="closed").first()
-            # The same checks as the Tasks and Expenses pages: the model can propose a bad date or amount.
-            data = {"farm": farm.id, "cycle": cycle.id if cycle else None}
-            if act["type"] == "task":
-                s = TaskSerializer(data={**data, "title": d["title"], "due_date": d.get("due_date")},
-                                   context={"request": request})
+        with transaction.atomic():  # locked, so pressing Confirm twice saves one record
+            msg = get_object_or_404(conv.messages.select_for_update(), id=message_id)
+            act = next((a for a in msg.actions if str(a["id"]) == str(action_id)), None)
+            if not act or act["status"] != "pending":
+                raise ValidationError("This proposal was already handled.")
+            if request.data.get("decision") == "confirm":
+                # The same checks as the app's own forms: the model can propose a bad date or amount.
+                act["object_id"] = records.save(act, request, conv.farm).id
+                act["status"] = "confirmed"
             else:
-                s = ExpenseSerializer(data={**data, "date": d["date"], "category": d["category"],
-                                            "description": d.get("description", ""),
-                                            "amount_npr": f"{float(d['amount_npr']):.2f}"}, context={"request": request})
-            s.is_valid(raise_exception=True)
-            with transaction.atomic():
-                obj = s.save() if act["type"] == "task" else s.save(recorded_by=request.user)
-                audit(request.user, farm.organization_id, "create", obj, f"From Copilot: {act['summary']}")
-            act["status"], act["object_id"] = "confirmed", obj.id
-        else:
-            act["status"] = "rejected"
-        msg.save(update_fields=["actions"])
+                act["status"] = "rejected"
+            msg.save(update_fields=["actions"])
         return Response(MessageSerializer(msg).data)
 
 

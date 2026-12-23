@@ -296,6 +296,10 @@ export const neServer: Record<string, string> = {
   "Searched knowledge base": "ज्ञान भण्डार खोजियो",
   "Proposed a task": "काम प्रस्ताव गरियो",
   "Proposed an expense": "खर्च प्रस्ताव गरियो",
+  "Filled in a harvest": "टिपेको बाली भरियो",
+  "Filled in a sale": "बिक्री भरियो",
+  "Filled in daily work": "दैनिक काम भरियो",
+  "Filled in a stock movement": "मौज्दातको हिसाब भरियो",
   "No text found (scanned PDFs need OCR first).": "पाठ भेटिएन (स्क्यान गरिएको PDF लाई पहिले OCR चाहिन्छ)।",
 
   // Errors

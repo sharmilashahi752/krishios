@@ -1,6 +1,6 @@
 """Farm tools the assistant may call. Every tool runs for one farm the user
 belongs to, checks the user's role, and only reads data. Changes are only
-*proposed* (propose_task / propose_expense) and need the user's confirmation
+*proposed* (the propose_ tools) and need the user's confirmation
 in the app before anything is saved."""
 import datetime as dt
 
@@ -11,6 +11,8 @@ from accounts.permissions import EDITORS
 from crops.models import Crop
 from diary.models import CropCycle, Expense, InventoryItem, Sale, Task
 from diary.reports import farm_summary
+
+from . import records
 
 MONEY_DENIED = {"error": "Your role (worker) cannot see money figures. Ask the farm owner or manager."}
 
@@ -181,26 +183,59 @@ class FarmTools:
             out.append({"cite_as": f"[{n}]", "title": h["title"], "page": h["page"], "text": h["text"]})
         return {"results": out} if out else {"results": [], "note": "Nothing relevant in the knowledge base."}
 
-    def propose_task(self, title: str, due_date: str = "", crop: str = ""):
-        if self.role not in EDITORS:
-            return {"error": "Only owners and managers can add tasks."}
-        action = {"id": len(self.actions) + 1, "type": "task", "status": "pending",
-                  "data": {"title": title[:150], "due_date": due_date or None, "crop": crop or None},
-                  "summary": f"Add task “{title}”" + (f" due {due_date}" if due_date else "")}
-        self.actions.append(action)
-        return {"proposed": True, "due_date": due_date or None, "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
+    # Proposals: nothing is saved until the person presses Confirm (see records.py).
+    def _propose(self, kind, data, summary):
+        action = records.propose(kind, self.user, self.role, self.farm, data, summary, self.actions)
+        shown = {k: v for k, v in action["data"].items() if v not in (None, "") and k not in ("cycle", "item")}
+        return {"proposed": True, "shown_to_farmer": shown,
+                "message": "Shown to the farmer with a Confirm button. Nothing is saved until they press it."}
 
-    def propose_expense(self, amount_npr: float, category: str, description: str = "", crop: str = "", date: str = ""):
-        if self.role not in EDITORS:
-            return {"error": "Only owners and managers can record expenses."}
-        if category not in Expense.Category.values:
-            category = "other"
-        action = {"id": len(self.actions) + 1, "type": "expense", "status": "pending",
-                  "data": {"amount_npr": float(amount_npr), "category": category, "description": description[:200],
-                           "crop": crop or None, "date": date or str(timezone.localdate())},
-                  "summary": f"Record expense NPR {float(amount_npr):,.0f} ({category})" + (f" for {crop}" if crop else "")}
-        self.actions.append(action)
-        return {"proposed": True, "date": action["data"]["date"], "message": "Shown to the user with a Confirm button. Nothing is saved until they confirm."}
+    def _cycle(self, crop, cycle_id, required=False):
+        c = records.find_cycle(self.farm, crop, cycle_id, required)
+        return {"cycle": c.id if c else None, "crop": c.crop.name if c else None}
+
+    def propose_task(self, title: str, due_date: str = "", crop: str = "", cycle_id: int = 0):
+        return self._propose("task", {"title": title[:150], "due_date": due_date or None, **self._cycle(crop, cycle_id)},
+                             f"Add task “{title}”" + (f" due {due_date}" if due_date else ""))
+
+    def propose_expense(self, amount_npr: float, category: str, description: str = "", crop: str = "", date: str = "",
+                        supplier: str = "", paid_npr: float | None = None, cycle_id: int = 0):
+        category = records.category(category)
+        data = {"amount_npr": records.money(amount_npr, "amount_npr"), "category": category, "description": description[:200],
+                "supplier": supplier[:120], "paid_npr": None if paid_npr is None else records.money(paid_npr, "paid_npr"),
+                "date": date or records.today(), **self._cycle(crop, cycle_id)}
+        return self._propose("expense", data, f"Record expense NPR {float(amount_npr):,.0f} ({category})" + (f" for {crop}" if crop else ""))
+
+    def propose_harvest(self, quantity_kg: float, crop: str = "", date: str = "", grade: str = "", notes: str = "", cycle_id: int = 0):
+        data = {"quantity_kg": records.number(quantity_kg, "quantity_kg"), "date": date or records.today(), "grade": grade[:20],
+                "notes": notes[:200], **self._cycle(crop, cycle_id, required=True)}
+        return self._propose("harvest", data, f"Record harvest {data['quantity_kg']:g} kg {data['crop']}")
+
+    def propose_sale(self, quantity_kg: float, price_npr_per_kg: float, crop: str = "", buyer: str = "", date: str = "",
+                     paid_npr: float | None = None, cycle_id: int = 0):
+        data = {"quantity_kg": records.number(quantity_kg, "quantity_kg"), "price_npr_per_kg": records.money(price_npr_per_kg, "price_npr_per_kg"),
+                "buyer": buyer[:120], "date": date or records.today(),
+                "paid_npr": None if paid_npr is None else records.money(paid_npr, "paid_npr"), **self._cycle(crop, cycle_id, required=True)}
+        return self._propose("sale", data, f"Record sale {data['quantity_kg']:g} kg {data['crop']} at NPR {data['price_npr_per_kg']}")
+
+    def propose_daily_work(self, description: str, labour_hours: float = 0, crop: str = "", date: str = "", cycle_id: int = 0):
+        data = {"description": description[:1000], "labour_hours": records.number(labour_hours or 0, "labour_hours"),
+                "date": date or records.today(), **self._cycle(crop, cycle_id)}
+        return self._propose("activity", data, f"Record daily work “{description[:150]}”")
+
+    def propose_stock(self, item: str, kind: str, quantity: float, quantity_unit: str, total_cost_npr: float | None = None, crop: str = "",
+                      date: str = "", cycle_id: int = 0):
+        if kind not in ("in", "out"):
+            return {"error": "kind must be in or out."}
+        it = records.find_item(self.farm, item)
+        if quantity_unit.strip().lower() != it.unit.lower():  # "2 bags" must not become 2 kg
+            return {"error": f"{it.name} is counted in {it.unit}, not {quantity_unit}. If the farmer did not say how many {it.unit} that is, ask."}
+        qty = records.number(quantity, "quantity")
+        # The price of one unit is worked out here: the model mixed up the price of a bag and of a kilo.
+        cost = records.money(records.number(total_cost_npr, "total_cost_npr") / qty, "price") if total_cost_npr and qty > 0 and kind == "in" else None
+        data = {"item": it.id, "item_name": it.name, "unit": it.unit, "kind": kind, "quantity": qty,
+                "unit_cost_npr": cost, "record_expense": cost is not None, "date": date or records.today(), **self._cycle(crop, cycle_id)}
+        return self._propose("stock", data, f"Record stock {kind} {data['quantity']:g} {it.unit} {it.name}")
 
     # ------------------------------------------------------------ registry
     def run(self, name, args):
@@ -212,7 +247,9 @@ class FarmTools:
             args["crop"] = Crop.objects.filter(name_ne=args["crop"].strip()).values_list("name", flat=True).first() or args["crop"]
         try:
             result = fn(**args)
-        except TypeError as e:
+        except records.Refused as e:
+            result = {"error": str(e)}
+        except (TypeError, ValueError) as e:
             result = {"error": f"Bad arguments: {e}"}
         call = {"tool": name, "args": args, "label": TOOL_LABELS.get(name, name)}
         if name == "search_knowledge" and isinstance(result, dict):
@@ -225,6 +262,7 @@ class FarmTools:
 S = lambda **p: {"type": "object", "properties": p}  # noqa: E731
 STR = {"type": "string"}
 NUM = {"type": "number"}
+INT = {"type": "integer"}
 
 DECLARATIONS = [
     {"name": "farm_overview", "description": "Farm profile: location, fields, land, active crop cycles, task counts, low stock.", "parameters": S()},
@@ -243,10 +281,25 @@ DECLARATIONS = [
     {"name": "market_prices", "description": "Kalimati (Kathmandu) wholesale prices per kg: latest day by variety, change since the previous saved day, recent history. Optional crop.", "parameters": S(crop=STR)},
     {"name": "search_knowledge", "description": "Search agricultural guides and the farm's documents. Use for any farming advice question; cite results with their cite_as marker.",
      "parameters": {**S(query=STR), "required": ["query"]}},
-    {"name": "propose_task", "description": "Propose adding a task. The user must confirm it in the app. due_date as YYYY-MM-DD.",
-     "parameters": {**S(title=STR, due_date=STR, crop=STR), "required": ["title"]}},
-    {"name": "propose_expense", "description": "Propose recording an expense. category one of seed, fertilizer, pesticide, labour, irrigation, equipment, transport, other. The user must confirm.",
-     "parameters": {**S(amount_npr=NUM, category=STR, description=STR, crop=STR, date=STR), "required": ["amount_npr", "category"]}},
+    {"name": "propose_task", "description": "Fill in a task to do later. Dates are YYYY-MM-DD.",
+     "parameters": {**S(title=STR, due_date=STR, crop=STR, cycle_id=INT), "required": ["title"]}},
+    {"name": "propose_expense", "description": "Fill in money spent. category one of seed, fertilizer, pesticide, labour, irrigation, equipment, transport, other. "
+     "paid_npr only if part of it is still owed (0 if nothing is paid yet).",
+     "parameters": {**S(amount_npr=NUM, category=STR, description=STR, supplier=STR, paid_npr=NUM, crop=STR, date=STR, cycle_id=INT),
+                    "required": ["amount_npr", "category", "date"]}},
+    {"name": "propose_harvest", "description": "Fill in a harvest in kg. grade only if said, e.g. A or B.",
+     "parameters": {**S(crop=STR, quantity_kg=NUM, grade=STR, notes=STR, date=STR, cycle_id=INT), "required": ["crop", "quantity_kg", "date"]}},
+    {"name": "propose_sale", "description": "Fill in a sale: kg and price for one kg (divide if the farmer gives the total). "
+     "paid_npr only if the buyer still owes part of it (0 if nothing is paid yet).",
+     "parameters": {**S(crop=STR, quantity_kg=NUM, price_npr_per_kg=NUM, buyer=STR, paid_npr=NUM, date=STR, cycle_id=INT),
+                    "required": ["crop", "quantity_kg", "price_npr_per_kg", "date"]}},
+    {"name": "propose_daily_work", "description": "Fill in field work that was already done (weeding, watering, spraying) for the daily log. For fertilizer, seed or pesticide taken from stock use propose_stock instead. "
+     "labour_hours is people times hours, only if said.",
+     "parameters": {**S(description=STR, labour_hours=NUM, crop=STR, date=STR, cycle_id=INT), "required": ["description", "date"]}},
+    {"name": "propose_stock", "description": "Fill in a stock movement of an item already in the stock list: kind in (bought) or out (used), quantity in the item's own unit (see the inventory tool) and quantity_unit the unit the farmer said. "
+     "total_cost_npr is what the whole purchase cost; with it the purchase is also saved as an expense, so do not call propose_expense for the same purchase.",
+     "parameters": {**S(item=STR, kind={"type": "string", "enum": ["in", "out"]}, quantity=NUM, quantity_unit=STR, total_cost_npr=NUM, crop=STR, date=STR, cycle_id=INT),
+                    "required": ["item", "kind", "quantity", "quantity_unit", "date"]}},
 ]
 TOOL_NAMES = {d["name"] for d in DECLARATIONS}
 TOOL_LABELS = {
@@ -255,4 +308,6 @@ TOOL_LABELS = {
     "check_crop_affordability": "Checked crop budget", "inventory": "Checked inventory", "sales": "Checked sales",
     "disease_checks": "Checked disease photos", "weather": "Checked weather", "market_prices": "Checked market prices", "search_knowledge": "Searched knowledge base",
     "propose_task": "Proposed a task", "propose_expense": "Proposed an expense",
+    "propose_harvest": "Filled in a harvest", "propose_sale": "Filled in a sale", "propose_daily_work": "Filled in daily work",
+    "propose_stock": "Filled in a stock movement",
 }

@@ -47,6 +47,13 @@ Gemini to put them in order, using only those facts and cited guides (`brief.py`
 new alerts, new tasks and plan messages. `python manage.py send_alerts` creates the alerts;
 run it daily.
 
+**Records by talking.** Tell Copilot "sold 40 kg cabbage to Ram at 60, he paid 1000", in English or
+Nepali, typed or spoken, and it fills in the sale. It can do harvests, sales, expenses, daily work,
+stock and tasks (`backend/copilot/records.py`). Each record is checked with the same rules as the
+app's own forms, shown in full, and saved only when the person presses Confirm. This needs Gemini.
+The microphone uses the browser's own speech recognition (Chrome sends the sound to Google) and is
+hidden in browsers without it.
+
 **Plans and payments.** Free, Grower and Business limit farms, people, documents, AI questions
 and leaf photos. A new account gets 30 days of Grower. A limit only stops adding: every record
 can still be read, and Copilot answers offline when the AI questions are used up. Owners pay by
@@ -207,7 +214,7 @@ cd backend
 pytest
 ```
 
-174 tests: the optimizer against hand-solved problems and 20 random problems;
+178 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -230,7 +237,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 20 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 21 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

@@ -67,6 +67,7 @@ test("Copilot answers from the farm records without Gemini", async ({ page }) =>
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText(/Spent on Cauliflower: Rs [\d,]+/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/Offline mode/).first()).toBeVisible();
+  await expect(page.getByRole("main").getByText("How much have I spent on cauliflower?", { exact: true }).last()).toBeVisible();
 });
 
 test("the app switches to Nepali", async ({ page }) => {
@@ -351,4 +352,45 @@ test("an owner downloads the records, deletes the business and then the account"
   await page.getByRole("dialog").or(page.locator("form")).getByLabel("Current password").last().fill("Str0ngpass!x");
   await page.getByRole("button", { name: "Delete my account" }).last().click();
   await expect(page.getByRole("heading", { name: /with a plan, not a guess/ })).toBeVisible();
+});
+
+test("a record told to Copilot by voice is shown in full and saved only on Confirm", async ({ page }) => {
+  // No Gemini and no microphone in the tests: both answers are made up here, the screen is real.
+  await page.addInitScript(() => {
+    class Fake {
+      onresult?: (e: unknown) => void;
+      onend?: () => void;
+      start() {
+        setTimeout(() => {
+          this.onresult?.({ results: [[{ transcript: "sold 40 kg cabbage to Ram at 60" }]] });
+          this.onend?.();
+        }, 50);
+      }
+      stop() {}
+      abort() {}
+    }
+    Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
+  });
+  const action = { id: 1, type: "sale", status: "pending", summary: "", data: { quantity_kg: 40, price_npr_per_kg: "60.00", paid_npr: "1000.00", buyer: "Ram", date: "2026-12-20", crop: "Cabbage", cycle: 1 } };
+  const answer = (status: string) => ({ id: 999999, role: "assistant", content: "Ready to confirm.", citations: [], tool_calls: [], actions: [{ ...action, status }], mode: "gemini", created_at: "2026-12-20T00:00:00Z" });
+  await page.route("**/ask/", (r) => r.fulfill({ json: answer("pending"), headers: { "access-control-allow-origin": "*" } }));
+  let decided = "";
+  await page.route("**/actions/999999/1/", (r) => {
+    decided = r.request().postData() ?? "";
+    return r.fulfill({ json: answer("confirmed"), headers: { "access-control-allow-origin": "*" } });
+  });
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("main").getByRole("link", { name: "Ask Copilot" }).click();
+  await page.getByRole("button", { name: "Speak" }).click();
+  await expect(page.getByPlaceholder(/Ask in English/)).toHaveValue("sold 40 kg cabbage to Ram at 60");
+  await page.getByRole("button", { name: "Send" }).click();
+  const card = page.getByRole("group", { name: "Sale" });
+  await expect(card).toContainText("Cabbage");
+  await expect(card).toContainText("2,400");
+  await expect(card).toContainText("Ram");
+  expect(decided).toBe("");
+  await card.getByRole("button", { name: "Confirm" }).click();
+  await expect(card.getByText("Saved")).toBeVisible();
+  expect(decided).toContain("confirm");
 });

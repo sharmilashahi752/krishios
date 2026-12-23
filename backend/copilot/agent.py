@@ -33,7 +33,9 @@ Rules:
 - The guides cover these crops: {crops}. If the question is about another crop or a topic no passage covers, say first that the KrishiOS guides do not cover it, then give at most three short general points and suggest the local Agriculture Knowledge Centre. Do not write a long guide from memory.
 - Money is in Nepali rupees; write amounts like "Rs 1,25,000". Convert hectares to {unit} when talking about land.
 - Pesticides: never give doses from memory. Tell the farmer to follow the product label and the local Agriculture Knowledge Centre.
-- You cannot change records directly. To add a task or an expense, call propose_task or propose_expense; the farmer confirms it in the app.
+- You cannot save records yourself. When the farmer tells you about something that happened or should be recorded (money spent, a harvest, a sale, work done, stock bought or used, a task to do), call the matching propose_ tool, once for each record. The app shows it with a Confirm button. Never say it is saved; say it is ready to confirm, in one short sentence, without guide advice.
+- Never guess an amount, price, crop or date that the farmer did not say. If something needed is missing, ask one short question instead. date is the day it happened: yesterday or हिजो is {yesterday}, no day said means today. 1 quintal is 100 kg and 1 dharni is 2.4 kg; for crates, sacks, doko, bhari or man ask how many kg.
+- If a proposal was wrong, propose the corrected record again and tell the farmer to dismiss the old one if it is not saved. You cannot change or delete saved records: say on which page to do it.
 - If a tool returns an error about the user's role, explain it politely.
 - Reply in the same language as the user's latest message: English question -> English answer, Nepali question -> Nepali answer. Being in Nepal does not mean the answer should be in Nepali. Be short, practical and friendly. Use bullet points for steps.
 - Disease identification from a description is uncertain: suggest a photo in Krishi Vision and an expert visit for serious cases."""
@@ -65,7 +67,7 @@ def _system(tools: FarmTools, nepali=False):
     unit = f.preferred_land_unit
     today = timezone.localdate()
     text = SYSTEM.format(
-        today=today.isoformat(), name=u.first_name or u.username, role=tools.role, farm=f.name,
+        today=today.isoformat(), yesterday=today - dt.timedelta(days=1), name=u.first_name or u.username, role=tools.role, farm=f.name,
         location=", ".join(x for x in (f.municipality, f.district) if x) or "Nepal", unit=unit,
         unit_per_ha=1 / LAND_UNITS_HA.get(unit, 1),
         crops=", ".join(Crop.objects.filter(active=True).values_list("name", flat=True)) or "none",
@@ -79,6 +81,14 @@ def _system(tools: FarmTools, nepali=False):
 def _history(conversation, limit=12):
     msgs = list(conversation.messages.order_by("-created_at", "-id")[:limit])[::-1]
     return msgs
+
+
+def _proposals(conversation, limit=6):
+    """What happened to the records filled in earlier in this chat, so "make it 60" can be understood."""
+    msgs = conversation.messages.filter(role="assistant").order_by("-created_at", "-id")[:limit]
+    word = {"pending": "not confirmed yet", "confirmed": "saved", "rejected": "dismissed"}
+    return [f"- {a['summary']} {json.dumps({k: v for k, v in a['data'].items() if v not in (None, '')}, ensure_ascii=False)}: {word[a['status']]}"
+            for m in reversed(msgs) for a in m.actions]
 
 
 def _json(o, nepali=False):
@@ -122,6 +132,11 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
     if found:
         parts.append(types.Part.from_text(text="KrishiOS guide passages found for this question (they may be unrelated; cite one only for what it says):\n\n"
                                           + "\n\n".join(f"{r['cite_as']} {r['title']}: {r['text']}" for r in found)))
+    if nepali:  # the smaller backup model sometimes answers a Nepali message in English
+        parts.append(types.Part.from_text(text="(Answer in Nepali.)"))
+    earlier = _proposals(conversation)
+    if earlier:
+        parts.append(types.Part.from_text(text="Records you filled in earlier in this chat (from the app, not from the farmer):\n" + "\n".join(earlier)))
     contents.append(types.Content(role="user", parts=parts))
     config = types.GenerateContentConfig(
         system_instruction=_system(tools, nepali),

@@ -236,7 +236,7 @@ export interface Citation {
 
 export interface ProposedAction {
   id: number;
-  type: "task" | "expense";
+  type: "task" | "expense" | "harvest" | "sale" | "activity" | "stock";
   status: "pending" | "confirmed" | "rejected";
   summary: string;
   data: Record<string, unknown>;

@@ -1181,6 +1181,24 @@ export const ne = {
   "The owner can download all records of the business from My account at any time, on every plan.": "मालिकले मेरो खाताबाट व्यवसायका सबै रेकर्ड जुनसुकै बेला, जुनसुकै प्याकेजमा डाउनलोड गर्न सक्छ।",
   "The owner can delete the business with everything in it, and anyone can delete their own account.": "मालिकले व्यवसाय र त्यसका सबै कुरा मेटाउन सक्छ, र जोसुकैले आफ्नो खाता मेटाउन सक्छ।",
   "After that we keep only the payments made to KrishiOS, with the name of the business, for our accounts.": "त्यसपछि हामी हिसाबका लागि KrishiOS लाई गरिएका भुक्तानी र व्यवसायको नाम मात्र राख्छौँ।",
+
+  // ---- Records told to Copilot
+  "New task": "नयाँ काम",
+  Expense: "खर्च",
+  Harvest: "बाली टिपेको",
+  Sale: "बिक्री",
+  "Daily work": "दैनिक काम",
+  "Price per unit": "प्रति एकाइ मूल्य",
+  "Paid so far": "अहिलेसम्म तिरेको",
+  Supplier: "बिक्रेता",
+  "This purchase is also added to Expenses.": "यो खरिद खर्चमा पनि थपिन्छ।",
+  Speak: "बोल्नुहोस्",
+  "Earlier chats": "पहिलेका कुराकानी",
+  "Stop listening": "सुन्न बन्द गर्नुहोस्",
+  "Allow the microphone in your browser, then try again.": "ब्राउजरमा माइक्रोफोन चलाउन दिनुहोस्, अनि फेरि प्रयास गर्नुहोस्।",
+  "I could not hear you. Try again, or type.": "आवाज सुनिएन। फेरि प्रयास गर्नुहोस् वा टाइप गर्नुहोस्।",
+  "You can also tell me what happened, for example “Sold 40 kg of tomato to Ram at Rs 60”. I fill in the record and you confirm it.": "के भयो भनेर पनि भन्न सक्नुहुन्छ, जस्तै “रामलाई ४० केजी गोलभेंडा ६० रुपैयाँमा बेचेँ”। म रेकर्ड भर्छु, तपाईं पक्का गर्नुहोस्।",
+  "Your voice, only if you press the microphone: your browser turns it into text. Chrome sends the sound to Google for this. KrishiOS keeps only the text.": "तपाईंको आवाज, माइक्रोफोन थिच्नुभयो भने मात्र: ब्राउजरले आवाजलाई अक्षरमा बदल्छ। यसका लागि Chrome ले आवाज Google लाई पठाउँछ। KrishiOS ले अक्षर मात्र राख्छ।",
 } as const;
 
 export type Key = keyof typeof ne;

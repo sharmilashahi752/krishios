@@ -230,8 +230,8 @@ def test_copilot_accepts_nepali_crop_names(approved):
     from farms.models import Farm
 
     farm = Farm.objects.get(id=approved["farm"])
-    tools = FarmTools(None, farm, "owner")
-    crop = Crop.objects.exclude(name_ne="").first()
+    tools = FarmTools(farm.organization.memberships.first().user, farm, "owner")
+    crop = Crop.objects.exclude(name_ne="").filter(cropcycle__farm=farm).first()
     tools.run("propose_task", {"title": "x", "due_date": "2027-01-24", "crop": crop.name_ne})
     assert tools.actions[0]["data"]["crop"] == crop.name
 
