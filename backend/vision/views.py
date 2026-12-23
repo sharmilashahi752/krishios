@@ -1,19 +1,26 @@
+import logging
+
 from django.db import transaction
 from django.http import FileResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, WORKER, IsStaffOrReadOnly, audit, require_role
 
 from advisor.notify import tell_editors
+from config.exceptions import AIUnavailable
 from billing import services as billing
+from config.throttles import AIThrottle
 from farms.scoping import OrgScopedViewSet
 
-from . import classifier
+from . import classifier, second_opinion
 from .models import Disease, Inspection
 from .serializers import DiseaseSerializer, FeedbackSerializer, InspectionSerializer
+
+log = logging.getLogger(__name__)
 
 
 class DiseaseViewSet(viewsets.ModelViewSet):
@@ -88,6 +95,33 @@ class InspectionViewSet(OrgScopedViewSet):
         return Response(InspectionSerializer(obj, context={"request": request}).data)
 
 
+    @action(detail=True, methods=["post"], url_path="second-opinion", throttle_classes=[AIThrottle])
+    def second_opinion(self, request, pk=None):
+        """Ask Gemini to look at this photo too. The photo goes to Google, so only a person's
+        own press on the button starts it. Uses one AI question of the business."""
+        obj = self.get_object()
+        org = obj.farm.organization_id
+        require_role(request.user, org, self.write_roles)
+        if not second_opinion.available():
+            raise ValidationError({"detail": "The AI service is not set up on this server."})
+        if obj.status == Inspection.Status.FAILED:
+            raise ValidationError({"detail": "This photo could not be read. Take another one."})
+        if not billing.consume(org, "ai_questions"):
+            raise billing.LimitReached("ai_questions", billing.tier_of(org).ai_questions)
+        try:
+            with obj.image.open("rb") as f:
+                obj.second_opinion = second_opinion.ask(f.read(), obj.crop, "ne" if request.data.get("lang") == "ne" else "en")
+        except Exception as e:
+            billing.refund(org, "ai_questions")
+            if isinstance(e, second_opinion.OpinionFailed):
+                log.warning("Second opinion for photo %s failed: %s", obj.id, e)
+                raise AIUnavailable from e
+            raise
+        obj.save(update_fields=["second_opinion"])
+        audit(request.user, org, "update", obj, f"Second opinion from Gemini: {obj.second_opinion['answer']}")
+        return Response(self.get_serializer(obj).data)
+
+
 @api_view(["GET"])
 def model_status(request):
-    return Response(classifier.status())
+    return Response({**classifier.status(), "second_opinion": second_opinion.available()})

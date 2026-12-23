@@ -394,3 +394,31 @@ test("a record told to Copilot by voice is shown in full and saved only on Confi
   await expect(card.getByText("Saved")).toBeVisible();
   expect(decided).toContain("confirm");
 });
+
+test("a second opinion on a leaf photo is asked only on the button", async ({ page }) => {
+  // No Gemini in the tests: its answer is made up here, the screen is real.
+  const open = { "access-control-allow-origin": "*" };
+  await page.route("**/vision/status/", (r) => r.fulfill({ headers: open, json: { available: true, error: null, classes: 22, version: "test", threshold: 0.9, second_opinion: true } }));
+  let asked = 0;
+  let photo: Record<string, unknown> = {};
+  await page.route("**/api/inspections/", async (r) => {
+    if (r.request().method() !== "POST") return r.fallback();
+    photo = { id: 777, farm: 1, cycle: null, crop: null, crop_name: "Tomato", image_url: "/inspections/777/image/", status: "uncertain", disease: null, disease_detail: null, predicted_label: "Tomato___Early_blight", confidence: 0.6, top_k: [], quality: {}, model_version: "test", notes: "", feedback: "", corrected_disease: null, corrected_disease_name: null, created_by_name: "Sita", created_at: "2026-12-20T00:00:00Z", reasons: [], second_opinion: null };
+    return r.fulfill({ status: 201, headers: open, json: photo });
+  });
+  await page.route("**/second-opinion/", (r) => {
+    asked += 1;
+    return r.fulfill({ headers: open, json: { ...photo, second_opinion: { answer: "Tomato___Early_blight", certainty: "medium", seen: "Brown spots with rings.", check: "Look at the lower leaves." } } });
+  });
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/vision"));
+  await page.locator('input[type="file"]').setInputFiles("public/icon-512.png");
+  await page.getByRole("button", { name: "Check photo" }).click();
+  await expect(page.getByText(/sends this photo to Google/)).toBeVisible();
+  expect(asked).toBe(0);
+  await page.getByRole("button", { name: "Ask Gemini for a second opinion" }).click();
+  await expect(page.getByText("Brown spots with rings.")).toBeVisible();
+  await expect(page.getByText(/Both gave the same answer/)).toBeVisible();
+  expect(asked).toBe(1);
+});

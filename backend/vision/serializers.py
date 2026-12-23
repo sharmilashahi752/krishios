@@ -31,9 +31,9 @@ class InspectionSerializer(serializers.ModelSerializer):
         model = Inspection
         fields = ["id", "farm", "cycle", "crop", "crop_name", "image", "image_url", "status", "disease", "disease_detail",
                   "predicted_label", "confidence", "top_k", "quality", "model_version", "notes", "feedback",
-                  "corrected_disease", "corrected_disease_name", "created_by_name", "created_at", "reasons"]
+                  "corrected_disease", "corrected_disease_name", "created_by_name", "created_at", "reasons", "second_opinion"]
         read_only_fields = ["status", "disease", "predicted_label", "confidence", "top_k", "quality", "model_version",
-                            "feedback", "corrected_disease"]
+                            "feedback", "corrected_disease", "second_opinion"]
 
     def get_created_by_name(self, o):
         return (o.created_by.first_name or o.created_by.username) if o.created_by else None

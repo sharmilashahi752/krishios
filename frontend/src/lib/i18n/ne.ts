@@ -1176,7 +1176,7 @@ export const ne = {
   "What goes to other services": "अरू सेवामा के जान्छ",
   "Google Gemini: your Copilot questions, the records needed to answer them, the facts behind the AI plan for the day, and the text of the documents you add. Google's own terms apply. Do not write anything there that must stay secret.": "Google Gemini: कोपाइलटलाई सोधेका प्रश्न, जवाफ दिन चाहिने रेकर्ड, आजको AI योजनाका तथ्य र तपाईंले थपेका कागजातको पाठ। Google का आफ्नै सर्त लागू हुन्छन्। गोप्य राख्नुपर्ने कुरा त्यहाँ नलेख्नुहोस्।",
   "Open-Meteo, for the weather: only the position of your district headquarters.": "मौसमका लागि Open-Meteo: तपाईंको जिल्ला सदरमुकामको स्थान मात्र।",
-  "Kalimati market: nothing about you. Leaf photos are checked on our own server and are not sent to anyone.": "कालीमाटी बजार: तपाईंबारे केही पठाइँदैन। पातको फोटो हाम्रै सर्भरमा जाँचिन्छ र कसैलाई पठाइँदैन।",
+  "Kalimati market: nothing about you. Leaf photos are checked on our own server.": "कालीमाटी बजार: तपाईंबारे केही पठाइँदैन। पातको फोटो हाम्रै सर्भरमा जाँचिन्छ।",
   "Your choices": "तपाईंले गर्न सक्ने",
   "The owner can download all records of the business from My account at any time, on every plan.": "मालिकले मेरो खाताबाट व्यवसायका सबै रेकर्ड जुनसुकै बेला, जुनसुकै प्याकेजमा डाउनलोड गर्न सक्छ।",
   "The owner can delete the business with everything in it, and anyone can delete their own account.": "मालिकले व्यवसाय र त्यसका सबै कुरा मेटाउन सक्छ, र जोसुकैले आफ्नो खाता मेटाउन सक्छ।",
@@ -1199,6 +1199,22 @@ export const ne = {
   "I could not hear you. Try again, or type.": "आवाज सुनिएन। फेरि प्रयास गर्नुहोस् वा टाइप गर्नुहोस्।",
   "You can also tell me what happened, for example “Sold 40 kg of tomato to Ram at Rs 60”. I fill in the record and you confirm it.": "के भयो भनेर पनि भन्न सक्नुहुन्छ, जस्तै “रामलाई ४० केजी गोलभेंडा ६० रुपैयाँमा बेचेँ”। म रेकर्ड भर्छु, तपाईं पक्का गर्नुहोस्।",
   "Your voice, only if you press the microphone: your browser turns it into text. Chrome sends the sound to Google for this. KrishiOS keeps only the text.": "तपाईंको आवाज, माइक्रोफोन थिच्नुभयो भने मात्र: ब्राउजरले आवाजलाई अक्षरमा बदल्छ। यसका लागि Chrome ले आवाज Google लाई पठाउँछ। KrishiOS ले अक्षर मात्र राख्छ।",
+
+  // ---- Second opinion on a leaf photo
+  "not very sure": "धेरै पक्का छैन",
+  "fairly sure": "केही हदसम्म पक्का",
+  "it says it is sure": "आफू पक्का छु भन्छ",
+  "Looking at the photo…": "फोटो हेर्दैछ…",
+  "Ask Gemini for a second opinion": "Gemini सँग पनि सोध्नुहोस्",
+  "This sends this photo to Google, without its place and time, and uses one AI question.": "यसले यो फोटो Google लाई पठाउँछ, तर खिचेको ठाउँ र समय पठाउँदैन। एउटा AI प्रश्न खर्च हुन्छ।",
+  "Second opinion from Gemini": "Gemini को दोस्रो राय",
+  "It cannot tell from this photo": "यो फोटोबाट भन्न सकिएन",
+  "Something that is not in our list": "हाम्रो सूचीमा नभएको समस्या",
+  "Check on the plant": "बोटमा यो जाँच्नुहोस्",
+  "Both gave the same answer. In our small test on field photos that was right about 8 times in 10, so still check the plant before you treat.": "दुवैको उत्तर एउटै छ। खेतका फोटोमा गरेको सानो जाँचमा यस्तो बेला १० मध्ये करिब ८ पटक सही थियो, त्यसैले उपचार गर्नुअघि बोट जाँच्नुहोस्।",
+  "The two answers differ. In our small test neither was right even half of the time then, so do not treat on this photo alone. Take another photo or ask an agriculture technician.": "दुई उत्तर फरक छन्। हाम्रो सानो जाँचमा यस्तो बेला कुनै पनि उत्तर आधा पटक पनि सही थिएन, त्यसैले यो फोटो मात्र हेरेर उपचार नगर्नुहोस्। अर्को फोटो खिच्नुहोस् वा कृषि प्राविधिकलाई सोध्नुहोस्।",
+  "Check the plant closely or ask an agriculture technician before you treat.": "उपचार गर्नुअघि बोट राम्ररी जाँच्नुहोस् वा कृषि प्राविधिकलाई सोध्नुहोस्।",
+  "A leaf photo, only if you press “Ask Gemini for a second opinion”: it goes to Google without the place and time stored in it.": "पातको फोटो, “Gemini सँग पनि सोध्नुहोस्” थिच्नुभयो भने मात्र: फोटोमा भएको ठाउँ र समय हटाएर Google लाई पठाइन्छ।",
 } as const;
 
 export type Key = keyof typeof ne;

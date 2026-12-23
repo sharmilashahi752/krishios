@@ -222,6 +222,7 @@ export interface Inspection {
   created_by_name: string | null;
   created_at: string;
   reasons: string[];
+  second_opinion: { answer: string; certainty: "low" | "medium" | "high"; seen: string; check: string } | null;
 }
 
 export interface Citation {

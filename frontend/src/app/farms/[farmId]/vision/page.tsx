@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent } from "react";
 
 import { ErrorNote } from "@/components/Billing";
 import { Icon } from "@/components/Icon";
+import { SecondOpinion } from "@/components/SecondOpinion";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
 import { del, post, upload, orAlert } from "@/lib/api";
@@ -19,6 +20,7 @@ interface ModelStatus {
   classes: number;
   version: string | null;
   threshold: number;
+  second_opinion: boolean;
 }
 
 const STATUS: Record<Inspection["status"], { tone: "green" | "amber" | "red" | "stone"; label: Key }> = {
@@ -33,7 +35,7 @@ function resultTone(i: Inspection) {
   return i.disease_detail?.is_healthy ? "green" : "red";
 }
 
-function ResultView({ i, canEdit, diseases, onChange }: { i: Inspection; canEdit: boolean; diseases: Disease[]; onChange: (i: Inspection | null) => void }) {
+function ResultView({ i, canEdit, gemini, diseases, onChange }: { i: Inspection; canEdit: boolean; gemini: boolean; diseases: Disease[]; onChange: (i: Inspection | null) => void }) {
   const d = i.disease_detail;
   const [wrong, setWrong] = useState(false);
   const [corrected, setCorrected] = useState<string>("");
@@ -90,6 +92,8 @@ function ResultView({ i, canEdit, diseases, onChange }: { i: Inspection; canEdit
             </ul>
           </div>
         )}
+
+        {i.status !== "failed" && (gemini || i.second_opinion) && <SecondOpinion i={i} diseases={diseases} onChange={onChange} />}
 
         {i.top_k.length > 1 && (
           <div>
@@ -317,7 +321,7 @@ export default function VisionPage() {
 
         <Card title={tr("Result")} icon="vision" className="lg:col-span-3">
           {result ? (
-            <ResultView i={result} canEdit={canEdit} diseases={diseases ?? []} onChange={(r) => (setResult(r), reload())} />
+            <ResultView i={result} canEdit={canEdit} gemini={status?.second_opinion ?? false} diseases={diseases ?? []} onChange={(r) => (setResult(r), reload())} />
           ) : (
             <div className="flex h-full min-h-60 flex-col items-center justify-center text-center text-sm text-stone-500">
               <Icon name="leaf" className="mb-2 h-8 w-8 text-stone-300" />
@@ -364,6 +368,7 @@ export default function VisionPage() {
           <ResultView
             i={open}
             canEdit={canEdit}
+            gemini={status?.second_opinion ?? false}
             diseases={diseases ?? []}
             onChange={(r) => {
               setOpen(r);

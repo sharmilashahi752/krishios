@@ -3,14 +3,15 @@ import logging
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework import mixins, serializers, status, viewsets
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action, api_view, throttle_classes
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Membership
 from accounts.permissions import EDITORS, role_in
 from billing import services as billing
+from config.exceptions import AIUnavailable
 from config.throttles import AIThrottle
 from farms.models import Farm
 
@@ -19,11 +20,6 @@ from .models import Brief, Notification
 from .notify import sync
 
 log = logging.getLogger(__name__)
-
-
-class AIUnavailable(APIException):
-    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    default_detail = "The AI service did not answer. Your allowance was not used. Try again in a few minutes."
 
 
 def _farm(request, farm_id):

@@ -60,6 +60,7 @@ class Inspection(models.Model):
     notes = models.TextField(blank=True)
     feedback = models.CharField(max_length=8, choices=Feedback.choices, blank=True, default="")
     corrected_disease = models.ForeignKey(Disease, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    second_opinion = models.JSONField(null=True, blank=True, help_text="What Gemini saw, only when someone asked for it")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 

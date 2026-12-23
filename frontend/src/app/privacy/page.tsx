@@ -27,9 +27,10 @@ const PARTS: { title: Key; points: Key[] }[] = [
     title: "What goes to other services",
     points: [
       "Google Gemini: your Copilot questions, the records needed to answer them, the facts behind the AI plan for the day, and the text of the documents you add. Google's own terms apply. Do not write anything there that must stay secret.",
+      "A leaf photo, only if you press “Ask Gemini for a second opinion”: it goes to Google without the place and time stored in it.",
       "Your voice, only if you press the microphone: your browser turns it into text. Chrome sends the sound to Google for this. KrishiOS keeps only the text.",
       "Open-Meteo, for the weather: only the position of your district headquarters.",
-      "Kalimati market: nothing about you. Leaf photos are checked on our own server and are not sent to anyone.",
+      "Kalimati market: nothing about you. Leaf photos are checked on our own server.",
     ],
   },
   {
