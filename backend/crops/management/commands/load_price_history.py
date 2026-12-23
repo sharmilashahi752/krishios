@@ -20,9 +20,21 @@ class Command(BaseCommand):
             "Maximum and, if there is one, Average. Prices already saved are not changed.")
 
     def add_arguments(self, parser):
-        parser.add_argument("file")
+        parser.add_argument("file", nargs="?")
+        parser.add_argument("--source", default="Open Data Nepal", help="who collected the prices; the app credits them")
+        parser.add_argument("--undo", action="store_true", help="remove every price loaded from this source")
 
-    def handle(self, *args, file, **opts):
+    def handle(self, *args, file, source, undo, **opts):
+        source = source.strip()
+        if not source or len(source) > 80:
+            raise CommandError("Give a --source of 1 to 80 characters.")
+        if undo:
+            n, _ = MarketPrice.objects.filter(source=source).delete()
+            cache.delete(swings.KEY)
+            self.stdout.write(f"{n} prices from {source} removed.")
+            return
+        if not file:
+            raise CommandError("Name the CSV file.")
         matchers, rows, left_out = crop_matchers(), [], 0
         try:
             with open(file, encoding="utf-8-sig", newline="") as f:
@@ -46,7 +58,7 @@ class Command(BaseCommand):
                     if not 0 < low <= avg <= high or len(name) > 80:
                         left_out += 1
                         continue
-                    rows.append(MarketPrice(crop=crop, date=date, market=MARKET, commodity=name,
+                    rows.append(MarketPrice(crop=crop, date=date, market=MARKET, commodity=name, source=source,
                                             min_npr_per_kg=low, max_npr_per_kg=high, avg_npr_per_kg=avg))
         except (OSError, UnicodeDecodeError, csv.Error) as e:
             raise CommandError(f"The file could not be read: {e}") from None

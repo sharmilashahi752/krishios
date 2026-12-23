@@ -33,7 +33,8 @@ the district headquarters is sent.
 **Price swings.** The planner's risk figures assume that prices move about 20%. With at least three years to compare
 in the saved Kalimati prices, a crop's own swing is measured instead (`backend/crops/swings.py`): how far a month's
 price was from the same month a year before. Older prices can be loaded with
-`python manage.py load_price_history <file.csv>`; none are included. Open Data Nepal has 2013 to 2023 under CC BY 4.0
+`python manage.py load_price_history <file.csv>`
+(`--undo` takes them away again); none are included. Open Data Nepal has 2013 to 2023 under CC BY 4.0
 according to its website (opendatanepal.com, "Kalimati Tarkari Dataset"), so its name must be shown when it is used.
 
 **Market prices.** Daily Kalimati wholesale prices for the planned crops, by variety,

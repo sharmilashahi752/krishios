@@ -66,6 +66,7 @@ class MarketPrice(models.Model):
     min_npr_per_kg = models.FloatField()
     max_npr_per_kg = models.FloatField()
     avg_npr_per_kg = models.FloatField()
+    source = models.CharField(max_length=80, blank=True, help_text="Who collected it, when it was loaded from a file; empty = from the market itself")
 
     class Meta:
         ordering = ["-date", "commodity"]

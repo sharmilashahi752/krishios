@@ -127,7 +127,7 @@ export interface PlanRisk {
   p10: number;
   chance_of_loss: number;
   crops_used: number;
-  price_swings?: Record<string, { swing: number; years: number; from: number; to: number }>;
+  price_swings?: Record<string, { swing: number; years: number; from: number; to: number; sources?: string[] }>;
 }
 
 export interface Plan extends PlanResult {

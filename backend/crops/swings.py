@@ -21,7 +21,7 @@ MIN_YEARS = 3  # years compared with the year before
 MIN_MONTHS = MIN_YEARS * 10
 LOW, HIGH = 0.05, 0.80  # the simulated seasons make no sense beyond these
 KEEP_S = 6 * 3600
-KEY = "price-swings-1"
+KEY = "price-swings-2"
 
 
 def measure() -> dict[int, dict]:
@@ -39,12 +39,16 @@ def measure() -> dict[int, dict]:
             before = avg.get((y - 1, m))
             if before:
                 changes[crop][y, m].append(math.log(now / before))
+    sources = defaultdict(list)
+    for crop, source in MarketPrice.objects.filter(market=MARKET).exclude(source="").order_by("source").values_list("crop", "source").distinct():
+        sources[crop].append(source)
     out = {}
     for crop, by_month in changes.items():
         years = {y for y, _ in by_month}
         if len(by_month) >= MIN_MONTHS and len(years) >= MIN_YEARS:
             sd = statistics.stdev(statistics.fmean(v) for v in by_month.values())
-            out[crop] = {"swing": round(min(max(sd, LOW), HIGH), 3), "years": len(years), "from": min(years), "to": max(years)}
+            out[crop] = {"swing": round(min(max(sd, LOW), HIGH), 3), "years": len(years), "from": min(years), "to": max(years),
+                         "sources": sources.get(crop, [])}
     return out
 
 

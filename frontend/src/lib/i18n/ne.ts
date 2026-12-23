@@ -1298,6 +1298,7 @@ export const ne = {
   "Server": "सर्भर",
   "Page": "पेज",
   "Solved": "समाधान भयो",
+  "Older prices collected by {names} (CC BY 4.0), with only our crops kept.": "पुराना भाउ {names} ले सङ्कलन गरेको (CC BY 4.0), हाम्रा बाली मात्र राखिएको।",
 } as const;
 
 export type Key = keyof typeof ne;

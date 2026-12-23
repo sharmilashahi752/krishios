@@ -148,10 +148,16 @@ def test_price_swings_are_measured_from_loaded_history(crops, tmp_path, capsys):
     found = {Crop.objects.get(id=k).name: v for k, v in swings().items()}
     assert set(found) == {"Tomato", "Cabbage"}  # one year of potato says nothing
     assert found["Tomato"]["swing"] == pytest.approx(math.log(1.35), abs=0.01)
-    assert found["Tomato"] | {"swing": 0} == {"swing": 0, "years": 4, "from": 2017, "to": 2020}
+    assert found["Tomato"] | {"swing": 0} == {"swing": 0, "years": 4, "from": 2017, "to": 2020, "sources": ["Open Data Nepal"]}
     assert found["Cabbage"]["swing"] == 0.05  # neither the season nor the steady rise is a risk
     call_command("load_price_history", str(tmp_path / "p.csv"))
     assert "0 prices added" in capsys.readouterr().out
+    # Undo takes away the loaded prices only, not those saved from the market itself.
+    own = MarketPrice.objects.create(crop=Crop.objects.get(name="Tomato"), date="2026-12-20", commodity="Tomato Small(Local)",
+                                     min_npr_per_kg=1, max_npr_per_kg=3, avg_npr_per_kg=2)
+    call_command("load_price_history", "--undo")
+    assert "1320 prices from Open Data Nepal removed" in capsys.readouterr().out
+    assert list(MarketPrice.objects.all()) == [own] and swings() == {}
     (tmp_path / "bad.csv").write_text("a,b\n1,2")
     with pytest.raises(CommandError, match="no column"):
         call_command("load_price_history", str(tmp_path / "bad.csv"))
