@@ -144,6 +144,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": os.environ.get("THROTTLE_LOGIN", "30/min"),
         "signup": os.environ.get("THROTTLE_SIGNUP", "20/hour"),
+        "report": "10/min",
         "ai": os.environ.get("THROTTLE_AI", "20/min"),
     },
     # How many proxies stand in front of Django; without it a caller could invent their address.
@@ -211,6 +212,7 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {"line": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "line"}},
-    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "WARNING")},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "line"},
+                 "problems": {"class": "accounts.problem_log.ProblemLog", "level": "ERROR"}},
+    "root": {"handlers": ["console", "problems"], "level": os.environ.get("LOG_LEVEL", "WARNING")},
 }

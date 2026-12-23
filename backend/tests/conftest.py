@@ -35,5 +35,5 @@ def no_waiting(monkeypatch):
     """Hundreds of sign-ins a minute are normal here. test_billing.py checks the limit itself."""
     from config import throttles
 
-    for t in (throttles.LoginThrottle, throttles.SignUpThrottle, throttles.AIThrottle):
+    for t in (throttles.LoginThrottle, throttles.SignUpThrottle, throttles.AIThrottle, throttles.ReportThrottle):
         monkeypatch.setattr(t, "rate", None, raising=False)

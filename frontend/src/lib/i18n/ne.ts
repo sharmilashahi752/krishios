@@ -1284,6 +1284,20 @@ export const ne = {
   "{crop} {n}% ({from} to {to})": "{crop} {n}% ({from} देखि {to})",
   "The photo is no longer on this phone.": "फोटो अब यो फोनमा छैन।",
   "The photo is kept on this phone. It is checked when you are online again, and the result comes under Inspection history.": "फोटो यही फोनमा राखिएको छ। फेरि इन्टरनेट आएपछि यसको जाँच हुन्छ, र नतिजा जाँचको इतिहासमा आउँछ।",
+
+  // ---- Problems
+  "This page stopped working": "यो पेज चल्न छोड्यो",
+  "The KrishiOS team can see this problem. What you saved before is safe.": "KrishiOS टोलीले यो समस्या देख्न सक्छ। तपाईंले पहिले सेभ गरेको कुरा सुरक्षित छ।",
+  "Problems": "समस्याहरू",
+  "Errors that people ran into, without what they typed. A solved problem comes back here if it happens again.": "प्रयोगकर्ताले भोगेका समस्या, उनीहरूले लेखेको कुरा बिना। समाधान भएको समस्या फेरि आए यहाँ फेरि देखिन्छ।",
+  "No open problems.": "कुनै समस्या बाँकी छैन।",
+  "Where": "कहाँ",
+  "Error": "समस्या",
+  "Times": "पटक",
+  "Last seen": "पछिल्लो पटक",
+  "Server": "सर्भर",
+  "Page": "पेज",
+  "Solved": "समाधान भयो",
 } as const;
 
 export type Key = keyof typeof ne;

@@ -619,3 +619,24 @@ test("a leaf photo taken without internet is checked later", async ({ page, cont
     }));
   await expect.poll(left).toBe(0);
 });
+
+test("a page that breaks says so, and the platform admin sees it", async ({ page, browser }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.route("**/api/inventory/**", (r) => r.fulfill({ headers: { "access-control-allow-origin": "http://localhost:" + (process.env.E2E_WEB_PORT ?? "3100"), "access-control-allow-credentials": "true", "access-control-allow-headers": "authorization,content-type" }, json: [null] }));
+  const told = page.waitForResponse((r) => r.url().endsWith("/api/problems/") && r.request().method() === "POST");
+  await page.goto(page.url().replace(/\/?$/, "/inventory"));
+  await expect(page.getByText("This page stopped working")).toBeVisible();
+  expect((await told).status()).toBe(204);
+  await page.unroute("**/api/inventory/**");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("table").first()).toBeVisible();
+
+  const admin = await (await browser.newContext()).newPage();
+  await login(admin, "admin");
+  await admin.goto("/admin-panel");
+  const row = admin.getByRole("row", { name: /\/farms\/0\/inventory/ });
+  await expect(row).toContainText("TypeError");
+  await row.getByRole("button", { name: "Solved" }).click();
+  await expect(row).toHaveCount(0);
+});

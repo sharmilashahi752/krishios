@@ -11,5 +11,9 @@ class SignUpThrottle(AnonRateThrottle):
     scope = "signup"
 
 
+class ReportThrottle(UserRateThrottle):
+    scope = "report"
+
+
 class AIThrottle(UserRateThrottle):
     scope = "ai"

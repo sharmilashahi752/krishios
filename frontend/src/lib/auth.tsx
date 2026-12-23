@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, finishSignOut, isSignedIn, onOtherTab, signedIn, signOut } from "./api";
 import { tr } from "./i18n";
 import { setOwner, waitingCount } from "./offline";
+import { watchForProblems } from "./problems";
 import type { User } from "./types";
 
 interface AuthState {
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  useEffect(watchForProblems, []);
   useEffect(() => {
     // Keys saved by older versions, readable by any script.
     localStorage.removeItem("krishios.access");

@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from accounts import problems
 from accounts.views import (
     ChangePasswordView, InvitationViewSet, LoginView, LogoutView, MeView, OrganizationViewSet, RefreshView, RegisterView, ResetPasswordView,
     admin_reset_code,
@@ -79,6 +80,9 @@ urlpatterns = [
     path("api/vision/status/", model_status),
     path("api/copilot/status/", copilot_status),
     path("api/copilot/search/", knowledge_search),
+    path("api/problems/", problems.report),
+    path("api/admin/problems/", problems.admin_problems),
+    path("api/admin/problems/<int:problem_id>/solved/", problems.admin_problem_solved),
     path("api/admin/stats/", platform_stats),
     path("api/admin/reset-code/", admin_reset_code),
     path("api/", include(router.urls)),

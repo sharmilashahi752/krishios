@@ -81,6 +81,25 @@ class SentOnce(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "key"], name="record_sent_once")]
 
 
+class Problem(models.Model):
+    """An error of the server or of a page, see problems.py. Says nothing about who had it."""
+
+    class Source(models.TextChoices):
+        SERVER = "server", "Server"
+        PAGE = "page", "Page"
+
+    source = models.CharField(max_length=6, choices=Source.choices)
+    place = models.CharField(max_length=200)
+    error = models.CharField(max_length=300)
+    count = models.PositiveIntegerField(default=1)
+    first_seen = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField()
+    solved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "place", "error"], name="one_row_per_problem")]
+
+
 class AuditLog(models.Model):
     """Records important changes (who changed what, and when)."""
 
