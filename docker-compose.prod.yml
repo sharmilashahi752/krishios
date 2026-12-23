@@ -65,6 +65,25 @@ services:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_started }
 
+  # Every night a dump of the database, and a copy of the uploads. 14 days are kept. They are on
+  # the same server: copy the backups folder to another place as well.
+  backup:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - media:/media:ro
+      - ./backups:/backups
+    command: >
+      bash -c "while true; do
+      name=/backups/$$(date +%Y%m%d-%H%M%S);
+      pg_dump -h db -U krishios -Fc --no-owner -f $$name.part krishios && mv $$name.part $$name.dump && tar -czf $$name-media.tar.gz -C /media . ;
+      find /backups -type f -mtime +14 -delete;
+      sleep 86400; done"
+    depends_on:
+      db: { condition: service_healthy }
+
   frontend:
     build: ./frontend
     restart: unless-stopped

@@ -6,4 +6,5 @@
 *.bak
 *.log
 media
+backups
 staticfiles

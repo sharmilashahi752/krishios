@@ -1276,6 +1276,8 @@ export const ne = {
   "Show": "देखाउनुहोस्",
   "Send now": "अहिले पठाउनुहोस्",
   "{n} records are not sent yet. They stay on this phone until you sign in here again. Sign out?": "{n} रेकर्ड अझै पठाइएका छैनन्। तपाईं यहाँ फेरि साइन इन नगरुन्जेल ती यही फोनमा रहन्छन्। साइन आउट गर्ने?",
+  "{n} of {total} shown": "{total} मध्ये {n} देखाइएको",
+  "Show more": "अझै देखाउनुहोस्",
 } as const;
 
 export type Key = keyof typeof ne;

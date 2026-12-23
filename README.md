@@ -243,15 +243,28 @@ You need a server with Docker (4 GB of memory is a sensible start, because of Py
 5. Sign in as the superuser, open Platform admin, and set the prices and payment details.
 
 It starts PostgreSQL, Redis, Django, Next.js, a job that saves market prices and sends alerts four
-times a day, and Caddy, which gets the HTTPS certificate. Back up daily with
-`docker compose ... exec db pg_dump -U krishios krishios > backup.sql`, and copy the `media` volume.
+times a day, and Caddy, which gets the HTTPS certificate. A `backup` service saves
+the database and the uploads to `./backups` every night and keeps 14 days; copy that folder to another place too.
 The Django settings for a public server were tested on their own; **the Docker files have not been run
 yet**, because the development computer has no Docker.
 
 Before real farms pay: Open-Meteo's free service is for non-commercial use only, and a paid Gemini
 key is needed for private farm data and larger limits.
 
+### Backups
+
+`python manage.py backup` writes one ZIP with the database and the uploaded files to `backend/backups`
+(or `--to` another folder, or `BACKUP_DIR`), reads it again to check it, and keeps the newest 14.
+`python manage.py restore_backup <file>` checks a backup; with `--yes` it replaces the current data after
+saving it first. Stop KrishiOS before restoring. `backend/.env` is not in the backup. Works with SQLite and,
+when `pg_dump` is installed (`PG_BIN` names its folder), with PostgreSQL.
+
 ## Tests
+
+All server tests also passed on PostgreSQL 16 on 2026-12-23 (without pgvector). With 300 made-up businesses in it, a farm
+with 3,000 expenses, tasks and daily logs each got every page's data in under 0.7 seconds, one request at a
+time; many people at once has not been tested.
+
 
 `backend/tests/test_real_use.py` holds the mistakes and misuse found by using the app as an
 owner, a worker and a stranger, such as deleting a crop with sales or repaying a loan twice.
@@ -261,7 +274,7 @@ cd backend
 pytest
 ```
 
-209 tests: the optimizer against hand-solved problems and 20 random problems;
+213 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics

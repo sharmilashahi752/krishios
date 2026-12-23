@@ -10,6 +10,8 @@ import { changesTo, onSent, saveOrWait, useWaiting } from "@/lib/offline";
 import { RecordForm, type FieldSpec } from "./RecordForm";
 import { Alert, Button, Card, Loading, Modal, Table, Td } from "./ui";
 
+const PAGE = 100; // a phone gets slow with thousands of rows
+
 export interface Column<T> {
   head: string;
   cell: (row: T) => ReactNode;
@@ -52,6 +54,7 @@ export function RecordsSection<T extends { id: number }>({
 }) {
   const { data: rows, error, reload } = useFetch<T[]>(listPath);
   const waiting = useWaiting();
+  const [shown, setShown] = useState(PAGE);
   const data = rows?.map((r) => ({ ...r, ...changesTo(`${apiPath}${r.id}/`, waiting) })) ?? null;
   useEffect(() => onSent(reload), [reload]);
   const [editing, setEditing] = useState<T | "new" | null>(null);
@@ -76,7 +79,7 @@ export function RecordsSection<T extends { id: number }>({
       ) : (
         <>
           <Table head={[...columns.map((c) => c.head), ""]} empty={data.length === 0}>
-            {data.map((row) => (
+            {data.slice(0, shown).map((row) => (
               <tr key={row.id}>
                 {columns.map((c, i) => (
                   <Td key={i} className={c.className}>
@@ -93,6 +96,14 @@ export function RecordsSection<T extends { id: number }>({
               </tr>
             ))}
           </Table>
+          {data.length > shown && (
+            <div className="mt-3 flex items-center justify-center gap-3 text-sm text-stone-500">
+              {tr("{n} of {total} shown", { n: shown, total: data.length })}
+              <Button size="sm" variant="secondary" onClick={() => setShown(shown + PAGE)}>
+                {tr("Show more")}
+              </Button>
+            </div>
+          )}
           {footer?.(data)}
         </>
       )}
