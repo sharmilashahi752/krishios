@@ -1,0 +1,43 @@
+from django.conf import settings
+from django.db import models
+
+from accounts.models import Organization
+from farms.models import Farm
+
+
+class Notification(models.Model):
+    """One message in one person's bell. The app writes the sentence from `code` and `params`
+    in the reader's language."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
+    organization = models.ForeignKey(Organization, null=True, on_delete=models.CASCADE, related_name="+")
+    farm = models.ForeignKey(Farm, null=True, on_delete=models.CASCADE, related_name="+")
+    # Set for messages with money in them, so someone made a worker later cannot read old ones.
+    editors_only = models.BooleanField(default=False)
+    code = models.CharField(max_length=30)
+    params = models.JSONField(default=dict)
+    level = models.CharField(max_length=5, default="blue")
+    link = models.CharField(max_length=120, blank=True)
+    key = models.CharField(max_length=160, help_text="The same message is sent to a person once")
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="notify_once")]
+
+
+class Brief(models.Model):
+    """The plan for the day that the AI wrote. One per farm, day, language and audience:
+    owners and managers share one with money in it, workers share one without."""
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="briefs")
+    date = models.DateField()
+    lang = models.CharField(max_length=2)
+    for_editors = models.BooleanField()
+    content = models.TextField()
+    citations = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["farm", "date", "lang", "for_editors"], name="one_brief_a_day")]

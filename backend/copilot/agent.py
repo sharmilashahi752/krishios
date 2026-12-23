@@ -264,12 +264,20 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
 
 
 def reply(conversation, user, role, text: str):
-    tools = FarmTools(user, conversation.farm, role)
-    mode = "gemini" if gemini_client() else "offline"
+    """An answer from Gemini uses one of the business's AI questions. When they are used up, or
+    Gemini fails, the answer comes straight from the records and costs nothing."""
+    from billing import services as billing
+
+    tools, org = FarmTools(user, conversation.farm, role), conversation.farm.organization_id
+    mode, why = ("gemini", {}) if gemini_client() else ("offline", {})
+    if mode == "gemini" and not billing.consume(org, "ai_questions"):
+        mode, why = "offline", {"reason": "your business has used its AI questions for this month"}
     try:
-        content = answer_gemini(conversation, tools, text) if mode == "gemini" else answer_offline(conversation, tools, text)
+        content = answer_gemini(conversation, tools, text) if mode == "gemini" else answer_offline(conversation, tools, text, **why)
     except Exception as e:
         log.exception("Copilot failed")
+        if mode == "gemini":
+            billing.refund(org, "ai_questions")
         mode = "offline"
         tools = FarmTools(user, conversation.farm, role)
         content = answer_offline(conversation, tools, text, reason="Gemini could not be reached") + f"\n\n_(Gemini request failed: {str(e)[:150]})_"

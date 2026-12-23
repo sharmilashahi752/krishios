@@ -1,8 +1,10 @@
+from django.db import transaction
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, OWNER, require_role, role_in
+from billing.services import check_room
 
 from .models import LAND_UNITS_HA, Farm, Field
 from .scoping import OrgScopedViewSet
@@ -17,6 +19,13 @@ class FarmViewSet(OrgScopedViewSet):
 
     def org_id_from_data(self, validated):
         return validated["organization"].id
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        org_id = self.org_id_from_data(serializer.validated_data)
+        require_role(self.request.user, org_id, self.write_roles)
+        check_room(org_id, "max_farms")
+        super().perform_create(serializer)
 
     def perform_update(self, serializer):
         # Otherwise a manager could move the whole farm into a business of their own.

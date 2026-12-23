@@ -11,8 +11,10 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.models import Membership, Organization
+from billing.models import PlanTier, Subscription
 from crops.models import Crop
 from diary.models import (
     Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task,
@@ -47,6 +49,8 @@ class Command(BaseCommand):
         org = Organization.objects.create(name="Sita Vegetable Farm (demo)")
         for u, role in ((sita, "owner"), (gita, "manager"), (ram, "worker")):
             Membership.objects.create(user=u, organization=org, role=role)
+        Subscription.objects.create(organization=org, tier=PlanTier.objects.get(code="business"), source="gift",
+                                    ends_on=timezone.localdate() + dt.timedelta(days=365))
 
         farm = Farm.objects.create(organization=org, name="Kohalpur farm", district="Banke",
                                    municipality="Kohalpur", preferred_land_unit="kattha")

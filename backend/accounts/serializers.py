@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
+from billing.services import start_trial
+
 from .models import AuditLog, Invitation, Membership, Organization
 
 User = get_user_model()
@@ -45,6 +47,7 @@ class RegisterSerializer(serializers.Serializer):
         )
         org = Organization.objects.create(name=data["organization_name"])
         Membership.objects.create(user=user, organization=org, role=Membership.Role.OWNER)
+        start_trial(org)
         return user
 
 

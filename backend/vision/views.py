@@ -7,6 +7,8 @@ from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, WORKER, IsStaffOrReadOnly, audit, require_role
 
+from advisor.notify import tell_editors
+from billing import services as billing
 from farms.scoping import OrgScopedViewSet
 
 from . import classifier
@@ -42,7 +44,15 @@ class InspectionViewSet(OrgScopedViewSet):
         data = upload.read()
         upload.seek(0)
         crop = serializer.validated_data.get("crop")
-        p = classifier.predict(data, crop.name if crop else None)
+        if not billing.consume(org_id, "leaf_photos"):
+            raise billing.LimitReached("leaf_photos", billing.tier_of(org_id).leaf_photos)
+        try:
+            p = classifier.predict(data, crop.name if crop else None)
+        except Exception:
+            billing.refund(org_id, "leaf_photos")
+            raise
+        if p.status in ("no_model", "failed"):  # no answer, no charge
+            billing.refund(org_id, "leaf_photos")
         disease = Disease.objects.filter(label=p.label).first() if p.label else None
         quality = {**p.quality, "reasons": p.reasons}
         with transaction.atomic():  # after the slow model run, so others can save meanwhile
@@ -51,6 +61,7 @@ class InspectionViewSet(OrgScopedViewSet):
                                   model_version=p.model_version, disease=disease,
                                   crop=crop or (disease.crop if disease else None))
             audit(self.request.user, org_id, "create", obj, f"Leaf photo checked: {p.label or p.status}")
+            tell_editors(obj)
 
     def perform_destroy(self, instance):
         require_role(self.request.user, instance.farm.organization_id, EDITORS)

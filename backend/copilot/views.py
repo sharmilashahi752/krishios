@@ -9,6 +9,8 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, audit, org_ids_for, require_role, role_in
+from billing.services import check_room
+from config.throttles import AIThrottle
 from diary.models import CropCycle
 from diary.serializers import ExpenseSerializer, TaskSerializer
 from farms.models import Farm
@@ -54,6 +56,8 @@ class KnowledgeDocumentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         self._check_write(org.id if org else None)
         upload = serializer.validated_data.pop("file", None)
         text = serializer.validated_data.pop("text", "")
+        if org:
+            check_room(org.id, "max_documents")
         doc = serializer.save(uploaded_by=self.request.user)
         if upload:
             data = upload.read()
@@ -106,7 +110,7 @@ class ConversationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixi
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
-    @action(detail=True, methods=["post"])
+    @action(detail=True, methods=["post"], throttle_classes=[AIThrottle])
     def ask(self, request, pk=None):
         conv = self.get_object()
         text = (request.data.get("message") or "").strip()

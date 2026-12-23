@@ -1,17 +1,22 @@
 """Many farm businesses share one KrishiOS. These tests walk through every API address,
 so a new one that forgets the tenant check makes them fail."""
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.relations import PrimaryKeyRelatedField
 
 from accounts.models import AuditLog, Invitation, Membership
+from advisor.models import Notification
+from advisor.notify import notify
 from config.urls import router
 from diary.models import Task
+from farms.models import Farm
 from vision.models import Inspection
 
 from .test_ai_modules import leaf_png, tmp_media  # noqa: F401  (fixtures)
 from .test_api import PW, crops, login, plan_payload, register  # noqa: F401
 
+User = get_user_model()
 DAY = "2026-12-20"
 # The same for every business, so everyone signed in may read them.
 SHARED = {"crops", "task-templates", "market-prices", "diseases"}
@@ -54,6 +59,9 @@ def business(username):
     ids["conversations"] = send(c, "/api/conversations/", farm=farm)["id"]
     register(f"{username}-friend", "Friend")
     ids["invitations"] = send(c, f"/api/organizations/{org}/members/", username=f"{username}-friend", role="worker")["id"]
+    me = c.get("/api/auth/me/").data["id"]
+    notify([User.objects.get(id=me)], "low_stock", key="x", farm=Farm.objects.get(id=farm))
+    ids["notifications"] = Notification.objects.get(user_id=me, key="x").id
     return c, ids
 
 
@@ -97,7 +105,7 @@ def test_every_extra_action_is_closed_to_another_business(two):
                 assert r.status_code == 404, (name, path, method, r.status_code)
                 checked += 1
     assert checked >= 20
-    for page in ("analytics", "weather", "market"):
+    for page in ("analytics", "weather", "market", "advisor"):
         assert b.get(f"/api/farms/{mine['farms']}/{page}/").status_code == 404
     assert b.get(f"/api/copilot/search/?farm={mine['farms']}&q=x").status_code == 404
     assert b.get(f"/api/copilot/status/?farm={mine['farms']}").status_code == 404

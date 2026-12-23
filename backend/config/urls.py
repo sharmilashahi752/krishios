@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from accounts.views import (
-    ChangePasswordView, InvitationViewSet, MeView, OrganizationViewSet, RegisterView, ResetPasswordView, admin_reset_code,
+    ChangePasswordView, InvitationViewSet, LoginView, MeView, OrganizationViewSet, RegisterView, ResetPasswordView,
+    admin_reset_code,
 )
 from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
 from diary.views import (
@@ -18,6 +19,9 @@ from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot
 from vision.views import DiseaseViewSet, InspectionViewSet, model_status
 from weather.views import districts, farm_weather_view
 from accounts.views import platform_stats
+from advisor.views import NotificationViewSet, farm_advisor, farm_brief
+from billing import views as billing
+from config.health import health
 
 router = DefaultRouter()
 router.register("organizations", OrganizationViewSet, basename="organization")
@@ -43,11 +47,12 @@ router.register("diseases", DiseaseViewSet)
 router.register("inspections", InspectionViewSet)
 router.register("knowledge", KnowledgeDocumentViewSet, basename="knowledge")
 router.register("conversations", ConversationViewSet, basename="conversation")
+router.register("notifications", NotificationViewSet, basename="notification")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/register/", RegisterView.as_view()),
-    path("api/auth/token/", TokenObtainPairView.as_view()),
+    path("api/auth/token/", LoginView.as_view()),
     path("api/auth/token/refresh/", TokenRefreshView.as_view()),
     path("api/auth/me/", MeView.as_view()),
     path("api/auth/password/", ChangePasswordView.as_view()),
@@ -57,7 +62,19 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/analytics/", farm_analytics_view),
     path("api/farms/<int:farm_id>/weather/", farm_weather_view),
     path("api/farms/<int:farm_id>/market/", farm_market_view),
+    path("api/farms/<int:farm_id>/advisor/", farm_advisor),
+    path("api/farms/<int:farm_id>/brief/", farm_brief),
     path("api/districts/", districts),
+    path("api/health/", health),
+    path("api/billing/tiers/", billing.tiers),
+    path("api/billing/<int:org_id>/", billing.subscription),
+    path("api/billing/<int:org_id>/payments/", billing.send_payment),
+    path("api/billing/<int:org_id>/payments/<int:payment_id>/", billing.cancel_payment),
+    path("api/admin/billing/", billing.admin_billing),
+    path("api/admin/billing/settings/", billing.admin_settings),
+    path("api/admin/billing/tiers/<int:tier_id>/", billing.admin_tier),
+    path("api/admin/billing/payments/<int:payment_id>/", billing.admin_review_payment),
+    path("api/admin/billing/organizations/<int:org_id>/", billing.admin_set_plan),
     path("api/vision/status/", model_status),
     path("api/copilot/status/", copilot_status),
     path("api/copilot/search/", knowledge_search),

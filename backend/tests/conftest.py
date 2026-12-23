@@ -28,3 +28,12 @@ def no_outside_calls(monkeypatch):
 def fast_passwords(settings):
     """The real password hash is slow on purpose; the tests make hundreds of logins."""
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    """Hundreds of sign-ins a minute are normal here. test_billing.py checks the limit itself."""
+    from config import throttles
+
+    for t in (throttles.LoginThrottle, throttles.SignUpThrottle, throttles.AIThrottle):
+        monkeypatch.setattr(t, "rate", None, raising=False)

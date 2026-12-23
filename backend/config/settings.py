@@ -8,6 +8,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Read backend/.env if it exists (simple KEY=VALUE lines; real env vars win).
@@ -24,8 +26,12 @@ def env_bool(name: str, default: bool = False) -> bool:
     return os.environ.get(name, str(default)).lower() in {"1", "true", "yes", "on"}
 
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me-before-deploying")
 DEBUG = env_bool("DJANGO_DEBUG", True)
+DEV_KEY = "dev-only-insecure-key-change-me-before-deploying"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", DEV_KEY)
+if not DEBUG and (SECRET_KEY in (DEV_KEY, "change-me-to-a-long-random-string") or len(SECRET_KEY) < 40):
+    # Sign-ins are signed with this key: with a known one, anybody could sign in as anybody.
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a random string of 40 characters or more.")
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 INSTALLED_APPS = [
@@ -47,6 +53,8 @@ INSTALLED_APPS = [
     "vision",
     "copilot",
     "weather",
+    "advisor",
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -126,6 +134,14 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": ["farms.filters.TenantFilterBackend"],
+    # See config/throttles.py. An address can be a whole village behind one router, so not too low.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.environ.get("THROTTLE_LOGIN", "30/min"),
+        "signup": os.environ.get("THROTTLE_SIGNUP", "20/hour"),
+        "ai": os.environ.get("THROTTLE_AI", "20/min"),
+    },
+    # How many proxies stand in front of Django; without it a caller could invent their address.
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
 
 SIMPLE_JWT = {
@@ -166,3 +182,27 @@ VISION_MIN_MARGIN = float(os.environ.get("VISION_MIN_MARGIN", "0.15"))
 # In development, accept the frontend on any localhost port (Next picks 3001, 3100… when 3000 is busy).
 if DEBUG:
     CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://(localhost|127\.0\.0\.1):\d+$"]
+
+# --- Online (DJANGO_DEBUG=false) ----------------------------------------------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]  # checked from inside the server, without HTTPS
+    SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "3600"))
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    CSRF_TRUSTED_ORIGINS = [o for o in CORS_ALLOWED_ORIGINS if o.startswith("https://")]
+    # The site's own pages use the JSON API; the browsable one is for development.
+    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = ["rest_framework.renderers.JSONRenderer"]
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # styles of the /admin/ pages
+
+# Several server processes must share the counters above and the saved forecasts.
+if os.environ.get("REDIS_URL"):
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": os.environ["REDIS_URL"]}}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"line": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "line"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "WARNING")},
+}

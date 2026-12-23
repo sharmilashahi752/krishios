@@ -8,6 +8,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+from billing import services as billing
+from config.throttles import LoginThrottle, SignUpThrottle
 
 from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
 from . import password_reset
@@ -27,7 +31,12 @@ from .serializers import (
 User = get_user_model()
 
 
+class LoginView(TokenObtainPairView):
+    throttle_classes = [LoginThrottle]
+
+
 class RegisterView(APIView):
+    throttle_classes = [SignUpThrottle]
     permission_classes = [AllowAny]
     authentication_classes = []  # an old, expired login must not block signing up
 
@@ -71,6 +80,8 @@ class ChangePasswordView(APIView):
 
 class ResetPasswordView(APIView):
     """Choose a new password with a one-time code from the farm owner or a platform admin."""
+
+    throttle_classes = [LoginThrottle]
 
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -158,6 +169,12 @@ class OrganizationViewSet(
 
     @transaction.atomic
     def perform_create(self, serializer):
+        # The free trial comes once, with sign-up; another business starts on the free plan.
+        User.objects.select_for_update().get(pk=self.request.user.pk)
+        mine = Membership.objects.filter(user=self.request.user, role=OWNER).values_list("organization_id", flat=True)
+        if sum(billing.tier_of(o).code == billing.FREE for o in mine) >= billing.MAX_FREE_BUSINESSES:
+            raise ValidationError({"detail": f"You already own {billing.MAX_FREE_BUSINESSES} businesses on the Free plan. "
+                                             "Upgrade one of them to open another."})
         org = serializer.save()
         Membership.objects.create(user=self.request.user, organization=org, role=OWNER)
         audit(self.request.user, org.id, "create", org, org.name)
@@ -182,6 +199,7 @@ class OrganizationViewSet(
         s.is_valid(raise_exception=True)
         d = s.validated_data
         with transaction.atomic():
+            billing.check_room(org.id, "max_members")
             if d["user"]:  # they have their own account, so joining is their decision
                 inv = Invitation.objects.create(user=d["user"], organization=org, role=d["role"], invited_by=request.user)
                 audit(request.user, org.id, "create", inv, f"Invited {d['user'].username} as {inv.role}")

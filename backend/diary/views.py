@@ -3,6 +3,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.permissions import EDITORS, WORKER, role_in
+from advisor.notify import tell_assigned
 from farms.scoping import OrgScopedViewSet
 
 from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task
@@ -79,7 +80,14 @@ class TaskViewSet(OrgScopedViewSet):
             serializer.validated_data["completed_at"] = timezone.now()
         elif status and status != Task.Status.DONE:
             serializer.validated_data["completed_at"] = None
+        before = task.assigned_to_id
         super().perform_update(serializer)
+        if serializer.instance.assigned_to_id != before:
+            tell_assigned(serializer.instance, self.request.user)
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        tell_assigned(serializer.instance, self.request.user)
 
 
 class ActivityViewSet(OwnRecordsMixin, RecordedByMixin, OrgScopedViewSet):
