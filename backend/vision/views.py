@@ -14,7 +14,7 @@ from advisor.notify import tell_editors
 from config.exceptions import AIUnavailable
 from billing import services as billing
 from config.throttles import AIThrottle
-from farms.scoping import OrgScopedViewSet
+from farms.scoping import AlreadySent, OrgScopedViewSet
 
 from . import classifier, second_opinion
 from .models import Disease, Inspection
@@ -43,6 +43,7 @@ class InspectionViewSet(OrgScopedViewSet):
     write_roles = EDITORS | {WORKER}
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     http_method_names = ["get", "post", "delete"]
+    marks_sent_itself = True
 
     def perform_create(self, serializer):
         org_id = serializer.validated_data["farm"].organization_id
@@ -62,13 +63,19 @@ class InspectionViewSet(OrgScopedViewSet):
             billing.refund(org_id, "leaf_photos")
         disease = Disease.objects.filter(label=p.label).first() if p.label else None
         quality = {**p.quality, "reasons": p.reasons}
-        with transaction.atomic():  # after the slow model run, so others can save meanwhile
-            obj = serializer.save(created_by=self.request.user, status=p.status, predicted_label=p.label,
-                                  confidence=p.confidence, top_k=p.top_k, quality=quality,
-                                  model_version=p.model_version, disease=disease,
-                                  crop=crop or (disease.crop if disease else None))
-            audit(self.request.user, org_id, "create", obj, f"Leaf photo checked: {p.label or p.status}")
-            tell_editors(obj)
+        try:
+            with transaction.atomic():  # after the slow model run, so others can save meanwhile
+                self.mark_sent()
+                obj = serializer.save(created_by=self.request.user, status=p.status, predicted_label=p.label,
+                                      confidence=p.confidence, top_k=p.top_k, quality=quality,
+                                      model_version=p.model_version, disease=disease,
+                                      crop=crop or (disease.crop if disease else None))
+                audit(self.request.user, org_id, "create", obj, f"Leaf photo checked: {p.label or p.status}")
+                tell_editors(obj)
+        except AlreadySent:
+            if p.status not in ("no_model", "failed"):
+                billing.refund(org_id, "leaf_photos")
+            raise
 
     def perform_destroy(self, instance):
         require_role(self.request.user, instance.farm.organization_id, EDITORS)

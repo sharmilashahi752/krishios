@@ -311,3 +311,28 @@ def test_vision_rule_compares_only_the_chosen_crop():
     assert status == "uncertain" and top == [] and "does not cover Cucumber" in reasons[0]
     status, _, reasons = classifier.decide(np.array([0.0, 0.9, 0.05, 0.05]), labels, "Tomato", False, r)
     assert status == "uncertain" and "The photo quality is poor." in reasons
+
+
+def test_a_leaf_photo_sent_twice_is_checked_once_and_does_not_lock_the_database(farm_setup, monkeypatch):  # noqa: F811
+    from django.db import connection
+
+    from accounts.models import SentOnce
+    from billing.models import Usage
+    from vision.models import Inspection
+
+    w, fid = farm_setup["worker"], farm_setup["farm"]
+    depth, calls = len(connection.savepoint_ids), []
+
+    def predict(data, crop=None):
+        calls.append(len(connection.savepoint_ids) - depth)  # above 0: inside a transaction of ours
+        if len(calls) == 2:  # the same photo is saved by another request while this one is being checked
+            SentOnce.objects.create(user_id=SentOnce.objects.get(key="a").user_id, key="b")
+        return classifier.Prediction(status="uncertain", label="", confidence=0.4)
+
+    monkeypatch.setattr(classifier, "predict", predict)
+    send = lambda key: w.post("/api/inspections/", {"farm": fid, "image": leaf_png()}, format="multipart",  # noqa: E731
+                              headers={"Idempotency-Key": key}).status_code
+    assert [send("a"), send("a")] == [201, 200]
+    assert send("b") == 200
+    assert calls == [0, 0] and Inspection.objects.count() == 1
+    assert sum(u.count for u in Usage.objects.filter(kind="leaf_photos")) == 1  # the double is not charged

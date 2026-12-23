@@ -1,7 +1,7 @@
 // The last copy of the lists needed in the field, for when there is no internet.
 // Nothing about money is kept, and signing out removes it all.
 const PREFIX = "krishios.saved:";
-const KEEP = [/^\/auth\/me\/$/, /^\/farms\/$/, /^\/farms\/\d+\/$/, /^\/tasks\/\?/, /^\/activities\/\?/, /^\/harvests\/\?/, /^\/cycles\/\?/];
+const KEEP = [/^\/auth\/me\/$/, /^\/farms\/$/, /^\/farms\/\d+\/$/, /^\/tasks\/\?/, /^\/activities\/\?/, /^\/harvests\/\?/, /^\/cycles\/\?/, /^\/inspections\/\?/, /^\/diseases\/$/, /^\/vision\/status\/$/];
 const MONEY = /cost|revenue|price|npr|profit/;
 
 export function saveCopy(path: string, data: unknown) {

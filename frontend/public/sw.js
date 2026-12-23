@@ -2,7 +2,7 @@
 // It keeps page shells and scripts only. They hold no farm data: that is in the page's own
 // storage (src/lib/saved.ts) and is removed at sign-out. The API is never touched here.
 const CACHE = "krishios-pages-1";
-const FIELD = /^\/farms(\/\d+(\/(activities|tasks|harvests))?)?\/?$/;
+const FIELD = /^\/farms(\/\d+(\/(activities|tasks|harvests|vision))?)?\/?$/;
 const isPage = (url) => FIELD.test(url.pathname) || url.pathname === "/login";
 const WAIT_MS = 6000; // a very weak signal counts as none
 

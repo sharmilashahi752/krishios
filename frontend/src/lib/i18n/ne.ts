@@ -1269,7 +1269,7 @@ export const ne = {
   // ---- Without internet
   "No internet. You see what was saved on {time}.": "इन्टरनेट छैन। {time} मा सेभ भएको जानकारी देखिँदैछ।",
   "No internet.": "इन्टरनेट छैन।",
-  "You can still add to the daily log, record harvests and mark tasks.": "तैपनि दैनिक विवरण र टिपाइ थप्न अनि कामको अवस्था फेर्न सक्नुहुन्छ।",
+  "You can still add to the daily log, record harvests, mark tasks and take leaf photos.": "तैपनि दैनिक डायरी र टिपाइ थप्न, कामको अवस्था फेर्न र पातको फोटो खिच्न सक्नुहुन्छ।",
   "1 record is waiting to be sent.": "१ रेकर्ड पठाउन बाँकी छ।",
   "{n} records are waiting to be sent.": "{n} रेकर्ड पठाउन बाँकी छन्।",
   "{n} could not be saved.": "{n} सेभ हुन सकेन।",
@@ -1282,6 +1282,8 @@ export const ne = {
   // ---- Measured price swings
   "Measured from Kalimati prices instead of assumed: {crops}.": "अनुमानको सट्टा कालीमाटीको भाउबाट नापिएको: {crops}।",
   "{crop} {n}% ({from} to {to})": "{crop} {n}% ({from} देखि {to})",
+  "The photo is no longer on this phone.": "फोटो अब यो फोनमा छैन।",
+  "The photo is kept on this phone. It is checked when you are online again, and the result comes under Inspection history.": "फोटो यही फोनमा राखिएको छ। फेरि इन्टरनेट आएपछि यसको जाँच हुन्छ, र नतिजा जाँचको इतिहासमा आउँछ।",
 } as const;
 
 export type Key = keyof typeof ne;

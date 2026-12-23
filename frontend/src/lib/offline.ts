@@ -1,7 +1,9 @@
 // Records made without internet wait on this phone and are sent when it is back.
 import { useSyncExternalStore } from "react";
 
-import { api, ApiError, connection } from "./api";
+import { api, ApiError, connection, upload } from "./api";
+import { tr } from "./i18n";
+import { dropPhoto, keepPhoto, keptPhoto } from "./photos";
 
 const QUEUE = "krishios.waiting";
 
@@ -13,6 +15,8 @@ export interface Waiting {
   method: "POST" | "PATCH";
   body: Record<string, unknown>;
   label: string;
+  /** Its picture is in photos.ts, under the same key. */
+  photo?: true;
   /** Why the server refused it; then a person has to decide. */
   refused?: string;
 }
@@ -77,7 +81,15 @@ export function onSent(run: () => void) {
   return () => void sentListeners.delete(run);
 }
 
-const transmit = (w: Waiting) => api(w.path, { method: w.method, body: w.body, key: w.key, waitMs: WAIT_MS });
+async function transmit<T>(w: Waiting, photo?: Blob): Promise<T> {
+  if (!w.photo) return api<T>(w.path, { method: w.method, body: w.body, key: w.key, waitMs: WAIT_MS });
+  const image = photo ?? (await keptPhoto(w.key));
+  if (!image) throw new ApiError(400, tr("The photo is no longer on this phone."));
+  const form = new FormData();
+  for (const [k, v] of Object.entries(w.body)) form.append(k, String(v));
+  form.append("image", image, (image as File).name ?? "leaf.jpg");
+  return upload<T>(w.path, form, w.key);
+}
 const noAnswer = (e: unknown) => e instanceof ApiError && (e.status === 0 || e.status >= 500);
 
 /** Save now, or keep the record on this phone if the server cannot be reached. */
@@ -94,6 +106,19 @@ export async function saveOrWait(method: Waiting["method"], path: string, body: 
   store([...all(), w]);
 }
 
+/** The same for a leaf photo. Gives the result, or null when the photo waits on this phone. */
+export async function checkOrWait<T>(path: string, body: Record<string, unknown>, photo: File, label: string): Promise<T | null> {
+  const w: Waiting = { key: crypto.randomUUID(), user: owner!, path, method: "POST", body, label, photo: true };
+  try {
+    return await transmit<T>(w, photo);
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 0)) throw e;
+  }
+  await keepPhoto(w.key, photo); // before the record, which must never wait without its picture
+  store([...all(), w]);
+  return null;
+}
+
 let sending = false;
 
 export async function sendWaiting() {
@@ -105,7 +130,7 @@ export async function sendWaiting() {
       if (w.refused) continue;
       try {
         await transmit(w);
-        store(all().filter((x) => x.key !== w.key));
+        removeWaiting(w.key);
         sent = true;
       } catch (e) {
         if (noAnswer(e) || !(e instanceof ApiError) || e.status === 401) break;
@@ -123,6 +148,7 @@ export async function sendWaiting() {
 }
 
 export function removeWaiting(key: string) {
+  if (all().find((w) => w.key === key)?.photo) dropPhoto(key);
   store(all().filter((w) => w.key !== key));
 }
 

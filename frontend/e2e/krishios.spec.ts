@@ -582,3 +582,40 @@ test("signing out removes the copies kept for the field", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
   expect(await copies()).toBe("");
 });
+
+test("a leaf photo taken without internet is checked later", async ({ page, context }) => {
+  await login(page, "ram");
+  await openFarm(page);
+  const url = page.url().replace(/\/?$/, "/vision");
+  await page.goto(url);
+  await expect(page.getByText("Inspection history")).toBeVisible();
+  await expect.poll(() => page.evaluate(async (u) => !!(await caches.match(new URL(u).pathname)), url)).toBe(true);
+  const photos = page.locator("button", { has: page.locator("div.p-3") });
+  await page.waitForLoadState("networkidle");
+  const before = await photos.count();
+
+  await context.setOffline(true);
+  await page.reload();
+  await page.locator('input[type="file"]').setInputFiles("public/icon-512.png");
+  await page.getByRole("button", { name: "Check photo" }).click();
+  await expect(page.getByText(/The photo is kept on this phone/)).toBeVisible();
+  await page.reload(); // the phone was put away and opened again
+  await expect(page.getByText("1 record is waiting to be sent.")).toBeVisible();
+
+  await context.setOffline(false);
+  const sent = page.waitForResponse((r) => r.url().endsWith("/api/inspections/") && r.request().method() === "POST");
+  await page.getByRole("button", { name: "Send now" }).click();
+  expect((await sent).status()).toBe(201);
+  await expect(page.getByText(/waiting to be sent/)).toHaveCount(0);
+  await expect(photos).toHaveCount(before + 1);
+  // The picture does not stay behind on the phone.
+  const left = () =>
+    page.evaluate(() => new Promise<number>((done) => {
+      const o = indexedDB.open("krishios", 1);
+      o.onsuccess = () => {
+        const n = o.result.transaction("photos").objectStore("photos").count();
+        n.onsuccess = () => (o.result.close(), done(n.result));
+      };
+    }));
+  await expect.poll(left).toBe(0);
+});

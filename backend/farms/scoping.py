@@ -13,6 +13,10 @@ def _farm_id(parent):
     return getattr(parent, "farm_id", parent.pk)
 
 
+class AlreadySent(Exception):
+    pass
+
+
 class OrgScopedViewSet(viewsets.ModelViewSet):
     """Only shows records from the user's organizations and checks the
     user's role before any write.
@@ -25,6 +29,9 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
     org_lookup = "farm__organization_id"
     write_roles = EDITORS
     read_roles = EDITORS | {WORKER}
+    # True when perform_create is slow. It then calls mark_sent() where it saves, so that the
+    # database is not locked for everyone during the slow part.
+    marks_sent_itself = False
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -52,15 +59,29 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
         return value
 
     # --- writes --------------------------------------------------------
-    @transaction.atomic
     def create(self, request, *args, **kwargs):
         key = request.headers.get("Idempotency-Key", "")
         if len(key) > 64:
             raise ValidationError("The Idempotency-Key is too long.")
-        # A refused record rolls this back, so it can be corrected and sent again.
-        if key and not SentOnce.objects.get_or_create(user=request.user, key=key)[1]:
+        if not key:
+            return super().create(request, *args, **kwargs)
+        if SentOnce.objects.filter(user=request.user, key=key).exists():
             return Response({"detail": "Already saved."})
-        return super().create(request, *args, **kwargs)
+        try:
+            if self.marks_sent_itself:
+                return super().create(request, *args, **kwargs)
+            # A refused record rolls this back, so it can be corrected and sent again.
+            with transaction.atomic():
+                self.mark_sent()
+                return super().create(request, *args, **kwargs)
+        except AlreadySent:  # the same record arrived twice at the same moment
+            return Response({"detail": "Already saved."})
+
+    def mark_sent(self):
+        """Use up the record's number, inside the transaction that saves the record."""
+        key = self.request.headers.get("Idempotency-Key", "")
+        if key and not SentOnce.objects.get_or_create(user=self.request.user, key=key)[1]:
+            raise AlreadySent
 
     @transaction.atomic
     def perform_create(self, serializer):

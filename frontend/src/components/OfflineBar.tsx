@@ -21,7 +21,7 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
     if (farmId)
       navigator.serviceWorker.ready.then((r) =>
-        r.active?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests"].map((p) => `/farms/${farmId}${p}`)] }),
+        r.active?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision"].map((p) => `/farms/${farmId}${p}`)] }),
       );
   }, [farmId]);
 
@@ -42,7 +42,7 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
       {offline !== null && (
         <p>
           {offline ? tr("No internet. You see what was saved on {time}.", { time: dateTime(new Date(offline).toISOString()) }) : tr("No internet.")}{" "}
-          {tr("You can still add to the daily log, record harvests and mark tasks.")}
+          {tr("You can still add to the daily log, record harvests, mark tasks and take leaf photos.")}
         </p>
       )}
       {waiting.length > 0 && (

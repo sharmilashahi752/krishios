@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 
 import { ErrorNote } from "@/components/Billing";
 import { FollowUp } from "@/components/FollowUp";
@@ -7,10 +7,11 @@ import { Icon } from "@/components/Icon";
 import { SecondOpinion } from "@/components/SecondOpinion";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
-import { del, post, upload, orAlert } from "@/lib/api";
+import { del, post, orAlert } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { dateTime, day, diseaseName, labelize, pct, shortDate } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
+import { checkOrWait, onSent } from "@/lib/offline";
 import type { Crop, Disease, Inspection } from "@/lib/types";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr, trx, type Key } from "@/lib/i18n";
@@ -210,6 +211,8 @@ export default function VisionPage() {
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<Inspection | null>(null);
   const [open, setOpen] = useState<Inspection | null>(null);
+  const [kept, setKept] = useState(false);
+  useEffect(() => onSent(() => (setKept(false), reload())), [reload]);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -219,6 +222,7 @@ export default function VisionPage() {
     setError(null);
     setFile(f);
     setResult(null);
+    setKept(false);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(f));
   }
@@ -227,15 +231,15 @@ export default function VisionPage() {
     if (!file) return;
     setBusy(true);
     setError(null);
-    const form = new FormData();
-    form.append("farm", String(farm.id));
-    form.append("image", file);
-    if (cycle) form.append("cycle", cycle);
-    else if (crop) form.append("crop", crop);
+    const body = { farm: farm.id, ...(cycle ? { cycle } : crop ? { crop } : {}) };
+    const of = active.find((c) => String(c.id) === cycle)?.crop_name ?? crops?.find((c) => String(c.id) === crop)?.name;
     try {
-      const r = await upload<Inspection>("/inspections/", form);
+      const r = await checkOrWait<Inspection>("/inspections/", body, file, [tr("Leaf photo"), of && td(of), dateTime(new Date().toISOString())].filter(Boolean).join(", "));
       setResult(r);
-      reload();
+      if (r) return reload();
+      setKept(true);
+      setFile(null); // so that it is not kept twice
+      setPreview(null);
     } catch (e) {
       setError(e);
     } finally {
@@ -327,6 +331,7 @@ export default function VisionPage() {
             <ResultView i={result} canEdit={canEdit} gemini={status?.second_opinion ?? false} diseases={diseases ?? []} history={history ?? []} onOpen={setOpen} onChange={(r) => (setResult(r), reload())} />
           ) : (
             <div className="flex h-full min-h-60 flex-col items-center justify-center text-center text-sm text-stone-500">
+              {kept && <Alert tone="blue">{tr("The photo is kept on this phone. It is checked when you are online again, and the result comes under Inspection history.")}</Alert>}
               <Icon name="leaf" className="mb-2 h-8 w-8 text-stone-300" />
               {tr("The result appears here after you check a photo.")}
               <ul className="mt-4 space-y-1 text-left text-[0.8125rem]">

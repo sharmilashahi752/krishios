@@ -170,8 +170,8 @@ export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method:
 export const del = (path: string, body?: unknown) => api(path, { method: "DELETE", body });
 
 /** multipart/form-data POST (photos, documents). */
-export async function upload<T = unknown>(path: string, form: FormData): Promise<T> {
-  const r = await authorized(path, { method: "POST", body: form });
+export async function upload<T = unknown>(path: string, form: FormData, key?: string): Promise<T> {
+  const r = await authorized(path, { method: "POST", body: form, headers: key ? { "Idempotency-Key": key } : {} });
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, data);
   return data as T;
