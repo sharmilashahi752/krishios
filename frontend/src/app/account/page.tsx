@@ -6,10 +6,11 @@ import { AppShell } from "@/components/AppShell";
 import { MyInvitations } from "@/components/Invitations";
 import { RecordForm } from "@/components/RecordForm";
 import { Alert, Badge, Button, Card, Input, Label, Loading, Modal, PageHeader, Table, Td } from "@/components/ui";
-import { orAlert, patch, post } from "@/lib/api";
+import { blobUrl, clearTokens, del, orAlert, patch, post } from "@/lib/api";
 import { useAuth, useRequireUser } from "@/lib/auth";
 import { useFetch } from "@/lib/hooks";
 import type { Business } from "@/lib/types";
+import { today } from "@/lib/format";
 import { td, tr } from "@/lib/i18n";
 
 export default function AccountPage() {
@@ -17,7 +18,25 @@ export default function AccountPage() {
   const { refresh } = useAuth();
   const { data: businesses, reload } = useFetch<Business[]>(user ? "/organizations/" : null);
   const [editing, setEditing] = useState<Business | "new" | null>(null);
+  const [deleting, setDeleting] = useState<Business | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  async function download(b: Business) {
+    setBusy(b.id);
+    await orAlert(async () => {
+      const url = await blobUrl(`/organizations/${b.id}/export/`);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `krishios-${b.name}-${today()}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    setBusy(null);
+  }
+
   const changed = () => {
+    setDeleting(null);
     setEditing(null);
     void reload();
     void refresh();
@@ -44,9 +63,17 @@ export default function AccountPage() {
                   <Td className="num">{b.members}</Td>
                   <Td className="whitespace-nowrap text-right">
                     {b.my_role === "owner" && (
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(b)}>
-                        {tr("Rename")}
-                      </Button>
+                      <>
+                        <Button size="sm" variant="ghost" disabled={busy === b.id} onClick={() => download(b)}>
+                          {busy === b.id ? tr("Preparing…") : tr("Download all records")}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditing(b)}>
+                          {tr("Rename")}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setDeleting(b)}>
+                          {tr("Delete")}
+                        </Button>
+                      </>
                     )}
                     <Button
                       size="sm"
@@ -66,6 +93,14 @@ export default function AccountPage() {
           )}
         </Card>
         <PasswordCard />
+        {!user?.is_staff && (
+          <Card title={tr("Delete my account")} icon="trash">
+            <p className="mb-4 max-w-2xl text-sm text-stone-600">{tr("You lose access to every farm business. What you recorded stays with the business, without your name. It cannot be undone.")}</p>
+            <Button variant="secondary" onClick={() => setLeaving(true)}>
+              {tr("Delete my account")}
+            </Button>
+          </Card>
+        )}
       </div>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? tr("New farm business") : tr("Rename farm business")}>
         <RecordForm
@@ -74,6 +109,42 @@ export default function AccountPage() {
           onSubmit={(v) => (editing === "new" ? post("/organizations/", v) : patch(`/organizations/${editing?.id}/`, v))}
           onDone={changed}
         />
+      </Modal>
+      <Modal open={deleting !== null} onClose={() => setDeleting(null)} title={tr("Delete {org}", { org: deleting?.name ?? "" })}>
+        <div className="mb-4">
+          <Alert>{tr("This deletes every farm, record, photo and document of this business, for everyone in it. It cannot be undone. Download your records first.")}</Alert>
+        </div>
+        <RecordForm
+          fields={[{ name: "name", label: tr("Type the name of the business to delete it"), required: true, placeholder: deleting?.name }]}
+          initial={{}}
+          submitLabel={tr("Delete everything")}
+          onSubmit={(v) => del(`/organizations/${deleting?.id}/`, v)}
+          onDone={changed}
+        />
+      </Modal>
+      <Modal open={leaving} onClose={() => setLeaving(false)} title={tr("Delete my account")}>
+        <form
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const password = new FormData(e.currentTarget).get("password");
+            await orAlert(async () => {
+              await del("/auth/me/", { password });
+              clearTokens();
+              location.href = "/";
+            });
+          }}
+        >
+          <Alert>{tr("You lose access to every farm business. What you recorded stays with the business, without your name. It cannot be undone.")}</Alert>
+          <Label label={tr("Current password")}>
+            <Input type="password" name="password" autoComplete="current-password" required />
+          </Label>
+          <div className="flex justify-end">
+            <Button type="submit" variant="danger">
+              {tr("Delete my account")}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </AppShell>
   );

@@ -138,7 +138,12 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-stone-500">{tr("KrishiOS. AI advice can be wrong: check with an agriculture technician before you treat a crop.")}</footer>
+      <footer className="border-t border-line py-8 px-4 text-center text-sm text-stone-500">
+        {tr("KrishiOS. AI advice can be wrong: check with an agriculture technician before you treat a crop.")}{" "}
+        <Link href="/privacy" className="whitespace-nowrap underline">
+          {tr("Privacy")}
+        </Link>
+      </footer>
     </div>
   );
 }

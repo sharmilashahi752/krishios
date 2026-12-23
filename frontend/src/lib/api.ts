@@ -95,7 +95,7 @@ export async function api<T = unknown>(path: string, options: { method?: string;
 
 export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body });
 export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body });
-export const del = (path: string) => api(path, { method: "DELETE" });
+export const del = (path: string, body?: unknown) => api(path, { method: "DELETE", body });
 
 /** multipart/form-data POST (photos, documents). */
 export async function upload<T = unknown>(path: string, form: FormData, retry = true): Promise<T> {

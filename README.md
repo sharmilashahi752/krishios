@@ -38,6 +38,26 @@ dashboard; for a complete history run `python manage.py fetch_market_prices` dai
 planner can fill its prices from today's list, times the share the farmer receives
 (50% to start with, a rough figure to replace with the farm's own).
 
+**Farm advisor and notifications.** The dashboard lists what needs attention on the farm:
+disease found while the weather helps it spread, frost, heavy rain, low stock, overdue
+tasks and loans, buyers who owe money, harvests that are due, and stock that is unsold while
+the Kalimati price is up. These come from fixed rules (`backend/advisor/signals.py`), not from
+the AI, so they also work offline. One press adds the matching task. "Write today's plan" asks
+Gemini to put them in order, using only those facts and cited guides (`brief.py`). The bell shows
+new alerts, new tasks and plan messages. `python manage.py send_alerts` creates the alerts;
+run it daily.
+
+**Plans and payments.** Free, Grower and Business limit farms, people, documents, AI questions
+and leaf photos. A new account gets 30 days of Grower. A limit only stops adding: every record
+can still be read, and Copilot answers offline when the AI questions are used up. Owners pay by
+eSewa, Khalti, bank or cash outside KrishiOS and send the transaction code; a platform admin
+checks it and approves. KrishiOS does not take money itself. Prices, limits and payment details
+are changed on the Platform admin page. The starting prices are placeholders (`backend/billing`).
+
+**Leaving.** An owner can download every record as a ZIP of CSV tables, photos and documents, or
+delete the business; anyone can delete their own account (`backend/accounts/export.py`). The
+`/privacy` page says what is kept and what goes to Google: keep it true when the code changes.
+
 **Roles and tenants.** Every farm business is an organization (tenant). Owner:
 everything including people. Manager: plans, money, records, reports, knowledge
 base. Worker: sees tasks, logs activities, harvests and leaf photos, cannot see
@@ -156,6 +176,27 @@ index and searched with `<=>` (cosine distance). On a server without the
 extension, or on SQLite, the same code stores embeddings as text and searches
 with NumPy. Decide before the first `migrate`; the column type is fixed then.
 
+### 5. Put it online
+
+You need a server with Docker (4 GB of memory is a sensible start, because of PyTorch) and a domain name that points at it.
+
+1. Copy the project to the server, and `disease_model.pt` into `backend/ml_models/` (it is not in git).
+2. Copy `.env.prod.example` to `.env.prod` and fill it in.
+3. `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`
+4. Once: put `docker compose --env-file .env.prod -f docker-compose.prod.yml exec backend python manage.py`
+   in front of `seed_crops`, `seed_diseases`, `seed_knowledge` and `createsuperuser`. Do not run
+   `seed_demo` there: its passwords are public.
+5. Sign in as the superuser, open Platform admin, and set the prices and payment details.
+
+It starts PostgreSQL, Redis, Django, Next.js, a job that saves market prices and sends alerts four
+times a day, and Caddy, which gets the HTTPS certificate. Back up daily with
+`docker compose ... exec db pg_dump -U krishios krishios > backup.sql`, and copy the `media` volume.
+The Django settings for a public server were tested on their own; **the Docker files have not been run
+yet**, because the development computer has no Docker.
+
+Before real farms pay: Open-Meteo's free service is for non-commercial use only, and a paid Gemini
+key is needed for private farm data and larger limits.
+
 ## Tests
 
 `backend/tests/test_real_use.py` holds the mistakes and misuse found by using the app as an
@@ -166,7 +207,7 @@ cd backend
 pytest
 ```
 
-144 tests: the optimizer against hand-solved problems and 20 random problems;
+174 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -189,11 +230,12 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 15 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 20 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;
-a worker with a forgotten password gets a code from the owner.
+a worker with a forgotten password gets a code from the owner; the advisor adds a task; a new farm
+is guided, tries a plan, pays and is approved; an owner downloads the records and deletes the business.
 
 ## API overview
 
@@ -206,18 +248,21 @@ All under `/api/`, JWT auth (`POST /api/auth/token/`).
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
 - `inspections/` (+ `image/`, `feedback/`), `vision/status/`
 - `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
-- `admin/stats/`, `admin/reset-code/` (platform admins)
+- `farms/<id>/advisor/`, `farms/<id>/brief/`, `notifications/` (+ `read/`)
+- `billing/tiers/` (public), `billing/<business>/` (+ `payments/`), `organizations/<id>/export/`, `health/`
+- `admin/stats/`, `admin/reset-code/`, `admin/billing/` (+ `payments/`, `tiers/`, `settings/`, `organizations/`) (platform admins)
 
 ## Project layout
 
 ```
 backend/   Django project (config/) and apps:
            accounts, farms, crops, planner (Decide + Finance), diary (Manage),
-           analytics, vision, copilot, weather
+           analytics, vision, copilot, weather, advisor, billing
            ml_models/  trained disease model goes here
 frontend/  Next.js app router pages under src/app, shared UI in src/components
 ml/        disease model training script and Colab notebook
-docker-compose.yml  PostgreSQL + pgvector
+docker-compose.yml  PostgreSQL + pgvector for development
+docker-compose.prod.yml, Caddyfile  the whole site on one server
 ```
 
 > **Crop figures.** Yield, farm-gate price and cost per hectare come from the

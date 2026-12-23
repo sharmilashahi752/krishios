@@ -78,7 +78,9 @@ class Payment(models.Model):
         MONTH = "month", "Month"
         YEAR = "year", "Year"
 
-    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="payments")
+    # KrishiOS must keep its own record of money received, also after a business deletes itself.
+    organization = models.ForeignKey(Organization, null=True, on_delete=models.SET_NULL, related_name="payments")
+    organization_name = models.CharField(max_length=150)
     tier = models.ForeignKey(PlanTier, on_delete=models.PROTECT, related_name="+")
     period = models.CharField(max_length=5, choices=Period.choices)
     amount_npr = models.PositiveIntegerField(help_text="The price when the payment was sent in")

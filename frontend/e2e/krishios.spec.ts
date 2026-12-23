@@ -218,7 +218,7 @@ test("account page: second business, refusing to leave without an owner, new pas
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByText("Password changed. Other devices are signed out.")).toBeVisible();
   await page.reload(); // still signed in here
-  await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My account", exact: true })).toBeVisible();
   await expect(row).toBeVisible();
 });
 
@@ -329,4 +329,26 @@ test("a manager sees the plan but cannot change it", async ({ page }) => {
   await expect(page.getByText(/plan, given by KrishiOS/)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Choose/ })).toHaveCount(0);
   await expect(page.getByText("Only the farm owner can change the plan.")).toBeVisible();
+});
+
+test("an owner downloads the records, deletes the business and then the account", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Farm business name").fill("Leaving Farm");
+  await page.getByLabel("Username").fill("leaving");
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: "My account" }).click();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download all records" }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^krishios-Leaving Farm-.*\.zip$/);
+  await page.getByRole("row", { name: /Leaving Farm/ }).getByRole("button", { name: "Delete" }).click();
+  await page.getByLabel("Type the name of the business to delete it").fill("Leaving");
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.getByText(/Type the exact name/)).toBeVisible();
+  await page.getByLabel("Type the name of the business to delete it").fill("Leaving Farm");
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.getByText("Nothing recorded yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByRole("dialog").or(page.locator("form")).getByLabel("Current password").last().fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Delete my account" }).last().click();
+  await expect(page.getByRole("heading", { name: /with a plan, not a guess/ })).toBeVisible();
 });

@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Count
+from django.http import FileResponse
+from django.utils import timezone
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -14,7 +16,7 @@ from billing import services as billing
 from config.throttles import LoginThrottle, SignUpThrottle
 
 from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
-from . import password_reset
+from . import export, password_reset
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
@@ -51,8 +53,25 @@ class RegisterView(APIView):
         )
 
 
-class MeView(generics.RetrieveAPIView):
+class MeView(generics.RetrieveDestroyAPIView):
     serializer_class = UserSerializer
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        """Delete your own account. What you recorded stays with the business, without your name."""
+        user = request.user
+        if not user.check_password(str(request.data.get("password", ""))):
+            raise ValidationError({"password": "This is not your current password."})
+        if user.is_staff:
+            raise ValidationError({"detail": "A platform admin's account cannot be deleted here."})
+        mine = list(user.memberships.select_related("organization"))
+        list(Organization.objects.select_for_update().filter(id__in=[m.organization_id for m in mine]).order_by("id"))  # locks them
+        for m in mine:
+            if m.role == OWNER and not m.organization.memberships.filter(role=OWNER).exclude(user=user).exists():
+                raise ValidationError({"detail": "You are the only owner of a farm business. Delete the business or make someone else an owner first."})
+            end_membership(m)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_object(self):
         return self.request.user
@@ -185,6 +204,26 @@ class OrganizationViewSet(
         org = serializer.save()
         if org.name != old:
             audit(self.request.user, org.id, "update", org, f"Renamed from {old} to {org.name}")
+
+    @transaction.atomic
+    def destroy(self, request, pk=None):
+        """Delete the business with every farm, record, photo and document in it."""
+        org = self.locked()
+        require_role(request.user, org.id, {OWNER})
+        if str(request.data.get("name", "")).strip() != org.name:
+            raise ValidationError({"name": "Type the exact name of the business."})
+        if org.payments.filter(status="pending").exists():
+            raise ValidationError({"detail": "A payment is waiting to be checked. Cancel it first, or wait for the answer."})
+        org.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["get"])
+    def export(self, request, pk=None):
+        org = self.get_object()
+        require_role(request.user, org.id, {OWNER})
+        audit(request.user, org.id, "export", org, "Downloaded all records")
+        return FileResponse(export.build(org), as_attachment=True, filename=f"krishios-{timezone.localdate()}.zip",
+                            content_type="application/zip")
 
     @action(detail=True, methods=["get", "post"])
     def members(self, request, pk=None):

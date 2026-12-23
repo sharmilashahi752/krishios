@@ -15,13 +15,12 @@ class PlanTierSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     tier = serializers.SlugRelatedField(slug_field="code", queryset=PlanTier.objects.exclude(code=FREE))
     tier_name = serializers.CharField(source="tier.name", read_only=True)
-    organization_name = serializers.CharField(source="organization.name", read_only=True)
 
     class Meta:
         model = Payment
         fields = ["id", "number", "organization", "organization_name", "tier", "tier_name", "period", "amount_npr", "method",
                   "reference", "status", "reason", "created_at", "reviewed_at", "paid_until"]
-        read_only_fields = ["organization", "amount_npr", "status", "reason", "created_at", "reviewed_at", "paid_until"]
+        read_only_fields = ["organization", "organization_name", "amount_npr", "status", "reason", "created_at", "reviewed_at", "paid_until"]
 
     def validate_reference(self, v):
         return " ".join(v.split())

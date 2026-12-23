@@ -1154,6 +1154,33 @@ export const ne = {
   "Open planner": "योजनाकार खोल्नुहोस्",
   "Record your first expense": "पहिलो खर्च राख्नुहोस्",
   "Seeds, fertilizer or labour. This is how KrishiOS knows your real profit.": "बीउ, मल वा ज्याला। यसैबाट KrishiOS ले असली नाफा थाहा पाउँछ।",
+
+  // ---- Leaving: download, delete, privacy
+  "Download all records": "सबै रेकर्ड डाउनलोड",
+  "Preparing…": "तयार हुँदैछ…",
+  "Delete {org}": "{org} मेटाउनुहोस्",
+  "This deletes every farm, record, photo and document of this business, for everyone in it. It cannot be undone. Download your records first.": "यसले यो व्यवसायका सबै फार्म, रेकर्ड, फोटो र कागजात सबैका लागि मेटाउँछ। यो फिर्ता हुँदैन। पहिले आफ्ना रेकर्ड डाउनलोड गर्नुहोस्।",
+  "Type the name of the business to delete it": "मेटाउन व्यवसायको नाम लेख्नुहोस्",
+  "Delete everything": "सबै मेटाउनुहोस्",
+  "Delete my account": "मेरो खाता मेटाउनुहोस्",
+  "You lose access to every farm business. What you recorded stays with the business, without your name. It cannot be undone.": "तपाईं कुनै पनि फार्म व्यवसाय खोल्न सक्नुहुन्न। तपाईंले राखेका रेकर्ड तपाईंको नामबिना व्यवसायमै रहन्छन्। यो फिर्ता हुँदैन।",
+  Privacy: "गोपनीयता",
+  "What we keep": "हामी के राख्छौँ",
+  "Your name, username and email if you give one. Your password is stored scrambled, so nobody can read it.": "तपाईंको नाम, प्रयोगकर्ता नाम र दिनुभएको भए इमेल। पासवर्ड कसैले पढ्न नसक्ने गरी राखिन्छ।",
+  "What you and your team record: fields, plans, tasks, money, stock, leaf photos, documents and Copilot chats.": "तपाईं र तपाईंको टोलीले राखेको: खेतबारी, योजना, काम, पैसा, मौज्दात, पातको फोटो, कागजात र कोपाइलट कुराकानी।",
+  "Payment messages: the amount, the method and the transaction code. Never a wallet password or a bank PIN.": "भुक्तानी सूचना: रकम, तरिका र कारोबार कोड। वालेटको पासवर्ड वा बैंकको PIN कहिल्यै राखिँदैन।",
+  "Who can see it": "कसले देख्न सक्छ",
+  "Only people in your farm business. Workers do not see money. Your Copilot chats are only yours.": "तपाईंको फार्म व्यवसायका मानिसले मात्र। कामदारले पैसाको हिसाब देख्दैनन्। तपाईंको कोपाइलट कुराकानी तपाईंले मात्र देख्नुहुन्छ।",
+  "The people who run KrishiOS see the names of businesses, their plan and how much they use. They run the server, so they can technically reach the records, and should do so only to fix a problem.": "KrishiOS चलाउनेहरूले व्यवसायको नाम, प्याकेज र कति प्रयोग भयो देख्छन्। सर्भर उनीहरूले चलाउने भएकाले प्राविधिक रूपमा रेकर्डसम्म पुग्न सक्छन्, तर समस्या समाधान गर्न मात्र हेर्नुपर्छ।",
+  "We do not sell your data or show advertisements.": "हामी तपाईंको विवरण बेच्दैनौँ र विज्ञापन देखाउँदैनौँ।",
+  "What goes to other services": "अरू सेवामा के जान्छ",
+  "Google Gemini: your Copilot questions, the records needed to answer them, the facts behind the AI plan for the day, and the text of the documents you add. Google's own terms apply. Do not write anything there that must stay secret.": "Google Gemini: कोपाइलटलाई सोधेका प्रश्न, जवाफ दिन चाहिने रेकर्ड, आजको AI योजनाका तथ्य र तपाईंले थपेका कागजातको पाठ। Google का आफ्नै सर्त लागू हुन्छन्। गोप्य राख्नुपर्ने कुरा त्यहाँ नलेख्नुहोस्।",
+  "Open-Meteo, for the weather: only the position of your district headquarters.": "मौसमका लागि Open-Meteo: तपाईंको जिल्ला सदरमुकामको स्थान मात्र।",
+  "Kalimati market: nothing about you. Leaf photos are checked on our own server and are not sent to anyone.": "कालीमाटी बजार: तपाईंबारे केही पठाइँदैन। पातको फोटो हाम्रै सर्भरमा जाँचिन्छ र कसैलाई पठाइँदैन।",
+  "Your choices": "तपाईंले गर्न सक्ने",
+  "The owner can download all records of the business from My account at any time, on every plan.": "मालिकले मेरो खाताबाट व्यवसायका सबै रेकर्ड जुनसुकै बेला, जुनसुकै प्याकेजमा डाउनलोड गर्न सक्छ।",
+  "The owner can delete the business with everything in it, and anyone can delete their own account.": "मालिकले व्यवसाय र त्यसका सबै कुरा मेटाउन सक्छ, र जोसुकैले आफ्नो खाता मेटाउन सक्छ।",
+  "After that we keep only the payments made to KrishiOS, with the name of the business, for our accounts.": "त्यसपछि हामी हिसाबका लागि KrishiOS लाई गरिएका भुक्तानी र व्यवसायको नाम मात्र राख्छौँ।",
 } as const;
 
 export type Key = keyof typeof ne;

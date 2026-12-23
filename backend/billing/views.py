@@ -61,7 +61,7 @@ def send_payment(request, org_id):
     s = PaymentSerializer(data=request.data)
     s.is_valid(raise_exception=True)
     d = s.validated_data
-    p = s.save(organization=org, requested_by=request.user, amount_npr=services.price(d["tier"], d["period"]))
+    p = s.save(organization=org, organization_name=org.name, requested_by=request.user, amount_npr=services.price(d["tier"], d["period"]))
     audit(request.user, org.id, "create", p, f"Sent payment {p}")
     from django.contrib.auth import get_user_model
 

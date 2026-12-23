@@ -368,7 +368,13 @@ export const neServer: Record<string, string> = {
   "Please keep questions under 2000 characters.": "प्रश्न २००० अक्षरभन्दा छोटो राख्नुहोस्।",
   "This proposal was already handled.": "यो प्रस्ताव पहिल्यै टुङ्गिसक्यो।",
 
-// Plans and payments
+  // Deleting a business or an account
+  "Type the exact name of the business.": "व्यवसायको नाम ठ्याक्कै उस्तै लेख्नुहोस्।",
+  "A payment is waiting to be checked. Cancel it first, or wait for the answer.": "एउटा भुक्तानी जाँच्न बाँकी छ। पहिले रद्द गर्नुहोस् वा जवाफ पर्खनुहोस्।",
+  "A platform admin's account cannot be deleted here.": "प्लेटफर्म एडमिनको खाता यहाँबाट मेटाउन मिल्दैन।",
+  "You are the only owner of a farm business. Delete the business or make someone else an owner first.": "एउटा फार्म व्यवसायको मालिक तपाईं मात्र हुनुहुन्छ। पहिले व्यवसाय मेटाउनुहोस् वा अरूलाई मालिक बनाउनुहोस्।",
+
+  // Plans and payments
   Free: "नि:शुल्क",
   Grower: "किसान",
   Business: "व्यवसाय",
