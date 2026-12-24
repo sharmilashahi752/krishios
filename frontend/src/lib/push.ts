@@ -8,7 +8,8 @@ const toBytes = (key: string) => Uint8Array.from(atob(key.replace(/-/g, "+").rep
 
 async function registration() {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return null;
-  return (await navigator.serviceWorker.getRegistration()) ?? null;
+  // On the very first visit it is still starting, and a browser refuses to sign up before it runs.
+  return (await navigator.serviceWorker.getRegistration()) ? navigator.serviceWorker.ready : null;
 }
 
 const current = async () => (await (await registration())?.pushManager.getSubscription()) ?? null;

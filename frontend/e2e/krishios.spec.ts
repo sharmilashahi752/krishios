@@ -802,6 +802,7 @@ test("alerts on this device: switch on, one arrives, switch off", async ({ page,
   );
   await cdp.send("ServiceWorker.enable");
   const registrationId = await ready;
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state)).toBe("activated"); // before that a message is lost
   const push = (title: string, link: string) =>
     cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId, data: JSON.stringify({ title, body: "Kohalpur farm", link, group: "farm-1", home: "/farms/1" }) });
   const shown = () =>
