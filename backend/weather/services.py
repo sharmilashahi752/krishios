@@ -14,6 +14,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
+from config import background
 from diary.models import CropCycle, Task
 
 from .districts import District, find
@@ -24,6 +25,7 @@ log = logging.getLogger(__name__)
 DAYS = 7
 TIMEOUT_S = 8
 FRESH = dt.timedelta(hours=1)
+OLD = dt.timedelta(hours=6)
 KEEP_S = 24 * 3600  # an old forecast is better than none when the service is down
 RETRY_S = 120  # after a failure, do not make every page wait for the timeout
 
@@ -76,6 +78,19 @@ def _download(d: District) -> list[dict]:
     return days
 
 
+def _refresh(d: District, key: str, failed: str) -> dict | None:
+    try:
+        saved = {"days": _download(d), "fetched_at": timezone.now()}
+        cache.set(key, saved, KEEP_S)
+        return saved
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+        log.warning("Forecast for %s failed: %s", d.name, str(e)[:200])
+        cache.set(failed, True, RETRY_S)
+        return None
+    finally:
+        cache.delete(f"weather-busy:{d.lat},{d.lon}")
+
+
 def forecast(d: District) -> dict:
     """{"days", "fetched_at", "stale"}. Cached per district, shared by all its farms."""
     key, failed = f"weather:{d.lat},{d.lon}", f"weather-failed:{d.lat},{d.lon}"
@@ -84,13 +99,14 @@ def forecast(d: District) -> dict:
     if not saved or timezone.now() - saved["fetched_at"] > FRESH:
         stale = True
         if not cache.get(failed):
-            try:
-                saved = {"days": _download(d), "fetched_at": timezone.now()}
-                cache.set(key, saved, KEEP_S)
-                stale = False
-            except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
-                log.warning("Forecast for %s failed: %s", d.name, str(e)[:200])
-                cache.set(failed, True, RETRY_S)
+            if saved and background.allowed():
+                # Some hours old is good enough to show at once. Called old only when a new one did not come.
+                stale = timezone.now() - saved["fetched_at"] > OLD
+                if cache.add(f"weather-busy:{d.lat},{d.lon}", True, 60):
+                    background.start(_refresh, d, key, failed)
+            else:
+                new = _refresh(d, key, failed)
+                saved, stale = new or saved, new is None
     today = timezone.localdate().isoformat()
     days = [x for x in saved["days"] if x["date"] >= today] if saved else []
     if not days:

@@ -182,7 +182,9 @@ WEATHER_API_URL = os.environ.get("WEATHER_API_URL", "https://api.open-meteo.com/
 
 # --- Market prices (Kalimati) -----------------------------------------------
 MARKET_PRICE_URL = os.environ.get("MARKET_PRICE_URL", "https://kalimatimarket.gov.np/api/daily-prices/en")
-MARKET_PRICES_IN_BACKGROUND = True  # show the saved prices at once and fetch new ones meanwhile; the tests wait instead
+
+# Show saved prices and forecasts at once and fetch new ones meanwhile. The tests wait instead.
+FETCH_IN_BACKGROUND = True
 
 # --- Krishi Vision (PyTorch disease model) ----------------------------------
 VISION_MODEL_DIR = BASE_DIR / "ml_models"

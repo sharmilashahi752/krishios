@@ -308,7 +308,7 @@ cd backend
 pytest
 ```
 
-236 tests: the optimizer against hand-solved problems and 20 random problems;
+237 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics

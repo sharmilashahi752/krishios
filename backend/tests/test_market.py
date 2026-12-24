@@ -83,16 +83,13 @@ def test_outage_keeps_saved_prices_and_waits_before_retry(farm_setup, monkeypatc
 
 
 def test_nobody_waits_for_a_slow_market_while_prices_are_saved(crops, monkeypatch, settings):  # noqa: F811
-    settings.MARKET_PRICES_IN_BACKGROUND = True
+    settings.FETCH_IN_BACKGROUND = True
     started = []
-
-    class Thread:
-        def __init__(self, target, daemon):
-            self.start = lambda: started.append(target)
-
-    monkeypatch.setattr(market.threading, "Thread", Thread)
-    monkeypatch.setattr(market.connection, "close", lambda: None)
+    monkeypatch.setattr(market.background, "start", started.append)
     assert market.refresh_if_due() is False and not started  # nothing saved yet: worth waiting for
+    cache.clear()
+    assert market.refresh_if_due(wait=False) and len(started) == 1  # the dashboard's advice does not wait at all
+    started.clear()
     cache.clear()
     serve(monkeypatch)
     market.refresh()

@@ -125,7 +125,7 @@ def _to_sell(farm, cycles):
         if c.harvested - c.sold >= UNSOLD_KG:
             left[c.crop] = left.get(c.crop, 0) + c.harvested - c.sold
     if left:
-        refresh_if_due()
+        refresh_if_due(wait=False)  # the other advice must not wait for the market
     for crop, kg in left.items():
         price = crop_prices(crop, days=30)
         earlier = [h["avg"] for h in price["history"][:-1][-PRICE_DAYS:]] if price else []

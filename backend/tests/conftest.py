@@ -20,7 +20,7 @@ def no_outside_calls(monkeypatch, settings):
         raise OSError("no network in tests")
 
     cache.clear()
-    settings.MARKET_PRICES_IN_BACKGROUND = False
+    settings.FETCH_IN_BACKGROUND = False
     monkeypatch.setattr(services, "fetch_json", offline)
     monkeypatch.setattr(market, "fetch_json", offline)
 

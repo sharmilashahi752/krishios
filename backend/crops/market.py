@@ -8,13 +8,13 @@ import datetime as dt
 import json
 import logging
 import re
-import threading
 import urllib.request
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db import connection
 from django.utils import timezone
+
+from config import background
 
 from .models import Crop, MarketPrice
 
@@ -78,26 +78,18 @@ def _refresh_now() -> str:
     return state
 
 
-def _in_background():
-    try:
-        _refresh_now()
-    except Exception:  # nobody waits for this thread, so the log is the only place to say it
-        log.exception("Kalimati prices failed")
-    finally:
-        connection.close()
-
-
-def refresh_if_due() -> bool:
+def refresh_if_due(wait=True) -> bool:
     """Refresh at most once an hour. False when the market could not be reached the last time.
-    While prices of the last days are saved, nobody waits for the market's website."""
+    While prices of the last days are saved, nobody waits for the market's website;
+    with wait=False not even when there are none."""
     state = cache.get("market-prices")
     if state is None:
         state = cache.get("market-prices-last", "ok")
         if not cache.add("market-prices-busy", True, 60):
             return state == "ok"  # somebody else is fetching them
         recent = timezone.localdate() - dt.timedelta(days=3)
-        if settings.MARKET_PRICES_IN_BACKGROUND and MarketPrice.objects.filter(market=MARKET, date__gte=recent).exists():
-            threading.Thread(target=_in_background, daemon=True).start()
+        if background.allowed() and (not wait or MarketPrice.objects.filter(market=MARKET, date__gte=recent).exists()):
+            background.start(_refresh_now)
         else:
             state = _refresh_now()
     return state == "ok"

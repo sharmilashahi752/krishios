@@ -113,6 +113,24 @@ def test_forecast_is_cached_and_old_copy_survives_an_outage(monkeypatch):
         services.forecast(d)
 
 
+def test_nobody_waits_for_a_new_forecast_while_there_is_one(monkeypatch, settings):
+    settings.FETCH_IN_BACKGROUND = True
+    started, d = [], find("Banke")
+    monkeypatch.setattr(services.background, "start", lambda work, *args: started.append((work, args)))
+    monkeypatch.setattr(services, "fetch_json", lambda url: api_reply())
+    first = services.forecast(d)
+    assert not started  # there was none: worth waiting for
+    monkeypatch.setattr(services, "FRESH", dt.timedelta(0))
+    again = services.forecast(d)
+    services.forecast(d)
+    assert again["fetched_at"] == first["fetched_at"] and not again["stale"] and len(started) == 1
+    started[0][0](*started[0][1])
+    assert services.forecast(d)["fetched_at"] > first["fetched_at"]
+    monkeypatch.setattr(services, "fetch_json", lambda url: {"error": True})
+    started[-1][0](*started[-1][1])
+    assert services.forecast(d)["stale"]  # the last try failed, and the page says so
+
+
 def test_broken_reply_counts_as_unavailable(monkeypatch):
     monkeypatch.setattr(services, "fetch_json", lambda url: {"error": True})
     with pytest.raises(services.WeatherUnavailable):

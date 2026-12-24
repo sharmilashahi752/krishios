@@ -2,6 +2,7 @@
 import datetime as dt
 import logging
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -19,6 +20,7 @@ class Command(BaseCommand):
     help = "Check every farm and put new alerts in its members' notifications."
 
     def handle(self, *args, **opts):
+        settings.FETCH_IN_BACKGROUND = False  # this program ends before a background fetch would
         before, failed = Notification.objects.count(), 0
         for farm in Farm.objects.select_related("organization"):
             try:
