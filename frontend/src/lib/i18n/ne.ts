@@ -1363,6 +1363,17 @@ export const ne = {
   "Switch alerts on": "सूचना खोल्नुहोस्",
   "Get alerts when KrishiOS is closed": "KrishiOS बन्द हुँदा पनि सूचना पाउनुहोस्",
   "Alerts on your device, only if you switch them on: they pass through the push service of your browser (Google, Mozilla, Microsoft or Apple). The text is encrypted for your device, so they cannot read it.": "तपाईंको यन्त्रमा सूचना, तपाईंले खोल्नुभयो भने मात्र: सूचना ब्राउजरको सेवा (Google, Mozilla, Microsoft वा Apple) हुँदै जान्छ। वाक्य तपाईंको यन्त्रका लागि मात्र गोप्य बनाइन्छ, त्यसैले उनीहरूले पढ्न सक्दैनन्।",
+  "{n} other farms in your district found {disease} on {crop} lately. Check your own plants.": "तपाईंको जिल्लाका अरू {n} फार्मले हालै {crop} मा {disease} भेटेका छन्। आफ्ना बोट जाँच्नुहोस्।",
+  "Disease near you": "तपाईंको वरपरको रोग",
+  "Get a warning when other farms in {district} find a disease on their crops.": "{district} का अरू फार्मले बालीमा रोग भेटेपछि सूचना पाउनुहोस्।",
+  "It works both ways: joined businesses see how many farms found a disease in the last {n} days, once at least {min} did. Nobody sees which farm it was, any name or any photo.": "यो दुवैतिर चल्छ: सहभागी व्यवसायले पछिल्लो {n} दिनमा कति फार्मले रोग भेटे भन्ने मात्र देख्छन्, त्यो पनि कम्तीमा {min} वटाले भेटेपछि। कुन फार्म हो, कसैको नाम वा फोटो कसैले देख्दैन।",
+  "Leave the warnings": "सहभागिता छोड्नुहोस्",
+  "The farm owner can switch this on.": "फार्म मालिकले यो खोल्न सक्नुहुन्छ।",
+  "Add the district of this farm first.": "पहिले यो फार्मको जिल्ला राख्नुहोस्।",
+  "No disease was found by {min} or more other joined farms in {district} in the last {n} days. That does not mean there is none.": "पछिल्लो {n} दिनमा {district} का अरू {min} वा बढी सहभागी फार्मले कुनै रोग भेटेका छैनन्। यसको अर्थ रोग छैन भन्ने होइन।",
+  "{n} farms": "{n} फार्म",
+  "From leaf photos of joined farms in {district}, last {n} days. The photo results are not checked by an expert.": "{district} का सहभागी फार्मका पातका फोटोबाट, पछिल्लो {n} दिन। फोटोको नतिजा विज्ञले जाँचेको होइन।",
+  "Disease warnings, only if the owner joins: when leaf photos show a disease, other joined businesses in the district see how many farms found it. Never which farm, who, or the photo.": "रोगको सूचना, मालिक सहभागी भएमा मात्र: पातको फोटोमा रोग देखिएमा जिल्लाका अरू सहभागी व्यवसायले कति फार्मले भेटे भन्ने देख्छन्। कुन फार्म, को, वा फोटो कहिल्यै देखिँदैन।",
 } as const;
 
 export type Key = keyof typeof ne;

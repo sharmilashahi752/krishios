@@ -158,7 +158,7 @@ class OrganizationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Organization
-        fields = ["id", "name", "created_at", "my_role", "farms", "members"]
+        fields = ["id", "name", "share_diseases", "created_at", "my_role", "farms", "members"]
         read_only_fields = ["id", "created_at"]
 
     def get_my_role(self, obj):

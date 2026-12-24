@@ -15,6 +15,7 @@ from diary.reports import farm_summary, money_owed
 from planner.finance import budget_tracking
 from planner.models import Plan
 from vision.models import Inspection
+from vision.nearby import nearby, really
 
 LEVELS = ("red", "amber", "green", "blue")
 RECENT_PHOTO_DAYS = 14
@@ -63,10 +64,7 @@ def photo_results(farm, days):
     rows = Inspection.objects.filter(farm=farm, created_at__gte=timezone.now() - dt.timedelta(days=days)).select_related(
         "disease__crop", "corrected_disease__crop").order_by("created_at", "id")
     for i in rows:
-        if i.feedback == "wrong":
-            d = i.corrected_disease
-        else:
-            d = i.disease if i.status == "confident" or i.feedback == "correct" else None
+        d = really(i)
         if d and d.crop:
             yield d.crop.name, d, timezone.localdate(i.created_at)
 
@@ -97,6 +95,14 @@ def _sick(farm, today, spreading):
             yield _signal("recheck_photo", "amber", "/vision", subject, task=_due(today), **p)
         else:
             yield _signal("disease_found", "amber", "/vision", subject, task=_due(today), crop=crop, disease=disease)
+
+
+def _nearby(farm, today, sick):
+    """Other farms in the district found a disease of a crop that grows here and is not sick yet."""
+    growing = set(CropCycle.objects.filter(farm=farm, status__in=["growing", "harvesting"]).values_list("crop__name", flat=True))
+    for r in nearby(farm):
+        if r["crop"] in growing and (r["crop"], r["disease"]) not in sick:
+            yield _signal("nearby_disease", "amber", "/vision", f"{r['crop']}-{r['disease']}", task=_due(today), **r)
 
 
 def _crops(farm, today):
@@ -162,6 +168,7 @@ def collect(farm):
     out = list(_weather(farm, today, sick))
     spreading = {c for s in out if s["code"] == "blight_spreading" for c in s["params"]["crops"]}
     out += _sick(farm, today, spreading)
+    out += _nearby(farm, today, sick)
     for i in farm_summary(farm)["low_stock"]:
         out.append(_signal("low_stock", "amber", "/inventory", str(i["id"]), task=_due(today, 2),
                            item=i["name"], quantity=round(i["quantity"], 1), unit=i["unit"]))

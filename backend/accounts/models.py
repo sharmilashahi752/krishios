@@ -6,6 +6,7 @@ class Organization(models.Model):
     """A tenant. Each farm business is one organization; its data is private to its members."""
 
     name = models.CharField(max_length=150)
+    share_diseases = models.BooleanField(default=False, help_text="The owner joined the disease warnings of the district (vision/nearby.py)")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

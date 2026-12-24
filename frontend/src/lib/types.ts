@@ -14,6 +14,7 @@ export interface User {
 export interface Business {
   id: number;
   name: string;
+  share_diseases: boolean;
   my_role: Role;
   farms: number;
   members: number;

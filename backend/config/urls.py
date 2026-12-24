@@ -16,7 +16,7 @@ from farms.views import FarmViewSet, FieldViewSet, land_units
 from planner.views import PlanViewSet
 from analytics.views import dashboard, farm_analytics_view, own_figures_view
 from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
-from vision.views import DiseaseViewSet, InspectionViewSet, model_status
+from vision.views import DiseaseViewSet, InspectionViewSet, model_status, nearby_diseases
 from weather.views import districts, farm_weather_view
 from accounts.views import platform_stats
 from advisor.views import NotificationViewSet, farm_advisor, farm_brief, push_device
@@ -65,6 +65,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/weather/", farm_weather_view),
     path("api/farms/<int:farm_id>/market/", farm_market_view),
     path("api/price-seasons/", price_seasons_view),
+    path("api/farms/<int:farm_id>/nearby-diseases/", nearby_diseases),
     path("api/farms/<int:farm_id>/advisor/", farm_advisor),
     path("api/farms/<int:farm_id>/brief/", farm_brief),
     path("api/push/", push_device),

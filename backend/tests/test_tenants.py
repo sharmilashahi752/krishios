@@ -105,7 +105,7 @@ def test_every_extra_action_is_closed_to_another_business(two):
                 assert r.status_code == 404, (name, path, method, r.status_code)
                 checked += 1
     assert checked >= 20
-    for page in ("analytics", "weather", "market", "advisor"):
+    for page in ("analytics", "weather", "market", "advisor", "nearby-diseases"):
         assert b.get(f"/api/farms/{mine['farms']}/{page}/").status_code == 404
     assert b.get(f"/api/copilot/search/?farm={mine['farms']}&q=x").status_code == 404
     assert b.get(f"/api/copilot/status/?farm={mine['farms']}").status_code == 404

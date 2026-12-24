@@ -43,6 +43,7 @@ TEXTS = {
     "task_in_rain": ("Rain is expected on the day of a task", "काम गर्ने दिन पानी पर्ने सम्भावना छ"),
     "blight_spreading": ("Late blight may be spreading: check the field today", "डढुवा रोग फैलिन सक्छ: आजै खेत हेर्नुहोस्"),
     "disease_found": ("A leaf photo shows a possible disease", "पातको फोटोमा रोग देखिएको हुन सक्छ"),
+    "nearby_disease": ("Farms in your district found a crop disease", "तपाईंको जिल्लाका खेतमा बालीको रोग देखियो"),
     "recheck_photo": ("Time to take a new leaf photo", "पातको नयाँ फोटो खिच्ने समय भयो"),
     "harvest_due": ("A crop should be ready to harvest", "बाली टिप्ने बेला भएको हुनुपर्छ"),
     "close_cycle": ("A crop season has ended", "एउटा बाली सिजन सकियो"),

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { ErrorNote, UsageLeft } from "@/components/Billing";
 import { FollowUp } from "@/components/FollowUp";
 import { Icon } from "@/components/Icon";
+import { NearbyDiseases } from "@/components/NearbyDiseases";
 import { SecondOpinion } from "@/components/SecondOpinion";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { Alert, Badge, Button, Card, cx, Label, Loading, Modal, PageHeader, Select, Status, Textarea } from "@/components/ui";
@@ -344,6 +345,8 @@ export default function VisionPage() {
           )}
         </Card>
       </div>
+
+      <NearbyDiseases />
 
       <div className="mt-6">
         <Card title={tr("Inspection history")} icon="clock">

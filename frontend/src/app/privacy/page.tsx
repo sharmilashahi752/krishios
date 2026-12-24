@@ -20,6 +20,7 @@ const PARTS: { title: Key; points: Key[] }[] = [
     points: [
       "Only people in your farm business. Workers do not see money. Your Copilot chats are only yours.",
       "The people who run KrishiOS see the names of businesses, their plan and how much they use. They run the server, so they can technically reach the records, and should do so only to fix a problem.",
+      "Disease warnings, only if the owner joins: when leaf photos show a disease, other joined businesses in the district see how many farms found it. Never which farm, who, or the photo.",
       "We do not sell your data or show advertisements.",
     ],
   },

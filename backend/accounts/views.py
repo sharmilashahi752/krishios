@@ -229,10 +229,13 @@ class OrganizationViewSet(
 
     def perform_update(self, serializer):
         require_role(self.request.user, serializer.instance.id, {OWNER})
-        old = serializer.instance.name
+        old, shared = serializer.instance.name, serializer.instance.share_diseases
         org = serializer.save()
         if org.name != old:
             audit(self.request.user, org.id, "update", org, f"Renamed from {old} to {org.name}")
+        if org.share_diseases != shared:
+            audit(self.request.user, org.id, "update", org,
+                  "Joined the disease warnings of the district" if org.share_diseases else "Left the disease warnings of the district")
 
     @transaction.atomic
     def destroy(self, request, pk=None):

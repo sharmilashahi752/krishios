@@ -29,6 +29,8 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("Late blight was found on a {crops} leaf, and the weather helps it spread: {days}. Check the whole field today.", { crops: p.crops.map((c) => td(c)).join(", "), days: dayList(p.dates) });
     case "disease_found":
       return tr("A recent {crop} photo looks like {disease}. Check the plants before you treat.", { crop, disease: td(p.disease) });
+    case "nearby_disease":
+      return tr("{n} other farms in your district found {disease} on {crop} lately. Check your own plants.", { n: p.farms, crop, disease: td(p.disease) });
     case "recheck_photo":
       return tr("{disease} was seen on the {crop} on {date}. Take a new photo to see if it is spreading.", { crop, disease: td(p.disease), date });
     case "looks_better":
@@ -89,6 +91,7 @@ export function taskTitle(s: Signal): string | null {
     case "blight_spreading":
       return tr("Check {crop} for {disease}", { crop: (p.crops ?? []).map((c) => td(c)).join(", "), disease: td("Late blight") });
     case "disease_found":
+    case "nearby_disease":
       return tr("Check {crop} for {disease}", { crop: td(p.crop), disease: td(p.disease) });
     case "recheck_photo":
       return tr("Take a new photo of the {crop}", { crop: td(p.crop) });

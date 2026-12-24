@@ -2,6 +2,7 @@ import logging
 
 from django.db import transaction
 from django.http import FileResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
@@ -14,9 +15,10 @@ from advisor.notify import tell_editors
 from config.exceptions import AIUnavailable
 from billing import services as billing
 from config.throttles import AIThrottle
+from farms.models import Farm
 from farms.scoping import AlreadySent, OrgScopedViewSet
 
-from . import classifier, second_opinion
+from . import classifier, nearby, second_opinion
 from .models import Disease, Inspection
 from .serializers import DiseaseSerializer, FeedbackSerializer, InspectionSerializer
 
@@ -132,3 +134,10 @@ class InspectionViewSet(OrgScopedViewSet):
 @api_view(["GET"])
 def model_status(request):
     return Response({**classifier.status(), "second_opinion": second_opinion.available()})
+
+
+@api_view(["GET"])
+def nearby_diseases(request, farm_id):
+    farm = get_object_or_404(Farm.objects.select_related("organization"), id=farm_id, organization__memberships__user=request.user)
+    return Response({"joined": farm.organization.share_diseases, "district": farm.district, "days": nearby.DAYS,
+                     "min_farms": nearby.MIN_BUSINESSES, "rows": nearby.nearby(farm)})
