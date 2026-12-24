@@ -695,3 +695,46 @@ test("the dashboard and other pages make sense without internet", async ({ page,
   await page.getByRole("link", { name: "My farms" }).click();
   await expect(page.getByText("Kohalpur farm").first()).toBeVisible();
 });
+
+test("the price moves to the month in which the crop is sold, and the best months are shown", async ({ page }) => {
+  const headers = { "access-control-allow-origin": "http://localhost:" + (process.env.E2E_WEB_PORT ?? "3100"), "access-control-allow-credentials": "true", "access-control-allow-headers": "authorization,content-type" };
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = page.url().replace(/\/?$/, "");
+  const token = page.waitForRequest((r) => r.url().includes("/api/crops/") && !!r.headers().authorization);
+  await page.goto("/crops");
+  const crops: { id: number; name: string; duration_days: number }[] = await (await (await token).response())!.json();
+  const [tomato, potato] = ["Tomato", "Potato"].map((n) => crops.find((c) => c.name === n)!);
+  // Sold in June (month 6) it is twice as dear as in January; the pattern of potato has not proved itself.
+  const months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, level: i === 5 ? 1.6 : 0.8, years: 10, above: i === 5 ? 9 : 0 }));
+  const season = (c: typeof tomato, helps: boolean) => ({ crop: c.id, name: c.name, from: 2013, to: 2023, months, helps, check: { plain: 0.3, moved: helps ? 0.2 : 0.4, years: 5 }, sources: ["Open Data Nepal"] });
+  await page.route("**/api/price-seasons/", (r) => r.fulfill({ headers, json: [season(tomato, true), season(potato, false)] }));
+  const price = (c: typeof tomato) => ({ crop: c.id, name: c.name, growing: false, price: { date: "2026-01-10", avg: 40, previous: null, change: null, varieties: [], history: [] } });
+  await page.route("**/market/", (r) => r.fulfill({ headers, json: { market: "Kalimati", reachable: true, today: "2026-01-10", crops: [price(tomato), price(potato)] } }));
+
+  await page.goto(`${farm}/market`);
+  await expect(page.getByText("Tomato usually sells for most in June: +60%", { exact: false })).toBeVisible();
+  await page.goto(`${farm}/planner`);
+  await page.getByRole("button", { name: "In the selling month" }).click();
+  const row = (name: string) => page.getByRole("row").filter({ hasText: name }).first().locator("input[type=number]").first();
+  await expect(row("Potato")).toHaveValue("20"); // half of today's 40
+  const start = new Date(Date.UTC(2026, 5, 15 - tomato.duration_days)).toISOString().slice(0, 10);
+  await page.locator("input[type=date]").first().fill(start);
+  await expect(row("Tomato")).toHaveValue("40"); // twice as dear in June
+  await expect(page.getByText("in Jun about Rs 80")).toBeVisible();
+  await expect(row("Potato")).toHaveValue("20");
+});
+
+test("the platform admin finds a business by name, and Escape closes a window", async ({ page }) => {
+  await login(page, "admin");
+  await page.goto("/admin-panel");
+  await page.getByRole("searchbox", { name: "Farm business" }).fill("no such farm");
+  await page.getByRole("button", { name: "Search" }).first().click();
+  await expect(page.getByRole("button", { name: "Change plan" })).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Farm business" }).fill("sita");
+  await page.getByRole("button", { name: "Search" }).first().click();
+  await page.getByRole("button", { name: "Change plan" }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

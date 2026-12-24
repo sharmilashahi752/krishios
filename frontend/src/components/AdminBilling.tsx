@@ -3,12 +3,12 @@
 import { useState } from "react";
 
 import { RecordForm } from "./RecordForm";
-import { Alert, Badge, Button, Card, Loading, Modal, Stat, Status, Table, Td } from "./ui";
+import { Alert, Badge, Button, Card, Input, Loading, Modal, Select, Stat, Status, Table, Td } from "./ui";
 import { orAlert, patch, post } from "@/lib/api";
 import { limitText, LIMITS, METHODS, type Payment, type Subscription, type Tier } from "@/lib/billing";
 import { day, npr, num, shortDate } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
-import { td, tr } from "@/lib/i18n";
+import { td, tr, type Key } from "@/lib/i18n";
 
 type BusinessRow = Subscription & { id: number; name: string; created_at: string };
 interface AdminBillingData {
@@ -17,13 +17,24 @@ interface AdminBillingData {
   monthly_npr: number;
   received_30_days_npr: number;
   businesses: BusinessRow[];
+  found: number;
   payments: Payment[];
   tiers: Tier[];
   settings: { payment_instructions: string; support_contact: string };
 }
 
+const SHOW: { value: string; label: Key }[] = [
+  { value: "", label: "All" },
+  { value: "ending", label: "Ends within 2 weeks" },
+  { value: "ended", label: "Ended lately" },
+  { value: "paid", label: "Paid" },
+  { value: "trial", label: "On free trial" },
+];
+
 export function AdminBilling() {
-  const { data: d, error, reload } = useFetch<AdminBillingData>("/admin/billing/");
+  const [q, setQ] = useState("");
+  const [show, setShow] = useState("");
+  const { data: d, error, reload } = useFetch<AdminBillingData>(`/admin/billing/?q=${encodeURIComponent(q)}&show=${show}`);
   const [rejecting, setRejecting] = useState<Payment | null>(null);
   const [giving, setGiving] = useState<BusinessRow | null>(null);
   const [tier, setTier] = useState<Tier | null>(null);
@@ -118,6 +129,25 @@ export function AdminBilling() {
       </Card>
 
       <Card title={tr("Tenants")} icon="people">
+        <form
+          className="mb-4 flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQ(String(new FormData(e.currentTarget).get("q") ?? "").trim());
+          }}
+        >
+          <Input name="q" type="search" aria-label={tr("Farm business")} placeholder={tr("Farm business")} className="max-w-56" />
+          <Button type="submit" variant="secondary">
+            {tr("Search")}
+          </Button>
+          <Select aria-label={tr("Subscription plan")} value={show} onChange={(e) => setShow(e.target.value)} className="max-w-56">
+            {SHOW.map((s) => (
+              <option key={s.value} value={s.value}>
+                {tr(s.label)}
+              </option>
+            ))}
+          </Select>
+        </form>
         <Table head={[tr("Farm business"), tr("Subscription plan"), ...LIMITS.map((l) => tr(l.label)), tr("Joined"), ""]} empty={d.businesses.length === 0}>
           {d.businesses.map((b) => (
             <tr key={b.id}>
@@ -146,6 +176,7 @@ export function AdminBilling() {
             </tr>
           ))}
         </Table>
+        {d.found > d.businesses.length && <p className="mt-3 text-sm text-stone-600">{tr("Showing {n} of {total}. Search by name to find another.", { n: num(d.businesses.length), total: num(d.found) })}</p>}
         <p className="mt-3 text-xs text-stone-500">{tr("AI questions and photo checks are counted for this month. Private farm records are not shown.")}</p>
       </Card>
 

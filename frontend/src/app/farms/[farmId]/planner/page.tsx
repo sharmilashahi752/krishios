@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
 import type { FarmMarket } from "@/components/Market";
+import { monthName, seasonFactor, usePriceSeasons } from "@/components/PriceSeasons";
 import { GOAL_LABEL, PlanOptions } from "@/components/planner/PlanOptions";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
@@ -29,7 +30,7 @@ interface Scenario {
   result: PlanResult;
 }
 
-type PriceSource = "default" | "market";
+type PriceSource = "default" | "market" | "season";
 
 /** What the farm itself got from a crop in finished seasons (backend/analytics/services.py, own_figures). */
 type Figure = "price" | "yield" | "cost";
@@ -40,6 +41,13 @@ const reference = (c: Crop): Record<Figure, number> => ({ price: c.expected_pric
 // Farmers get less than the Kalimati price: traders say it roughly doubles on the
 // way there (Kathmandu Post, 8 Apr 2022). A starting point, the farmer sets their own.
 const DEFAULT_SHARE = "50";
+
+/** The month in which the last harvest is sold, 1 to 12. */
+function sellMonth(start: string, days: number) {
+  const d = new Date(`${start}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return d.getMonth() + 1;
+}
 
 /** What the farm would get for a crop at today's Kalimati price. */
 const farmPrice = (kalimati: number, share: string) => String(Number(((kalimati * Number(share)) / 100).toFixed(2)));
@@ -65,6 +73,7 @@ export default function PlannerPage() {
   const router = useRouter();
   const { data: crops } = useFetch<Crop[]>("/crops/?active=true");
   const { data: market } = useFetch<FarmMarket>(`/farms/${farm.id}/market/`);
+  const seasons = usePriceSeasons();
   const unitLabel = unitName(unit);
   const kalimati = useMemo(() => new Map(market?.crops.flatMap((c) => (c.price ? [[c.crop, c.price] as const] : []))), [market]);
   const { data: ownRows } = useFetch<Own[]>(`/farms/${farm.id}/own-figures/`);
@@ -107,12 +116,15 @@ export default function PlannerPage() {
       );
   }, [crops]);
 
+  const canMove = seasons?.some((s) => s.helps && kalimati.has(s.crop));
   const unreviewed = useMemo(() => crops?.filter((c) => !c.reviewed) ?? [], [crops]);
   // The plans on screen belong to the figures they were worked out from, so changing
   // a figure removes them. Otherwise "Save" would store a different plan than the one shown.
   const change = (part: Partial<typeof form>) => {
     setForm({ ...form, ...part });
     if (!("name" in part)) setOptions(null);
+    // Another planting date means selling in another month.
+    if (part.start_date && source === "season") fillPrices("season", share, part.start_date);
   };
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => change({ [k]: e.target.value });
   const setRow = (i: number, patch: Partial<CropRow>) => {
@@ -131,17 +143,26 @@ export default function PlannerPage() {
       ...r,
       yield: figure(r.crop, "yield", mixed),
       cost: figure(r.crop, "cost", mixed),
-      price: source === "market" && kalimati.has(r.crop.id) ? r.price : figure(r.crop, "price", mixed),
+      price: source !== "default" && kalimati.has(r.crop.id) ? r.price : figure(r.crop, "price", mixed),
     })));
   }
 
+  /** The Kalimati price of a crop, for "season" moved to the month it is sold in. */
+  function kalimatiPrice(c: Crop, from: PriceSource, start: string) {
+    const k = kalimati.get(c.id);
+    if (!k) return null;
+    const month = sellMonth(start, c.duration_days);
+    const factor = from === "season" ? seasonFactor(seasons?.find((s) => s.crop === c.id), Number(k.date.slice(5, 7)), month) : 1;
+    return { month, avg: k.avg * factor };
+  }
+
   /** Refill the price column. Crops without a Kalimati price keep the starting figure. */
-  function fillPrices(from: PriceSource, part: string) {
+  function fillPrices(from: PriceSource, part: string, start = form.start_date) {
     setSource(from);
     setShare(part);
     setOptions(null); // they were worked out from the old prices
     setRows(rows.map((r) => {
-      const k = from === "market" ? kalimati.get(r.crop.id) : undefined;
+      const k = from !== "default" ? kalimatiPrice(r.crop, from, start) : null;
       return { ...r, price: k ? farmPrice(k.avg, part) : figure(r.crop, "price") };
     }));
   }
@@ -206,7 +227,7 @@ export default function PlannerPage() {
     const label = [
       tr("Budget {budget}, land {land} {unit}", { budget: npr(Number(form.budget)), land: form.land, unit: unitLabel }),
       pc ? tr(", prices {change}%", { change: `${pc > 0 ? "+" : ""}${pc}` }) : "",
-      source === "market" ? tr(", {n}% of Kalimati prices", { n: share }) : "",
+      source === "market" ? tr(", {n}% of Kalimati prices", { n: share }) : source === "season" ? tr(", {n}% of Kalimati prices moved to the selling month", { n: share }) : "",
       form.max_share !== "100" ? tr(", max {n}% per crop", { n: form.max_share }) : "",
       `, ${tr(GOAL_LABEL[goal])}`,
     ].join("");
@@ -287,22 +308,26 @@ export default function PlannerPage() {
                 <p className="text-xs text-stone-500">{tr("Costs you did not link to a crop, and family work you did not record, are not in your own cost.")}</p>
               </div>
             )}
-            {kalimati.size > 0 && (
-              <div className="mb-4 grid gap-4 rounded-xl border border-line p-4 lg:grid-cols-2">
-                <div>
+            {kalimati.size > 0 && rows.length > 0 && (
+              <div className="mb-4 grid grid-cols-1 gap-4 rounded-xl border border-line p-4 lg:grid-cols-2">
+                <div className="min-w-0">
                   <div className="mb-1.5 text-sm font-medium text-stone-700">{tr("Fill the prices from")}</div>
                   <Segmented
                     value={source}
                     onChange={(v) => fillPrices(v, share)}
-                    options={[{ value: "default", label: tr("KrishiOS figures") }, { value: "market", label: tr("Today's Kalimati prices") }]}
+                    options={[{ value: "default", label: tr("KrishiOS figures") }, { value: "market", label: tr("Today's Kalimati prices") }, ...(canMove ? [{ value: "season" as const, label: tr("In the selling month") }] : [])]}
                   />
                 </div>
-                {source === "market" && (
+                {source !== "default" && (
                   <>
                     <Label label={tr("You receive {n}% of the Kalimati price", { n: share })} hint={tr("Transport, commission and traders take the rest. 50% is a rough start, set it from your own sales.")}>
-                      <input type="range" min="20" max="100" step="5" value={share} onChange={(e) => fillPrices("market", e.target.value)} className="w-full accent-brand-600" />
+                      <input type="range" min="20" max="100" step="5" value={share} onChange={(e) => fillPrices(source, e.target.value)} className="w-full accent-brand-600" />
                     </Label>
-                    <p className="text-xs text-stone-500 lg:col-span-2">{tr("These are today's prices. You will sell months later, so also test a lower price with the slider above.")}</p>
+                    <p className="text-xs text-stone-500 lg:col-span-2">
+                      {source === "market"
+                        ? tr("These are today's prices. You will sell months later, so also test a lower price with the slider above.")
+                        : tr("Today's prices, moved by how much dearer or cheaper the selling month usually is. Only for crops where this came nearer to the real price in past years. Prices still differ a lot from year to year, so also test a lower price with the slider above.")}
+                    </p>
                   </>
                 )}
               </div>
@@ -324,6 +349,13 @@ export default function PlannerPage() {
                         {(k === "price" || k === "yield" || k === "cost") && <OwnFigure value={own.get(r.crop.id)?.[k]} />}
                         {k === "price" && kalimati.has(r.crop.id) && (
                           <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>
+                        )}
+                        {k === "price" && source === "season" && kalimati.has(r.crop.id) && (
+                          <div className="mt-0.5 whitespace-nowrap text-xs text-stone-500">
+                            {seasons?.find((s) => s.crop === r.crop.id)?.helps
+                              ? tr("in {month} about {price}", { month: monthName(sellMonth(form.start_date, r.crop.duration_days)), price: npr(kalimatiPrice(r.crop, "season", form.start_date)!.avg, 1) })
+                              : tr("not moved")}
+                          </div>
                         )}
                       </div>
                     </Td>

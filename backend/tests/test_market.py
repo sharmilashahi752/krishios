@@ -215,3 +215,29 @@ def test_history_without_column_names_and_with_the_month_first(crops, tmp_path):
     c = APIClient()
     c.force_authenticate(User.objects.create_user("reader"))
     assert c.get("/api/market-prices/").data == []
+
+
+def test_price_seasons_find_the_dear_months_and_prove_themselves(farm_setup, tmp_path):  # noqa: F811
+    from crops import seasons
+
+    client, farm = farm_setup["owner"], farm_setup["farm"]
+    assert client.get("/api/price-seasons/").data == []
+    call_command("load_price_history", str(history(tmp_path / "short.csv", range(2016, 2019))))
+    assert client.get("/api/price-seasons/").data == []  # three years are not a pattern
+    call_command("load_price_history", str(history(tmp_path / "p.csv", range(2016, 2026))))
+    found = {r["name"]: r for r in client.get("/api/price-seasons/").data}
+    assert set(found) == {"Cabbage", "Tomato"}  # one year of potato says nothing
+    cabbage = found["Cabbage"]
+    level = {m["month"]: m["level"] for m in cabbage["months"]}
+    assert min(level[m] for m in (7, 8, 9)) > 1.4 > 1 > max(level[m] for m in (1, 2, 3, 4, 5, 6, 10, 11, 12))
+    assert all(m["above"] == (m["years"] if m["month"] in (7, 8, 9) else 0) for m in cabbage["months"])
+    assert cabbage["helps"] and cabbage["check"]["moved"] < 0.1 and cabbage["check"]["years"] >= 3
+    assert cabbage["sources"] == ["Open Data Nepal"]
+    # A pattern that turns around after the years it was learned from must not move a price.
+    turned = [{y * 12 + m: 20 + 5 * abs(6 - m if y < 2020 else (m + 6) % 12 - 6) for y in range(2014, 2024) for m in range(12)}]
+    plain, moved, years = seasons._check(turned)
+    assert moved > plain and years >= 3
+    conv = client.post("/api/conversations/", {"farm": farm}, format="json").data
+    client.post(f"/api/conversations/{conv['id']}/ask/", {"message": "Which months are best to sell cabbage?"}, format="json")
+    text = Conversation.objects.get(id=conv["id"]).messages.order_by("-id").first().content
+    assert "Cabbage (201" in text and "+" in text and "Tomato" not in text and "January" not in text

@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 
 import { axis, C, grid, tooltip } from "@/components/charts";
 import { Change, type FarmMarket } from "@/components/Market";
+import { PriceSeasonsCard } from "@/components/PriceSeasons";
 import { Alert, Badge, Card, Loading, PageHeader, Segmented, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
 import { dayMonth, npr, shortDate } from "@/lib/format";
@@ -101,6 +102,7 @@ export default function MarketPage() {
               </div>
             </Card>
           )}
+          <PriceSeasonsCard />
           <p className="text-xs text-stone-500">
             {tr("Source:")}{" "}
             <a href="https://kalimatimarket.gov.np/price" target="_blank" rel="noreferrer" className="underline">

@@ -37,6 +37,14 @@ price was from the same month a year before. Older prices can be loaded with
 (`--undo` takes them away again); none are included in the repository. Open Data Nepal has 2013 to 2023 under CC BY 4.0
 according to its website (opendatanepal.com, "Kalimati Tarkari Dataset"), so its name must be shown when it is used.
 
+**Best months to sell.** From the same prices (at least four years), `backend/crops/seasons.py` works out how
+much dearer or cheaper each month usually is than the twelve months around it. The Market prices page and
+Copilot show it. The planner can move today's Kalimati price to the month of the last harvest, but only for
+crops where that would have been nearer the truth: each past year is guessed from the years before it. Over
+2 to 4 months the typical error was 32% with today's price and 14% moved for potato, 55% and 37% for cabbage,
+41% and 30% for cauliflower, 34% and 30% for tomato. For cucumber it was worse (31% and 38%), so its price is
+not moved.
+
 **Market prices.** Daily Kalimati wholesale prices for the planned crops, by variety,
 next to the farm's own break-even and last sale price (owners and managers only). The
 market's public address gives only the current day, so KrishiOS saves each day it sees
@@ -299,7 +307,7 @@ cd backend
 pytest
 ```
 
-232 tests: the optimizer against hand-solved problems and 20 random problems;
+234 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -322,7 +330,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 34 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 36 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

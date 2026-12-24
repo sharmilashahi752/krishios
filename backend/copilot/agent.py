@@ -164,6 +164,7 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
 # ------------------------------------------------------------------ offline
 
 INTENTS = [
+    (r"\b(best|good|right|which|what)\s+(month|time)s?\b.*\b(sell|price)|\bwhen\b.*\b(sell|dear|price)|कुन महिना|कहिले बेच", "best_selling_months"),
     (r"\b(weather|forecast|rain(y|ing)?|frost|irrigat\w*|water(ing)?)\b|मौसम|सिँचाइ|सिंचाइ|पानी लगा|वर्षा|पानी पर", "weather"),
     (r"\b(tasks?|todo|to do|schedule[d]?|tomorrow|today)\b|काम", "list_tasks"),
     (r"\b(spent|spend|spending|expenses?|costs?|kharcha)\b|खर्च", "expenses"),
@@ -258,6 +259,16 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
                 else:
                     lines.append(f"**{r['market']}, average per kg**")
                     lines += [f"- {x['name']}: Rs {_fmt(x['price']['avg'])} ({x['price']['date']})" for x in r["crops"]]
+            elif tool == "best_selling_months":
+                r = tools.run(tool, {"crop": crop})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append("**Dearest months at Kalimati in past years, against the average of the year**")
+                    for x in r["crops"]:
+                        top = [m for m in x["months_dearest_first"][:3] if m["percent_against_year_average"] > 0]
+                        lines.append(f"- {x['crop']} ({x['years']}): " + ", ".join(f"{m['month']} +{m['percent_against_year_average']}%" for m in top))
+                    lines.append(r["note"])
             elif tool == "disease_checks":
                 r = tools.run(tool, {})
                 lines.append("**Recent leaf photo checks**")

@@ -17,6 +17,9 @@ from .models import Payment, PlanTier, PlatformSettings, Subscription
 from .serializers import PaymentSerializer, PlanTierSerializer, PlatformSettingsSerializer
 
 
+SHOWN = 100  # businesses on the admin page at once
+
+
 def _org(request, org_id, roles):
     org = get_object_or_404(Organization, id=org_id, id__in=org_ids_for(request.user))
     require_role(request.user, org.id, roles)
@@ -95,11 +98,21 @@ def cancel_payment(request, org_id, payment_id):
 
 @api_view(["GET"])
 def admin_billing(request):
-    """Every business with its plan and use. No farm records or money figures of the farms."""
+    """Every business with its plan and use. No farm records or money figures of the farms.
+    ?q= part of a name, ?show= ending (within two weeks), ended (in the last 60 days), paid or trial."""
     _staff(request)
-    orgs = Organization.objects.select_related("subscription__tier").order_by("-created_at")
+    orgs = Organization.objects.select_related("subscription__tier").order_by("-created_at", "-id")
     today = timezone.localdate()
-    rows = [{"id": o.id, "name": o.name, "created_at": o.created_at, **services.overview(o)} for o in orgs[:200]]
+    q, show = request.query_params.get("q", "").strip(), request.query_params.get("show")
+    if q:
+        orgs = orgs.filter(name__icontains=q)
+    if show == "ending":
+        orgs = orgs.filter(subscription__ends_on__range=(today, today + dt.timedelta(days=14))).order_by("subscription__ends_on", "id")
+    elif show == "ended":
+        orgs = orgs.filter(subscription__ends_on__range=(today - dt.timedelta(days=60), today - dt.timedelta(days=1))).order_by("-subscription__ends_on", "id")
+    elif show in (Subscription.Source.PAID, Subscription.Source.TRIAL):
+        orgs = orgs.filter(subscription__source=show, subscription__ends_on__gte=today)
+    rows = [{"id": o.id, "name": o.name, "created_at": o.created_at, **services.overview(o)} for o in orgs[:SHOWN]]
     paying = Subscription.objects.filter(source=Subscription.Source.PAID, ends_on__gte=today)
     since = today - dt.timedelta(days=30)
     approved = Payment.objects.filter(status=Payment.Status.APPROVED, reviewed_at__date__gt=since)
@@ -110,6 +123,7 @@ def admin_billing(request):
         "monthly_npr": round(sum(s.daily_npr for s in paying) * 30),
         "received_30_days_npr": sum(p.amount_npr for p in approved),
         "businesses": rows,
+        "found": orgs.count(),
         "payments": PaymentSerializer(Payment.objects.select_related("tier", "organization")[:100], many=True).data,
         "tiers": PlanTierSerializer(PlanTier.objects.all(), many=True).data,
         "settings": PlatformSettingsSerializer(PlatformSettings.get()).data,

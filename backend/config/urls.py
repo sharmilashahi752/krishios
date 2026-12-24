@@ -7,7 +7,7 @@ from accounts.views import (
     ChangePasswordView, InvitationViewSet, LoginView, LogoutView, MeView, OrganizationViewSet, RefreshView, RegisterView, ResetPasswordView,
     admin_reset_code,
 )
-from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view
+from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view, price_seasons_view
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
     LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
@@ -64,6 +64,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/own-figures/", own_figures_view),
     path("api/farms/<int:farm_id>/weather/", farm_weather_view),
     path("api/farms/<int:farm_id>/market/", farm_market_view),
+    path("api/price-seasons/", price_seasons_view),
     path("api/farms/<int:farm_id>/advisor/", farm_advisor),
     path("api/farms/<int:farm_id>/brief/", farm_brief),
     path("api/districts/", districts),

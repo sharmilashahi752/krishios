@@ -1324,6 +1324,19 @@ export const ne = {
   "{org} has used most of its {n} AI questions for this month. The count starts again on {date}.": "{org} ले यो महिनाका {n} AI प्रश्नमध्ये धेरैजसो प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
   "{org} has used all of its {n} leaf photo checks for this month. The count starts again on {date}.": "{org} ले यो महिनाका सबै {n} पातको फोटो जाँच प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
   "{org} has used all of its {n} AI questions for this month. The count starts again on {date}.": "{org} ले यो महिनाका सबै {n} AI प्रश्न प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
+  "Ends within 2 weeks": "२ हप्ताभित्र सकिने",
+  "Ended lately": "हालै सकिएको",
+  "Showing {n} of {total}. Search by name to find another.": "{total} मध्ये {n} देखाइएको। अरू भेट्न नामले खोज्नुहोस्।",
+  "Best months to sell": "बेच्न राम्रो महिना",
+  "{crop} usually sells for most in {best}: {up} against the average of the year, above it in {n} of {years} years. It is cheapest in {worst}: {down}.": "{crop} प्राय: {best} मा सबैभन्दा महँगो बिक्छ: वर्षको औसतभन्दा {up}, {years} मध्ये {n} वर्ष औसतभन्दा माथि। {worst} मा सबैभन्दा सस्तो हुन्छ: {down}।",
+  "{change}, above average in {n} of {years} years": "{change}, {years} मध्ये {n} वर्ष औसतभन्दा माथि",
+  "For this crop the months differ too much from year to year to count on.": "यो बालीमा महिनाको भाउ वर्षैपिच्छे धेरै फरक हुन्छ, त्यसैले भर पर्न मिल्दैन।",
+  "What was usual at Kalimati from {from} to {to}, not a forecast. A month is often dear because little grows then, so check that your crop can grow at that time.": "यो सन् {from} देखि {to} सम्म कालीमाटीमा प्राय: भएको भाउ हो, भविष्यवाणी होइन। धेरैजसो महिना कम उत्पादन हुने भएर महँगो हुन्छ, त्यसैले त्यो बेला तपाईंको बाली हुन्छ कि हुँदैन हेर्नुहोस्।",
+  ", {n}% of Kalimati prices moved to the selling month": ", बेच्ने महिनाअनुसार मिलाएको कालीमाटी भाउको {n}%",
+  "In the selling month": "बेच्ने महिनाको",
+  "Today's prices, moved by how much dearer or cheaper the selling month usually is. Only for crops where this came nearer to the real price in past years. Prices still differ a lot from year to year, so also test a lower price with the slider above.": "आजको भाउ, बेच्ने महिना प्राय: कति महँगो वा सस्तो हुन्छ त्यसअनुसार मिलाइएको। विगतका वर्षमा यसो गर्दा साँचो भाउको नजिक पुगेका बालीमा मात्र। भाउ वर्षैपिच्छे धेरै फरक हुन्छ, त्यसैले माथिको स्लाइडरले कम भाउ पनि जाँच्नुहोस्।",
+  "in {month} about {price}": "{month} मा करिब {price}",
+  "not moved": "मिलाइएको छैन",
 } as const;
 
 export type Key = keyof typeof ne;

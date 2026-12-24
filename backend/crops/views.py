@@ -11,6 +11,7 @@ from farms.models import Farm
 
 from .market import HISTORY_DAYS, farm_market
 from .models import Crop, MarketPrice, TaskTemplate
+from .seasons import price_seasons
 from .serializers import CropSerializer, MarketPriceSerializer, TaskTemplateSerializer
 
 
@@ -41,6 +42,12 @@ class MarketPriceViewSet(viewsets.ModelViewSet):
         if self.action == "list":  # years of loaded history would be tens of thousands of rows
             qs = qs.filter(date__gte=timezone.localdate() - dt.timedelta(days=HISTORY_DAYS))
         return qs
+
+
+@api_view(["GET"])
+def price_seasons_view(request):
+    """Months in which each crop usually sells for more. Market prices only, the same for everyone."""
+    return Response(price_seasons())
 
 
 @api_view(["GET"])

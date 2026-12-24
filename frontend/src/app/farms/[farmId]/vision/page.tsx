@@ -323,7 +323,7 @@ export default function VisionPage() {
             <Button className="w-full" icon="vision" disabled={!file || busy} onClick={check}>
               {busy ? tr("Checking…") : tr("Check photo")}
             </Button>
-            <UsageLeft org={farm.organization} kind="leaf_photos" refresh={result?.id} />
+            {error == null && <UsageLeft org={farm.organization} kind="leaf_photos" refresh={result?.id} />}
           </div>
         </Card>
 

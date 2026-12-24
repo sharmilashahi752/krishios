@@ -302,3 +302,20 @@ def test_every_limit_of_every_plan_from_the_first_to_the_last(crops, code):  # n
     KnowledgeDocument.objects.create(organization_id=org, title="last")
     with pytest.raises(services.LimitReached), transaction.atomic():
         services.check_room(org, "max_documents")
+
+
+def test_admin_finds_businesses_by_name_and_by_when_the_plan_ends(crops, admin, monkeypatch):  # noqa: F811
+    from billing import views
+
+    today, grower = timezone.localdate(), PlanTier.objects.get(code="grower")
+    for name, source, days in (("Asha", "paid", 3), ("Bina", "trial", 14), ("Chet", "paid", 15), ("Dev", "trial", -1), ("Old", "paid", -90), ("Free", None, 0)):
+        o = Organization.objects.create(name=f"{name} Farm")
+        if source:
+            Subscription.objects.create(organization=o, tier=grower, source=source, ends_on=today + dt.timedelta(days=days))
+    names = lambda query: [b["name"].split()[0] for b in admin.get(f"/api/admin/billing/?{query}").data["businesses"]]  # noqa: E731
+    assert names("show=ending") == ["Asha", "Bina"] and names("show=ended") == ["Dev"]
+    assert names("show=trial") == ["Bina"] and names("show=paid") == ["Chet", "Asha"]
+    assert names("q=bin") == ["Bina"] and names("q=bin&show=paid") == [] and len(names("")) == 6
+    monkeypatch.setattr(views, "SHOWN", 2)
+    d = admin.get("/api/admin/billing/").data
+    assert len(d["businesses"]) == 2 and d["found"] == 6  # the page says that there are more
