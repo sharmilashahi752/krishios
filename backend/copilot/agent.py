@@ -267,7 +267,8 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
                     lines.append("**Dearest months at Kalimati in past years, against the average of the year**")
                     for x in r["crops"]:
                         top = [m for m in x["months_dearest_first"][:3] if m["percent_against_year_average"] > 0]
-                        lines.append(f"- {x['crop']} ({x['years']}): " + ", ".join(f"{m['month']} +{m['percent_against_year_average']}%" for m in top))
+                        lines.append(f"- {x['crop']} ({x['years']}): " + ", ".join(f"{m['month']} +{m['percent_against_year_average']}%" for m in top)
+                                     + ("" if x["can_be_relied_on"].startswith("yes") else ". The months differ too much from year to year to count on."))
                     lines.append(r["note"])
             elif tool == "disease_checks":
                 r = tools.run(tool, {})

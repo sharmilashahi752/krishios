@@ -182,7 +182,8 @@ class FarmTools:
             months = [{"month": calendar.month_name[m["month"]], "percent_against_year_average": round(m["level"] * 100 - 100),
                        "years_above_average": f"{m['above']} of {m['years']}"} for m in r["months"]]
             months.sort(key=lambda m: -m["percent_against_year_average"])
-            out.append({"crop": r["name"], "years": f"{r['from']} to {r['to']}", "months_dearest_first": months})
+            out.append({"crop": r["name"], "years": f"{r['from']} to {r['to']}", "months_dearest_first": months,
+                        "can_be_relied_on": "yes, as a rough guide" if r["helps"] else "NO: in a test on past years this pattern did not foretell the price. Say so first, and do not answer yes or no."})
         return {"market": "Kalimati (wholesale)", "crops": out,
                 "note": "What was usual in past years at Kalimati, not a forecast. A dear month is often dear because little grows then, "
                         "so check that the crop can grow at that time."}

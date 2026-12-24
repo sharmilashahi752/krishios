@@ -217,7 +217,7 @@ def test_history_without_column_names_and_with_the_month_first(crops, tmp_path):
     assert c.get("/api/market-prices/").data == []
 
 
-def test_price_seasons_find_the_dear_months_and_prove_themselves(farm_setup, tmp_path):  # noqa: F811
+def test_price_seasons_find_the_dear_months_and_prove_themselves(farm_setup, tmp_path, monkeypatch):  # noqa: F811
     from crops import seasons
 
     client, farm = farm_setup["owner"], farm_setup["farm"]
@@ -241,3 +241,7 @@ def test_price_seasons_find_the_dear_months_and_prove_themselves(farm_setup, tmp
     client.post(f"/api/conversations/{conv['id']}/ask/", {"message": "Which months are best to sell cabbage?"}, format="json")
     text = Conversation.objects.get(id=conv["id"]).messages.order_by("-id").first().content
     assert "Cabbage (201" in text and "+" in text and "Tomato" not in text and "January" not in text
+    assert "too much from year to year" not in text
+    monkeypatch.setattr(seasons, "price_seasons", lambda: [{**cabbage, "helps": False}])
+    client.post(f"/api/conversations/{conv['id']}/ask/", {"message": "Which months are best to sell cabbage?"}, format="json")
+    assert "too much from year to year" in Conversation.objects.get(id=conv["id"]).messages.order_by("-id").first().content
