@@ -38,9 +38,11 @@ class CropSerializer(serializers.ModelSerializer):
 
     def get_latest_market_price(self, obj):
         """The newest day's average over the varieties, see market.headline."""
-        rows = list(obj.market_prices.all())  # prefetched, newest first
-        rows = [p for p in rows if (p.date, p.market) == (rows[0].date, rows[0].market)]
-        return {"date": rows[0].date, "market": rows[0].market, "avg_npr_per_kg": headline(rows)} if rows else None
+        newest = obj.market_prices.first()  # not prefetched: a loaded history has thousands per crop
+        if newest is None:
+            return None
+        rows = list(obj.market_prices.filter(date=newest.date, market=newest.market))
+        return {"date": newest.date, "market": newest.market, "avg_npr_per_kg": headline(rows)}
 
     def validate_seasons(self, value):
         allowed = set(Crop.Season.values)

@@ -15,9 +15,20 @@ def number(text):
     return float(m[0]) if m else 0.0
 
 
+COLUMNS = ["commodity", "date", "unit", "minimum", "maximum", "average"]
+
+
+def day(text):
+    """2021-01-31, or 1/31/2021 with the month first, as in Open Data Nepal's file from May 2021."""
+    text = (text or "").strip()
+    if "/" in text:
+        return dt.datetime.strptime(text, "%m/%d/%Y").date()
+    return dt.date.fromisoformat(text[:10])
+
+
 class Command(BaseCommand):
-    help = ("Load older Kalimati prices from a CSV with the columns Commodity, Date (2020-01-31), Unit, Minimum, "
-            "Maximum and, if there is one, Average. Prices already saved are not changed.")
+    help = ("Load older Kalimati prices from a CSV with the columns Commodity, Date (2020-01-31 or 1/31/2020), "
+            "Unit, Minimum, Maximum and, if there is one, Average. A file without column names must have them in this order. Prices already saved are not changed.")
 
     def add_arguments(self, parser):
         parser.add_argument("file", nargs="?")
@@ -38,8 +49,11 @@ class Command(BaseCommand):
         matchers, rows, left_out = crop_matchers(), [], 0
         try:
             with open(file, encoding="utf-8-sig", newline="") as f:
-                reader = csv.DictReader(f)
-                reader.fieldnames = [(n or "").strip().casefold() for n in reader.fieldnames or []]
+                first = [(n or "").strip().casefold() for n in next(csv.reader(f), [])]
+                named = "commodity" in first or len(first) != len(COLUMNS)
+                if not named:
+                    f.seek(0)
+                reader = csv.DictReader(f, fieldnames=first if named else COLUMNS)
                 missing = {"commodity", "date", "unit", "minimum", "maximum"} - set(reader.fieldnames)
                 if missing:
                     raise CommandError(f"The file has no column {', '.join(sorted(missing))}.")
@@ -49,7 +63,7 @@ class Command(BaseCommand):
                     if crop is None or (r["unit"] or "").strip().casefold() != "kg":
                         continue
                     try:
-                        date = dt.date.fromisoformat((r["date"] or "").strip()[:10])
+                        date = day(r["date"])
                     except ValueError:
                         left_out += 1
                         continue

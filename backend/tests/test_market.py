@@ -2,9 +2,11 @@
 import datetime as dt
 
 import pytest
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.management import CommandError, call_command
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from copilot.models import Conversation
 from crops import market
@@ -198,3 +200,18 @@ def test_a_crop_without_history_gets_the_same_seasons_as_before():
     p = np.clip(1 + rng.normal(0, 0.2 * np.sqrt(0.5), (4000, 1)) + rng.normal(0, 0.2 * np.sqrt(0.5), (4000, 1)), 0.05, None)
     y, c = np.clip(1 + rng.normal(0, 0.15, (4000, 1)), 0, None), np.clip(1 + rng.normal(0, 0.08, (4000, 1)), 0.3, None)
     assert risk_summary(crop, [1])["expected_profit"] == pytest.approx(float((600000 * p * y - 300000 * c).mean()))
+
+
+def test_history_without_column_names_and_with_the_month_first(crops, tmp_path):  # noqa: F811
+    from django.core.management import call_command
+
+    f = tmp_path / "later.csv"
+    f.write_text("Tomato Small(Local),1/5/2021,Kg,30,35,32.5\nTomato Small(Local),12/31/2021,Kg,40,50,45\n"
+                 "Tomato Small(Local),2023-09-28,KG,Rs 70.00,Rs 80.00,Rs 75.00\nTomato Small(Local),31/12/2021,Kg,1,1,1\n", encoding="utf-8")
+    call_command("load_price_history", str(f))
+    assert [(str(p.date), p.avg_npr_per_kg) for p in MarketPrice.objects.order_by("date")] == [
+        ("2021-01-05", 32.5), ("2021-12-31", 45), ("2023-09-28", 75)]
+    # The plain list stays short however much history is loaded.
+    c = APIClient()
+    c.force_authenticate(User.objects.create_user("reader"))
+    assert c.get("/api/market-prices/").data == []
