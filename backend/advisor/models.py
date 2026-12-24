@@ -27,6 +27,17 @@ class Notification(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "key"], name="notify_once")]
 
 
+class PushDevice(models.Model):
+    """A phone or computer that shows alerts while KrishiOS is closed (push.py)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_devices")
+    endpoint = models.URLField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=100)
+    auth = models.CharField(max_length=40)
+    lang = models.CharField(max_length=2, default="en")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Brief(models.Model):
     """The plan for the day that the AI wrote. One per farm, day, language and audience:
     owners and managers share one with money in it, workers share one without."""

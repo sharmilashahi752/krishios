@@ -4,16 +4,20 @@ from django.core.cache import cache
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
 
+from . import push
 from .models import Notification
 
 
 def notify(users, code, *, key, params=None, level="blue", link="", organization=None, farm=None, editors_only=False):
     """Put a message in each person's bell. The same key is never sent to a person twice."""
+    old = set(Notification.objects.filter(user__in=users, key=key[:160]).values_list("user_id", flat=True))
+    users = [u for u in users if u.id not in old]
     params = json.loads(json.dumps(params or {}, cls=DjangoJSONEncoder))
     Notification.objects.bulk_create([
         Notification(user=u, code=code, key=key[:160], params=params, level=level, link=link, farm=farm,
                      organization=organization or (farm.organization if farm else None), editors_only=editors_only)
         for u in users], ignore_conflicts=True)
+    push.tell(users, code, level, link, farm)
 
 
 BELL_LEVELS = {"red", "amber", "green"}

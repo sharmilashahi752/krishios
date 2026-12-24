@@ -102,3 +102,36 @@ self.addEventListener("message", (e) => {
     ).then(async () => (self.registration.active?.scriptURL === location.href ? removeOld() : undefined)),
   );
 });
+
+// Alerts while KrishiOS is closed (backend/advisor/push.py). Several about one farm become one, with a count.
+self.addEventListener("push", (e) => {
+  if (!e.data) return;
+  const m = e.data.json();
+  e.waitUntil(
+    (async () => {
+      const [old] = await self.registration.getNotifications({ tag: m.group });
+      const n = (old?.data.n ?? 0) + 1;
+      await self.registration.showNotification(old?.title ?? m.title, {
+        body: n > 1 ? `${m.body} · +${n - 1}` : m.body,
+        tag: m.group,
+        renotify: !!old && Date.now() - old.timestamp > 600_000, // one sound for a group, not one each
+        icon: "/icon-192.png",
+        data: { n, link: n > 1 ? m.home : m.link },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data.link, location.origin);
+  if (url.origin !== location.origin) return;
+  e.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: "window" });
+      if (!open) return self.clients.openWindow(url.href);
+      await open.focus();
+      return open.navigate(url.href);
+    })(),
+  );
+});

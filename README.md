@@ -63,6 +63,12 @@ Gemini to put them in order, using only those facts and cited guides (`brief.py`
 new alerts, new tasks and plan messages. `python manage.py send_alerts` creates the alerts;
 run it daily.
 
+**Alerts while KrishiOS is closed.** Under My account a person can switch on alerts for the phone or computer
+in use (Web Push, `backend/advisor/push.py`). It is free and needs no account. The text is encrypted for that
+device and shows on its lock screen, so it says only what kind of thing needs attention and on which farm:
+no amounts, names or crops. Phones need the https address of the online site; an iPhone also needs KrishiOS on
+its home screen. Set `PUSH_CONTACT` online, because Apple asks for a contact.
+
 **Staying signed in.** The website keeps a 15-minute access key in memory only. The 7-day refresh key is in
 an HttpOnly, SameSite=Strict cookie (Secure when online) that scripts on the page cannot read
 (`backend/accounts/session.py`). Signing out cancels the refresh key on the server; an access key already
@@ -308,7 +314,7 @@ cd backend
 pytest
 ```
 
-237 tests: the optimizer against hand-solved problems and 20 random problems;
+244 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -331,7 +337,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 38 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 39 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

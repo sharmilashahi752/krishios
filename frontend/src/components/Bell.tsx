@@ -9,6 +9,7 @@ import { api, post } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
 import { tr } from "@/lib/i18n";
+import { pushState } from "@/lib/push";
 import { signalText, type Level } from "@/lib/signals";
 
 interface Note {
@@ -32,6 +33,7 @@ export function Bell() {
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<Note[] | null>(null);
+  const [canPush, setCanPush] = useState(false);
   const signedIn = !!user;
   const unread = data?.filter((n) => !n.read_at).length ?? 0;
 
@@ -48,6 +50,7 @@ export function Bell() {
 
   useEffect(() => {
     if (!open) return;
+    void pushState().then((s) => setCanPush(s === "off"));
     const close = (e: MouseEvent | KeyboardEvent) => {
       if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -108,6 +111,11 @@ export function Bell() {
               </li>
             ))}
           </ul>
+          {canPush && (
+            <button onClick={() => { setOpen(false); router.push("/account#alerts"); }} className="w-full border-t border-line px-4 py-3 text-left text-[0.8125rem] font-medium text-brand-600 hover:text-brand-700">
+              {tr("Get alerts when KrishiOS is closed")}
+            </button>
+          )}
         </div>
       )}
     </div>

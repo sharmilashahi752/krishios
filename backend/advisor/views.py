@@ -15,8 +15,8 @@ from config.exceptions import AIUnavailable
 from config.throttles import AIThrottle
 from farms.models import Farm
 
-from . import brief, signals
-from .models import Brief, Notification
+from . import brief, push, signals
+from .models import Brief, Notification, PushDevice
 from .notify import sync
 
 log = logging.getLogger(__name__)
@@ -106,3 +106,44 @@ class NotificationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
             rows = rows.filter(id=one if str(one).isdecimal() else 0)
         Notification.objects.filter(id__in=list(rows.values_list("id", flat=True))).update(read_at=timezone.now())
         return Response({"unread": self.get_queryset().filter(read_at__isnull=True).count()})
+
+
+MAX_DEVICES = 10  # of one person; the oldest goes first
+
+
+class PushDeviceSerializer(serializers.Serializer):
+    endpoint = serializers.URLField(max_length=1000)
+    p256dh = serializers.CharField(max_length=100)
+    auth = serializers.CharField(max_length=40)
+    lang = serializers.CharField(required=False)
+    hello = serializers.BooleanField(default=False)
+
+    def validate(self, v):
+        try:
+            push.encrypt(b"", v["p256dh"], v["auth"])
+            ok = push.allowed(v["endpoint"])
+        except ValueError:
+            ok = False
+        if not ok:
+            raise ValidationError({"detail": "This browser's alerts are not supported."})
+        return v
+
+
+@api_view(["GET", "POST", "DELETE"])
+def push_device(request):
+    """The device this browser runs on: the key to sign up with, sign up, stop."""
+    if request.method == "GET":
+        return Response({"key": push.public_key()})
+    if request.method == "DELETE":
+        PushDevice.objects.filter(user=request.user, endpoint=str(request.data.get("endpoint", ""))).delete()
+        return Response(status=204)
+    s = PushDeviceSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    v = s.validated_data
+    # A shared phone belongs to whoever is signed in on it now.
+    d, _ = PushDevice.objects.update_or_create(endpoint=v["endpoint"], defaults={
+        "user": request.user, "p256dh": v["p256dh"], "auth": v["auth"], "lang": _lang(v.get("lang"))})
+    keep = PushDevice.objects.filter(user=request.user).order_by("-id").values_list("id", flat=True)[:MAX_DEVICES]
+    PushDevice.objects.filter(user=request.user).exclude(id__in=list(keep)).delete()
+    sent = push.send(d, push.message(d, "hello")) if v["hello"] else None
+    return Response({"sent": sent})

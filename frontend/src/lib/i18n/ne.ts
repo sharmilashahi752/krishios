@@ -1350,6 +1350,19 @@ export const ne = {
   "about {date}": "करिब {date}",
   "{change} against the year": "वर्षको औसतभन्दा {change}",
   "Counted with {n} days from start to last harvest. Yield and cost also differ by season, so compare whole plans in the crop planner.": "सुरुदेखि अन्तिम फसलसम्म {n} दिन मानेर गनिएको। उत्पादन र लागत पनि सिजनअनुसार फरक हुन्छ, त्यसैले बाली योजनाकारमा पूरै योजना दाँज्नुहोस्।",
+  "Alerts on this device": "यो यन्त्रमा सूचना",
+  "Hear about disease weather, cold nights, late work and new tasks even when KrishiOS is closed. The lock screen shows only a short text, without amounts or names.": "KrishiOS बन्द हुँदा पनि रोग लाग्ने मौसम, चिसो रात, ढिला भएको काम र नयाँ कामको सूचना पाउनुहोस्। लक स्क्रिनमा रकम वा नाम बिनाको छोटो वाक्य मात्र देखिन्छ।",
+  "Alerts are blocked for KrishiOS in this browser. Allow notifications for this site in the browser's settings, then open this page again.": "यो ब्राउजरमा KrishiOS को सूचना रोकिएको छ। ब्राउजरको सेटिङमा यो साइटलाई सूचना दिन अनुमति दिनुहोस्, अनि यो पृष्ठ फेरि खोल्नुहोस्।",
+  "On an iPhone or iPad, first add KrishiOS to the home screen (Share, then Add to Home Screen) and open it from there.": "iPhone वा iPad मा पहिले KrishiOS लाई होम स्क्रिनमा राख्नुहोस् (Share, अनि Add to Home Screen) र त्यहीँबाट खोल्नुहोस्।",
+  "This browser cannot show alerts while KrishiOS is closed. Try Chrome or Edge. The bell at the top still shows everything.": "यो ब्राउजरले KrishiOS बन्द हुँदा सूचना देखाउन सक्दैन। Chrome वा Edge चलाउनुहोस्। माथिको घण्टीमा भने सबै सूचना देखिन्छ।",
+  "Alerts are on. A first one is on its way to this device.": "सूचना खुल्यो। पहिलो सूचना यो यन्त्रमा आउँदै छ।",
+  "Alerts are on, but the first one could not be sent now.": "सूचना खुल्यो, तर पहिलो सूचना अहिले पठाउन सकिएन।",
+  "Alerts could not be switched on. Check your internet and try again.": "सूचना खोल्न सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",
+  "Please wait…": "कृपया पर्खनुहोस्…",
+  "Switch alerts off": "सूचना बन्द गर्नुहोस्",
+  "Switch alerts on": "सूचना खोल्नुहोस्",
+  "Get alerts when KrishiOS is closed": "KrishiOS बन्द हुँदा पनि सूचना पाउनुहोस्",
+  "Alerts on your device, only if you switch them on: they pass through the push service of your browser (Google, Mozilla, Microsoft or Apple). The text is encrypted for your device, so they cannot read it.": "तपाईंको यन्त्रमा सूचना, तपाईंले खोल्नुभयो भने मात्र: सूचना ब्राउजरको सेवा (Google, Mozilla, Microsoft वा Apple) हुँदै जान्छ। वाक्य तपाईंको यन्त्रका लागि मात्र गोप्य बनाइन्छ, त्यसैले उनीहरूले पढ्न सक्दैनन्।",
 } as const;
 
 export type Key = keyof typeof ne;

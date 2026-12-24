@@ -16,6 +16,7 @@ x-backend: &backend
     POSTGRES_HOST: db
     REDIS_URL: redis://redis:6379/0
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    PUSH_CONTACT: ${PUSH_CONTACT:-}
     WEATHER_API_URL: ${WEATHER_API_URL:-https://api.open-meteo.com/v1/forecast}
   volumes:
     - media:/app/media

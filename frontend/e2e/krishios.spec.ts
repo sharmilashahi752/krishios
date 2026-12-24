@@ -770,3 +770,47 @@ test("a new version removes the files of the old one", async ({ page }) => {
   test.skip(!(await over()), "the debugger held the new version back");
   await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(["krishios-pages-next"]);
 });
+
+test("alerts on this device: switch on, one arrives, switch off", async ({ page, context }) => {
+  await context.grantPermissions(["notifications"]);
+  await login(page, "sita");
+  await page.goto("/account");
+  // A test browser has no push service, so the address is made up and the server's answer too.
+  let told: Record<string, unknown> | null = null;
+  await page.route("**/api/push/", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    told = route.request().postDataJSON();
+    await route.fulfill({ json: { sent: true }, headers: { "access-control-allow-origin": new URL(page.url()).origin, "access-control-allow-credentials": "true" } });
+  });
+  await page.evaluate(() => {
+    let sub: object | null = null;
+    PushManager.prototype.getSubscription = async () => sub as PushSubscription | null;
+    PushManager.prototype.subscribe = async (o) => {
+      if ((o!.applicationServerKey as Uint8Array).length !== 65) throw new Error("bad key");
+      const endpoint = "https://fcm.googleapis.com/fcm/send/test";
+      return (sub = { endpoint, toJSON: () => ({ endpoint, keys: { p256dh: "p", auth: "a" } }), unsubscribe: async () => !(sub = null) }) as unknown as PushSubscription;
+    };
+  });
+  await page.getByRole("button", { name: "Switch alerts on" }).click();
+  await expect(page.getByText("Alerts are on. A first one is on its way to this device.")).toBeVisible();
+  expect(told).toMatchObject({ endpoint: "https://fcm.googleapis.com/fcm/send/test", p256dh: "p", auth: "a", lang: "en", hello: true });
+
+  // What the service worker does with a message, given to it by the browser's own test tool.
+  const cdp = await context.newCDPSession(page);
+  const ready = new Promise<string>((done) =>
+    cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => e.registrations[0] && done(e.registrations[0].registrationId)),
+  );
+  await cdp.send("ServiceWorker.enable");
+  const registrationId = await ready;
+  const push = (title: string, link: string) =>
+    cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId, data: JSON.stringify({ title, body: "Kohalpur farm", link, group: "farm-1", home: "/farms/1" }) });
+  const shown = () =>
+    page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => [n.title, n.body, n.data.link]));
+  await push("Heavy rain is coming", "/farms/1/weather");
+  await expect.poll(shown).toEqual([["Heavy rain is coming", "Kohalpur farm", "/farms/1/weather"]]);
+  await push("A loan is due soon", "/farms/1/finance");
+  await expect.poll(shown).toEqual([["Heavy rain is coming", "Kohalpur farm · +1", "/farms/1"]]);
+
+  await page.getByRole("button", { name: "Switch alerts off" }).click();
+  await expect(page.getByRole("button", { name: "Switch alerts on" })).toBeVisible();
+});

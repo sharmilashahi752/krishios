@@ -186,6 +186,9 @@ MARKET_PRICE_URL = os.environ.get("MARKET_PRICE_URL", "https://kalimatimarket.go
 # Show saved prices and forecasts at once and fetch new ones meanwhile. The tests wait instead.
 FETCH_IN_BACKGROUND = True
 
+# Alerts on phones (advisor/push.py). Apple asks for a contact: "mailto:..." or the https address of the site.
+PUSH_CONTACT = os.environ.get("PUSH_CONTACT", "")
+
 # --- Krishi Vision (PyTorch disease model) ----------------------------------
 VISION_MODEL_DIR = BASE_DIR / "ml_models"
 VISION_CONFIDENCE_THRESHOLD = float(os.environ.get("VISION_CONFIDENCE_THRESHOLD", "0.70"))

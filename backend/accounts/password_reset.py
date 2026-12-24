@@ -51,3 +51,4 @@ def set_password(user, password):
     user.save(update_fields=["password"])
     FirstPassword.objects.filter(user=user).delete()
     ResetCode.objects.filter(user=user).delete()
+    user.push_devices.all().delete()  # the device in use signs up again by itself

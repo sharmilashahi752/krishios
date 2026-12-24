@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useAuth } from "@/lib/auth";
+import { keepPush } from "@/lib/push";
 import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
 import { td, tr, type Key } from "@/lib/i18n";
@@ -190,6 +191,9 @@ function FarmSwitcher({ farm, onNavigate }: { farm: Farm; onNavigate?: () => voi
 function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; collapsed: boolean; setCollapsed: (v: boolean) => void; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  useEffect(() => {
+    if (user) void keepPush(user.id);
+  }, [user]);
   const base = farm ? `/farms/${farm.id}` : "";
   const name = user ? user.first_name || user.username : "";
   // Outside a farm there is one role to show only if it is the same in every business.

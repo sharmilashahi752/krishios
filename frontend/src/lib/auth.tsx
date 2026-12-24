@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { stopOnSignOut } from "./push";
 import { api, finishSignOut, isSignedIn, onOtherTab, signedIn, signOut } from "./api";
 import { tr } from "./i18n";
 import { setOwner, waitingCount } from "./offline";
@@ -79,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     const n = waitingCount();
     if (n && !confirm(tr("{n} records are not sent yet. They stay on this phone until you sign in here again. Sign out?", { n }))) return;
+    await stopOnSignOut();
     await signOut();
     setUser(null);
     location.href = "/login";
