@@ -195,29 +195,32 @@ def approve_plan(plan: Plan, user, field_for_crop: dict | None = None):
     return cycles
 
 
-def rotation_plan(farm, *, use_own=False, seasons_ahead, rest, budget_npr, labour_days=None, max_share=1.0, user=None):
+def rotation_plan(farm, *, use_own=False, use_months=False, seasons_ahead, rest, budget_npr, labour_days=None, max_share=1.0, user=None):
     """Several seasons planned together. With a user the seasons are also saved as draft plans."""
     from analytics.services import own_figures
+    from crops.seasons import price_seasons
 
+    level = {s["crop"]: {m["month"]: m["level"] for m in s["months"]} for s in price_seasons() if s["helps"]} if use_months else {}
     own = {o["crop"]: o for o in own_figures(farm)} if use_own else {}
 
     def figure(crop, name, reference):
         return own.get(crop.id, {}).get(name, {}).get("use", reference)
 
     rows = [{"crop": c, "price": figure(c, "price", c.expected_price_npr_per_kg),
-             "yield": figure(c, "yield", c.expected_yield_kg_per_ha), "cost": figure(c, "cost", c.cost_npr_per_ha)}
+             "yield": figure(c, "yield", c.expected_yield_kg_per_ha), "cost": figure(c, "cost", c.cost_npr_per_ha),
+             "level": level.get(c.id, {})}
             for c in Crop.objects.filter(active=True)]
     out, drafts = rotation.plan(farm, rows, timezone.localdate(), seasons_ahead=seasons_ahead, rest=rest,
                                 budget=budget_npr, labour=labour_days, max_share=max_share)
     if out is None or user is None:
         return out, []
     land = sum(f.area_ha for f in farm.fields.all())
-    chosen = [{"crop": r["crop"], "price_npr_per_kg": r["price"], "yield_kg_per_ha": r["yield"], "cost_npr_per_ha": r["cost"]} for r in rows]
     plans = []
     with transaction.atomic():
         for index, areas in drafts:
             season, start = rotation.SEASONS[index % 3], rotation.season_start(index)
-            items = build_inputs(farm, season, chosen)
+            items = build_inputs(farm, season, [{"crop": r["crop"], "price_npr_per_kg": round(rotation.price_in(r, index), 2), "yield_kg_per_ha": r["yield"],
+                                                 "cost_npr_per_ha": r["cost"]} for r in rows])
             result = rotation.as_result(items, {c: sum(ha for _, ha in w) for c, w in areas.items()}, land=land, budget=budget_npr, labour=labour_days)
             header = dict(name=f"{season.title()} plan {start:%Y-%m-%d}", season=season, start_date=start, land_ha=land,
                           budget_npr=budget_npr, labour_days=labour_days, max_share=max_share, risk_goal="profit")

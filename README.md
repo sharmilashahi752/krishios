@@ -43,7 +43,8 @@ Copilot show it. The planner can move today's Kalimati price to the month of the
 crops where that would have been nearer the truth: each past year is guessed from the years before it. Over
 2 to 4 months the typical error was 32% with today's price and 14% moved for potato, 55% and 37% for cabbage,
 41% and 30% for cauliflower, 34% and 30% for tomato. For cucumber it was worse (31% and 38%), so its price is
-not moved.
+not moved. The crop rotation planner can do the same for every season; there it is off until the farmer picks it,
+because it takes the crop's price as the average of the year, and a price typed for one season already has the season in it.
 
 **Market prices.** Daily Kalimati wholesale prices for the planned crops, by variety,
 next to the farm's own break-even and last sale price (owners and managers only). The
@@ -307,7 +308,7 @@ cd backend
 pytest
 ```
 
-234 tests: the optimizer against hand-solved problems and 20 random problems;
+235 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics

@@ -4,7 +4,7 @@ A mixed-integer linear programme. For field f, season s, crop i of family g:
 
     x_f,s,i >= 0   hectares           y_f,s,g in {0, 1}   family g grows on field f in season s
 
-    maximize   sum (p_i*y_i - c_i) * x_f,s,i
+    maximize   sum (p_s,i*y_i - c_i) * x_f,s,i
     subject to sum_{i in g} x_f,s,i <= area_f * y_f,s,g     (a field grows one family per season)
                sum_g y_f,s,g <= 1
                y_f,s,g + y_f,t,g <= 1     for 0 < t - s <= rest       (rotation)
@@ -60,12 +60,19 @@ def cycle_season(c: CropCycle) -> int:
     return season_index(c.start_date + (end - c.start_date) / 2)
 
 
+def price_in(row, index: int) -> float:
+    """The price of a crop planted in this season. row["level"] says how dear each month is
+    against the average of the year; without it the price is the same in every season."""
+    sold = season_start(index) + dt.timedelta(days=row["crop"].duration_days)
+    return row["price"] * row.get("level", {}).get(sold.month, 1.0)
+
+
 def family(crop) -> str:
     return crop.family or f"crop {crop.id}"  # an unknown family is only kept apart from itself
 
 
 def solve(fields, crops, seasons, history, busy, *, budget, labour=None, max_share=1.0, rest=2):
-    """fields: [(id, area, irrigated)]; crops: [dict(id, family, net, cost, labour, seasons, irrigation)];
+    """fields: [(id, area, irrigated)]; crops: [dict(id, family, net {season: Rs/ha}, cost, labour, seasons, irrigation)];
     seasons: season indexes in order; history: {field: [(season, family)]}; busy: {(field, season)}.
 
     Returns (x, proven) with x = {(field, season, crop): ha}, or (None, False)."""
@@ -114,8 +121,8 @@ def solve(fields, crops, seasons, history, busy, *, budget, labour=None, max_sha
                 at_most([(xi[f, s, i], 1) for f, _, _ in fields], max_share * land)
 
     gain = np.zeros(n)
-    for (_, _, i), k in xi.items():
-        gain[k] = -crops[i]["net"]
+    for (_, s, i), k in xi.items():
+        gain[k] = -crops[i]["net"][s]
     res = milp(gain, constraints=LinearConstraint(np.array(rows), -np.inf, np.array(limit)), bounds=Bounds(np.zeros(n), upper),
                integrality=np.r_[np.zeros(len(xs)), np.ones(len(ys))], options={"time_limit": TIME_LIMIT_S, "mip_rel_gap": GAP})
     if res.x is None:
@@ -148,12 +155,12 @@ def check(x, fields, crops, seasons, history, *, budget, labour, max_share, rest
 
 
 def plan(farm, crop_rows, today, *, seasons_ahead=3, rest=2, budget, labour=None, max_share=1.0):
-    """crop_rows: [dict(crop, price, yield, cost)]. Returns (answer for the screen, drafts to save)."""
+    """crop_rows: [dict(crop, price, yield, cost, level)], see price_in. Returns (answer for the screen, drafts to save)."""
     fields = [f for f in farm.fields.all() if f.area_ha > 0]
     first = next_season(today)
     seasons = list(range(first, first + seasons_ahead))
     crops = [{"id": r["crop"].id, "name": r["crop"].name, "family": family(r["crop"]), "seasons": r["crop"].seasons or [],
-              "net": r["price"] * r["yield"] - r["cost"], "cost": r["cost"], "labour": r["crop"].labour_days_per_ha,
+              "net": {s: price_in(r, s) * r["yield"] - r["cost"] for s in seasons}, "cost": r["cost"], "labour": r["crop"].labour_days_per_ha,
               "irrigation": r["crop"].needs_irrigation} for r in crop_rows]
     history, busy, last = defaultdict(list), set(), {}
     no_field = 0
@@ -177,7 +184,7 @@ def plan(farm, crop_rows, today, *, seasons_ahead=3, rest=2, budget, labour=None
     free, _ = solve(shape, crops, seasons, {}, busy, rest=0, **limits) if fields and crops else ({}, True)
 
     def total(answer, key, s=None):
-        return sum(crops[i][key] * v for (_, t, i), v in answer.items() if s is None or t == s)
+        return sum((crops[i][key][t] if key == "net" else crops[i][key]) * v for (_, t, i), v in answer.items() if s is None or t == s)
 
     out = {
         "seasons": [{"season": SEASONS[s % 3], "start_date": season_start(s), "expected_profit": total(x, "net", s),
@@ -186,7 +193,7 @@ def plan(farm, crop_rows, today, *, seasons_ahead=3, rest=2, budget, labour=None
         "fields": [{"id": f.id, "name": f.name, "area_ha": f.area_ha, "irrigated": f.irrigated, "last_crop": last.get(f.id),
                     "seasons": [{"busy": (f.id, s) in busy,
                                  "crops": [{"crop": crops[i]["id"], "crop_name": crops[i]["name"], "area_ha": v,
-                                            "expected_profit": crops[i]["net"] * v}
+                                            "expected_profit": crops[i]["net"][s] * v}
                                            for (g, t, i), v in sorted(x.items()) if (g, t) == (f.id, s)]} for s in seasons]}
                    for f in fields],
         "expected_profit": total(x, "net"),

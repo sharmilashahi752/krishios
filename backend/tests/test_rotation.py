@@ -83,7 +83,7 @@ def test_the_history_of_a_field_counts(farm_setup, farm):  # noqa: F811
 
 def test_it_finds_the_same_best_as_trying_every_choice(farm):
     """One season-crop choice per field, plenty of money: the best can be found by hand."""
-    crops_ = [{"id": n, "family": f, "net": net, "cost": 1, "labour": 0, "seasons": list(rotation.SEASONS), "irrigation": False}
+    crops_ = [{"id": n, "family": f, "net": {s: net * (3 if n == 3 and s == 4 else 1) for s in (3, 4, 5)}, "cost": 1, "labour": 0, "seasons": list(rotation.SEASONS), "irrigation": False}
               for n, (f, net) in enumerate([("a", 9.0), ("a", 7.0), ("b", 5.0), ("c", 2.0)])]
     fields, seasons = [(1, 0.5, True), (2, 0.3, True)], [3, 4, 5]
     history = {1: [(2, "a")], 2: [(1, "b")]}
@@ -93,10 +93,10 @@ def test_it_finds_the_same_best_as_trying_every_choice(farm):
         def ok(row):
             fam = [crops_[c]["family"] for c in row]
             return len(set(fam)) == 3 and not any(fam[n] == g and s - t <= 2 for n, s in enumerate(seasons) for t, g in history[f])
-        best += area * max(sum(crops_[c]["net"] for c in row) for row in itertools.product(range(4), repeat=3) if ok(row)) \
+        best += area * max(sum(crops_[c]["net"][s] for s, c in zip(seasons, row)) for row in itertools.product(range(4), repeat=3) if ok(row)) \
             if any(ok(r) for r in itertools.product(range(4), repeat=3)) else 0
     assert proven and best > 0
-    assert sum(crops_[i]["net"] * v for (_, _, i), v in x.items()) == pytest.approx(best, rel=0.002)
+    assert sum(crops_[i]["net"][s] * v for (_, s, i), v in x.items()) == pytest.approx(best, rel=0.002)
 
 
 def test_limits_hold_and_drafts_become_cycles_on_the_right_fields(farm_setup, farm):  # noqa: F811
@@ -140,3 +140,22 @@ def test_change_log_shows_old_and_new(farm_setup):  # noqa: F811
     assert sorted(log()[0]["changes"]) == [["amount_npr", "500.00", "50.00"], ["supplier", None, "Agrovet"]]
     o.patch(f"/api/expenses/{e}/", {"amount_npr": "50.0"}, format="json")  # nothing changed, so nothing to tell
     assert len(log()) == 1 and Expense.objects.get(id=e).amount_npr == 50
+
+
+def test_the_price_of_the_selling_month_moves_the_order(farm_setup, farm, monkeypatch):  # noqa: F811
+    crop = Crop.objects.get(name="Potato")
+    plain = ask(farm_setup, farm)
+    months = [{"month": m, "level": 1.0} for m in range(1, 13)]
+    monkeypatch.setattr("crops.seasons.price_seasons", lambda: [{"crop": crop.id, "helps": True, "months": months}])
+    same = ask(farm_setup, farm, use_months=True)
+    assert same["expected_profit"] == pytest.approx(plain["expected_profit"], rel=2e-3)
+    monkeypatch.setattr("crops.seasons.price_seasons", lambda: [{"crop": c.id, "helps": c.id == crop.id, "months": [{"month": m, "level": 5.0} for m in range(1, 13)]}
+                                                              for c in Crop.objects.all()])
+    dear = ask(farm_setup, farm, use_months=True)
+    assert dear["expected_profit"] > plain["expected_profit"] and ask(farm_setup, farm)["expected_profit"] == plain["expected_profit"]
+    saved = ask(farm_setup, farm, 201, use_months=True, save=True)
+    prices = {(i.crop.name, i.price_npr_per_kg) for p in Plan.objects.filter(id__in=saved["plans"]) for i in p.items.all()}
+    potato = {v for n, v in prices if n == "Potato"}
+    assert list(potato) == [pytest.approx(5 * crop.expected_price_npr_per_kg)]  # the saved plans hold the price they were made with
+    assert sum(p.expected_profit for p in Plan.objects.filter(id__in=saved["plans"])) == pytest.approx(saved["expected_profit"], rel=1e-3)
+    assert {v for n, v in prices if n == "Tomato"} <= {Crop.objects.get(name="Tomato").expected_price_npr_per_kg}  # not proven, not moved

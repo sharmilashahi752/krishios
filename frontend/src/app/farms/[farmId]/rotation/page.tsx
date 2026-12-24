@@ -2,6 +2,7 @@
 // Several seasons planned together, so that crops of one family do not follow each other on a field.
 import { useState } from "react";
 
+import { usePriceSeasons } from "@/components/PriceSeasons";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Stat, Table, Td, TextLink } from "@/components/ui";
 import { post } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
@@ -29,7 +30,8 @@ interface RotationResult {
 export default function RotationPage() {
   const { farm, unit } = useFarm();
   const { data: own } = useFetch<{ crop: number }[]>(`/farms/${farm.id}/own-figures/`);
-  const [form, setForm] = useState({ seasons_ahead: "3", rest: "2", budget: "200000", labour: "", max_share: "100", figures: "default" });
+  const [form, setForm] = useState({ seasons_ahead: "3", rest: "2", budget: "200000", labour: "", max_share: "100", figures: "default", prices: "same" });
+  const moving = usePriceSeasons()?.filter((s) => s.helps) ?? [];
   const [result, setResult] = useState<RotationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,6 +54,7 @@ export default function RotationPage() {
           budget_npr: Number(form.budget),
           labour_days: form.labour ? Number(form.labour) : null,
           max_share: Number(form.max_share) / 100,
+          use_months: form.prices === "months",
           use_own: form.figures === "own",
           save,
         }),
@@ -96,6 +99,18 @@ export default function RotationPage() {
                     value={form.figures}
                     onChange={(v) => change({ figures: v })}
                     options={[{ value: "default", label: tr("KrishiOS figures only") }, { value: "own", label: tr("Mixed with your past seasons") }]}
+                  />
+                </Label>
+              )}
+              {moving.length > 0 && (
+                <Label
+                  label={tr("Prices")}
+                  hint={tr("By month takes your price as the average of the year and moves it by how dear the selling month usually was at Kalimati, for {crops}. Do not use it if your price is already that of the season.", { crops: moving.map((s) => td(s.name)).join(", ") })}
+                >
+                  <Segmented
+                    value={form.prices}
+                    onChange={(v) => change({ prices: v })}
+                    options={[{ value: "same", label: tr("Same in every season") }, { value: "months", label: tr("By selling month") }]}
                   />
                 </Label>
               )}

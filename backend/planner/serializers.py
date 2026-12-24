@@ -49,6 +49,7 @@ class RotationInputSerializer(serializers.Serializer):
     labour_days = serializers.FloatField(required=False, allow_null=True, min_value=0)
     max_share = serializers.FloatField(required=False, default=1.0, min_value=0.05, max_value=1.0)
     use_own = serializers.BooleanField(required=False, default=False)
+    use_months = serializers.BooleanField(required=False, default=False)
     save = serializers.BooleanField(required=False, default=False)
 
 

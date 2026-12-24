@@ -1337,6 +1337,9 @@ export const ne = {
   "Today's prices, moved by how much dearer or cheaper the selling month usually is. Only for crops where this came nearer to the real price in past years. Prices still differ a lot from year to year, so also test a lower price with the slider above.": "आजको भाउ, बेच्ने महिना प्राय: कति महँगो वा सस्तो हुन्छ त्यसअनुसार मिलाइएको। विगतका वर्षमा यसो गर्दा साँचो भाउको नजिक पुगेका बालीमा मात्र। भाउ वर्षैपिच्छे धेरै फरक हुन्छ, त्यसैले माथिको स्लाइडरले कम भाउ पनि जाँच्नुहोस्।",
   "in {month} about {price}": "{month} मा करिब {price}",
   "not moved": "मिलाइएको छैन",
+  "Same in every season": "सबै सिजनमा उही",
+  "By selling month": "बेच्ने महिनाअनुसार",
+  "By month takes your price as the average of the year and moves it by how dear the selling month usually was at Kalimati, for {crops}. Do not use it if your price is already that of the season.": "महिनाअनुसार छान्दा मूल्यलाई वर्षको औसत मानेर बेच्ने महिना कालीमाटीमा प्राय: कति महँगो हुन्थ्यो त्यसअनुसार मिलाइन्छ, यी बालीमा: {crops}। मूल्य पहिल्यै सिजनकै हो भने यो नछान्नुहोस्।",
 } as const;
 
 export type Key = keyof typeof ne;
