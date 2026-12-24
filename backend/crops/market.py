@@ -8,10 +8,12 @@ import datetime as dt
 import json
 import logging
 import re
+import threading
 import urllib.request
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import connection
 from django.utils import timezone
 
 from .models import Crop, MarketPrice
@@ -63,17 +65,41 @@ def refresh() -> int:
     return saved
 
 
+def _refresh_now() -> str:
+    try:
+        refresh()
+        state = "ok"
+    except (OSError, ValueError) as e:
+        log.warning("Kalimati prices failed: %s", str(e)[:200])
+        state = "failed"
+    cache.set("market-prices", state, CHECK_EVERY_S if state == "ok" else RETRY_S)
+    cache.set("market-prices-last", state, None)
+    cache.delete("market-prices-busy")
+    return state
+
+
+def _in_background():
+    try:
+        _refresh_now()
+    except Exception:  # nobody waits for this thread, so the log is the only place to say it
+        log.exception("Kalimati prices failed")
+    finally:
+        connection.close()
+
+
 def refresh_if_due() -> bool:
-    """Refresh at most once an hour. False when the market could not be reached."""
+    """Refresh at most once an hour. False when the market could not be reached the last time.
+    While prices of the last days are saved, nobody waits for the market's website."""
     state = cache.get("market-prices")
     if state is None:
-        try:
-            refresh()
-            state = "ok"
-        except (OSError, ValueError) as e:
-            log.warning("Kalimati prices failed: %s", str(e)[:200])
-            state = "failed"
-        cache.set("market-prices", state, CHECK_EVERY_S if state == "ok" else RETRY_S)
+        state = cache.get("market-prices-last", "ok")
+        if not cache.add("market-prices-busy", True, 60):
+            return state == "ok"  # somebody else is fetching them
+        recent = timezone.localdate() - dt.timedelta(days=3)
+        if settings.MARKET_PRICES_IN_BACKGROUND and MarketPrice.objects.filter(market=MARKET, date__gte=recent).exists():
+            threading.Thread(target=_in_background, daemon=True).start()
+        else:
+            state = _refresh_now()
     return state == "ok"
 
 

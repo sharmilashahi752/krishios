@@ -714,6 +714,11 @@ test("the price moves to the month in which the crop is sold, and the best month
 
   await page.goto(`${farm}/market`);
   await expect(page.getByText("Tomato usually sells for most in June: +60%", { exact: false })).toBeVisible();
+  await expect(page.getByText("What this means for planting")).toBeVisible();
+  await expect(page.getByRole("row", { name: /spring|summer/ }).first()).toContainText("against the year");
+  await page.locator("main").getByRole("button", { name: "Potato" }).last().click();
+  await expect(page.getByText("the months differ too much from year to year")).toBeVisible();
+  await expect(page.getByText("What this means for planting")).toHaveCount(0);
   await page.goto(`${farm}/planner`);
   await page.getByRole("button", { name: "In the selling month" }).click();
   const row = (name: string) => page.getByRole("row").filter({ hasText: name }).first().locator("input[type=number]").first();

@@ -82,6 +82,30 @@ def test_outage_keeps_saved_prices_and_waits_before_retry(farm_setup, monkeypatc
         call_command("fetch_market_prices")
 
 
+def test_nobody_waits_for_a_slow_market_while_prices_are_saved(crops, monkeypatch, settings):  # noqa: F811
+    settings.MARKET_PRICES_IN_BACKGROUND = True
+    started = []
+
+    class Thread:
+        def __init__(self, target, daemon):
+            self.start = lambda: started.append(target)
+
+    monkeypatch.setattr(market.threading, "Thread", Thread)
+    monkeypatch.setattr(market.connection, "close", lambda: None)
+    assert market.refresh_if_due() is False and not started  # nothing saved yet: worth waiting for
+    cache.clear()
+    serve(monkeypatch)
+    market.refresh()
+    assert market.refresh_if_due() and market.refresh_if_due() and len(started) == 1  # only one fetches at a time
+    monkeypatch.setattr(market, "fetch_json", lambda url: {"message": "moved"})
+    started[0]()
+    assert market.refresh_if_due() is False and len(started) == 1  # the page now says that the market did not answer
+    MarketPrice.objects.update(date=timezone.localdate() - dt.timedelta(days=4))
+    cache.clear()
+    serve(monkeypatch)
+    assert market.refresh_if_due() and len(started) == 1  # old prices: worth waiting for
+
+
 def test_unexpected_reply_is_not_a_crash(farm_setup, monkeypatch):
     monkeypatch.setattr(market, "fetch_json", lambda url: {"message": "moved"})
     d = farm_setup["owner"].get(f"/api/farms/{farm_setup['farm']}/market/").data

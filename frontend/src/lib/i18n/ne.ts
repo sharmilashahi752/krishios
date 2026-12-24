@@ -1343,6 +1343,13 @@ export const ne = {
   "It replaces your {tier} plan at once. The money left on that plan is counted as extra days in this date.": "यसले तपाईंको {tier} प्याकेजलाई तुरुन्तै बदल्छ। त्यो प्याकेजमा बाँकी पैसा यही मितिमा थप दिनका रूपमा जोडिएको छ।",
   "It replaces the {tier} plan you were given at once.": "यसले तपाईंलाई दिइएको {tier} प्याकेजलाई तुरुन्तै बदल्छ।",
   "You already have more than this plan includes: {list}. You keep all of it, but you cannot add more.": "तपाईंसँग यो प्याकेजमा भएभन्दा पहिल्यै बढी छ: {list}। सबै तपाईंसँगै रहन्छ, तर थप्न मिल्दैन।",
+  "What this means for planting": "रोप्ने समयका लागि यसको अर्थ",
+  "If you plant in": "रोप्ने सिजन",
+  "Last harvest sold in": "अन्तिम फसल बिक्ने महिना",
+  "Usual price then": "त्यो महिनाको प्राय: हुने भाउ",
+  "about {date}": "करिब {date}",
+  "{change} against the year": "वर्षको औसतभन्दा {change}",
+  "Counted with {n} days from start to last harvest. Yield and cost also differ by season, so compare whole plans in the crop planner.": "सुरुदेखि अन्तिम फसलसम्म {n} दिन मानेर गनिएको। उत्पादन र लागत पनि सिजनअनुसार फरक हुन्छ, त्यसैले बाली योजनाकारमा पूरै योजना दाँज्नुहोस्।",
 } as const;
 
 export type Key = keyof typeof ne;

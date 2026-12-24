@@ -9,7 +9,7 @@ def no_gemini(settings):
 
 
 @pytest.fixture(autouse=True)
-def no_outside_calls(monkeypatch):
+def no_outside_calls(monkeypatch, settings):
     """Tests never call the weather or market services, and never share a cached reply."""
     from django.core.cache import cache
 
@@ -20,6 +20,7 @@ def no_outside_calls(monkeypatch):
         raise OSError("no network in tests")
 
     cache.clear()
+    settings.MARKET_PRICES_IN_BACKGROUND = False
     monkeypatch.setattr(services, "fetch_json", offline)
     monkeypatch.setattr(market, "fetch_json", offline)
 

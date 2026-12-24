@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { DateInput } from "@/components/DateInput";
 import type { FarmMarket } from "@/components/Market";
-import { monthName, seasonFactor, usePriceSeasons } from "@/components/PriceSeasons";
+import { monthName, seasonFactor, sellMonth, usePriceSeasons } from "@/components/PriceSeasons";
 import { GOAL_LABEL, PlanOptions } from "@/components/planner/PlanOptions";
 import { PlanResultView } from "@/components/planner/PlanResultView";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Select, Table, Td } from "@/components/ui";
@@ -41,13 +41,6 @@ const reference = (c: Crop): Record<Figure, number> => ({ price: c.expected_pric
 // Farmers get less than the Kalimati price: traders say it roughly doubles on the
 // way there (Kathmandu Post, 8 Apr 2022). A starting point, the farmer sets their own.
 const DEFAULT_SHARE = "50";
-
-/** The month in which the last harvest is sold, 1 to 12. */
-function sellMonth(start: string, days: number) {
-  const d = new Date(`${start}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return d.getMonth() + 1;
-}
 
 /** What the farm would get for a crop at today's Kalimati price. */
 const farmPrice = (kalimati: number, share: string) => String(Number(((kalimati * Number(share)) / 100).toFixed(2)));
