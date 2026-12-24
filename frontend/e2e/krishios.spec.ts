@@ -318,6 +318,8 @@ test("a new farm is guided, tries the plan free, pays, and the platform admin ap
   await page.reload();
   await page.getByRole("button", { name: "Choose Business" }).click();
   await expect(page.getByText("eSewa ID: test")).toBeVisible();
+  await expect(page.getByText(/If it is checked today, the plan runs until \d/)).toBeVisible();
+  await expect(page.getByText("The free trial ends then.")).toBeVisible();
   await page.getByLabel("Transaction code").fill("TEST-123");
   await page.getByRole("button", { name: "I have paid" }).click();
   await expect(page.getByText(/waiting to be checked/)).toBeVisible();
@@ -330,6 +332,23 @@ test("a new farm is guided, tries the plan free, pays, and the platform admin ap
   await expect(page.getByText(/Business plan, paid until/)).toBeVisible();
   await page.getByRole("button", { name: /^Notifications/ }).click();
   await expect(page.getByText(/Payment received\. Your Business plan runs until/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Receipt" }).click();
+  await expect(page.getByRole("heading", { name: "Receipt" })).toBeVisible();
+  await expect(page.getByText("Kiran Farm")).toBeVisible();
+  await expect(page.getByText("eSewa · TEST-123")).toBeVisible();
+});
+
+test("a worker sees how many leaf photos are left, and the plan's use by month", async ({ page, browser }) => {
+  await login(page, "ram");
+  await openFarm(page);
+  await page.goto(`${page.url()}/vision`);
+  await expect(page.getByText(/\d+ of 500 leaf photo checks left this month\./)).toBeVisible();
+  const owner = await (await browser.newContext()).newPage();
+  await login(owner, "sita");
+  await owner.goto("/billing");
+  await expect(owner.getByText(/The monthly counts start again on/)).toBeVisible();
+  await expect(owner.getByText("Every plan has all the features.", { exact: false })).toBeVisible();
 });
 
 test("a manager sees the plan but cannot change it", async ({ page }) => {
@@ -521,6 +540,7 @@ test("signing out ends the session in every tab", async ({ page, context }) => {
 });
 
 test("field records made without internet are sent later, once", async ({ page, context }) => {
+  const note = `Weeded without internet ${Date.now()}`;
   await login(page, "ram"); // a worker
   await openFarm(page);
   const farm = page.url().match(/farms\/\d+/)![0];
@@ -538,7 +558,7 @@ test("field records made without internet are sent later, once", async ({ page, 
   await page.reload(); // opened again in the field, from the phone's own copy
   await expect(page.getByText(/No internet\./)).toBeVisible();
   await page.getByRole("button", { name: "Log activity" }).click();
-  await page.getByLabel("What was done").fill("Weeded without internet");
+  await page.getByLabel("What was done").fill(note);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("1 record is waiting to be sent.")).toBeVisible();
   await page.goto(`/${farm}/tasks`);
@@ -553,7 +573,9 @@ test("field records made without internet are sent later, once", async ({ page, 
   let lost = 0;
   await page.route("**/api/activities/", async (r) => {
     if (r.request().method() === "POST" && !lost++) {
-      await r.fetch();
+      // This request is made outside the browser, so it needs the test server's own port.
+      const saved = await r.fetch({ url: r.request().url().replace("localhost:8000", `127.0.0.1:${process.env.E2E_API_PORT ?? "8000"}`) });
+      expect(saved.status()).toBe(201);
       return r.abort();
     }
     return r.continue();
@@ -567,7 +589,7 @@ test("field records made without internet are sent later, once", async ({ page, 
   }).toPass({ timeout: 30_000 });
   expect(lost).toBe(2);
   await page.goto(`/${farm}/activities`);
-  await expect(page.getByText("Weeded without internet")).toHaveCount(1);
+  await expect(page.getByText(note)).toHaveCount(1);
 });
 
 test("signing out removes the copies kept for the field", async ({ page }) => {
@@ -656,8 +678,10 @@ test("the dashboard and other pages make sense without internet", async ({ page,
   });
   expect(version).toMatch(/^\d+$/);
   await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(["krishios-pages-next"]);
-  await page.reload(); // the page of this build installs its own worker again and gives it the pages
-  await expect.poll(() => page.evaluate(async (u) => [await caches.keys(), !!(await caches.match(new URL(u).pathname + "/weather")), !!(await caches.match(new URL(u).pathname))], farm)).toEqual([[`krishios-pages-${version}`], true, true]);
+  // The page of this build installs its own worker again and gives it the pages. The browser may let the
+  // worker before it finish first, so its files can stay a little longer.
+  await page.reload();
+  await expect.poll(() => page.evaluate(async ([u, v]) => { const c = await caches.open("krishios-pages-" + v); return !!(await c.match(new URL(u!).pathname + "/weather")) && !!(await c.match(new URL(u!).pathname)); }, [farm, version])).toBe(true);
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page.reload();

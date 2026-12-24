@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
+import { UsageLeft } from "@/components/Billing";
 import { Icon } from "@/components/Icon";
 import { Markdown } from "@/components/Markdown";
 import { MicButton } from "@/components/MicButton";
@@ -321,6 +322,11 @@ export default function CopilotPage() {
               {tr("Send")}
             </Button>
           </div>
+          {status?.gemini && (
+            <div className="mt-1.5 px-1">
+              <UsageLeft org={farm.organization} kind="ai_questions" refresh={messages.length} />
+            </div>
+          )}
           <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-400">{tr("Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.")}</p>
         </form>
       </section>

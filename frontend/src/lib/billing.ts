@@ -30,6 +30,7 @@ export interface Payment {
   status: "pending" | "approved" | "rejected";
   reason: string;
   created_at: string;
+  reviewed_at: string | null;
   paid_until: string | null;
 }
 
@@ -41,10 +42,17 @@ export interface Subscription {
   days_left: number | null;
   ended: { tier_name: string; source: string; on: string } | null;
   usage: Record<LimitKey, { used: number; limit: number | null }>;
-  /** Owners only. */
+  resets_on: string;
+  /** Newest month first. */
+  history?: { month: string; ai_questions: number; leaf_photos: number }[];
+  /** Owners only. The last day of each plan if it is paid today. */
+  if_paid?: Record<string, { month: string; year: string }>;
   pay?: { payment_instructions: string; support_contact: string };
   payments?: Payment[];
 }
+
+/** What everyone in the business may see. */
+export type Allowance = Record<"ai_questions" | "leaf_photos", { used: number; limit: number | null }> & { resets_on: string };
 
 export const LIMITS: { key: LimitKey; label: Key; counted: Key; one?: Key; monthly: boolean }[] = [
   { key: "max_farms", label: "Farms", counted: "farms", one: "farm", monthly: false },

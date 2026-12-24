@@ -1,5 +1,6 @@
 "use client";
 // A farm business's plan: what it includes, what is used, and paying for it.
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
@@ -69,7 +70,12 @@ export default function BillingPage() {
                 );
               })}
             </div>
-            <p className="mt-4 text-[0.8125rem] text-stone-500">{tr("When the AI questions are used up, Copilot still answers directly from your records and guides.")}</p>
+            {LIMITS.some((l) => !l.monthly && s.usage[l.key].limit !== null && s.usage[l.key].used > s.usage[l.key].limit!) && (
+              <div className="mt-4">
+                <Alert tone="amber">{tr("You have more than this plan includes. You keep all of it, but you cannot add more.")}</Alert>
+              </div>
+            )}
+            <p className="mt-4 text-[0.8125rem] text-stone-500">{tr("The monthly counts start again on {date}.", { date: day(s.resets_on) })} {tr("When the AI questions are used up, Copilot still answers directly from your records and guides.")}</p>
           </Card>
 
           <div>
@@ -91,6 +97,20 @@ export default function BillingPage() {
             />
             {!owner && <p className="mt-3 text-sm text-stone-500">{tr("Only the farm owner can change the plan.")}</p>}
           </div>
+
+          {s.history && s.history.length > 1 && (
+            <Card title={tr("Use by month")} icon="report">
+              <Table head={[tr("Month"), tr("AI questions"), tr("Leaf photo checks")]}>
+                {s.history.map((h) => (
+                  <tr key={h.month}>
+                    <Td>{tr("from {date}", { date: day(h.month) })}</Td>
+                    <Td className="num">{num(h.ai_questions)}</Td>
+                    <Td className="num">{num(h.leaf_photos)}</Td>
+                  </tr>
+                ))}
+              </Table>
+            </Card>
+          )}
 
           {waiting && (
             <Alert tone="amber">
@@ -124,6 +144,11 @@ export default function BillingPage() {
                     </Td>
                     <Td>
                       <Status tone={TONE[p.status]}>{p.status === "pending" ? tr("waiting") : p.status === "approved" ? tr("until {date}", { date: p.paid_until ? day(p.paid_until) : "" }) : tr("not accepted")}</Status>
+                      {p.status === "approved" && (
+                        <Link href={`/billing/${orgId}/receipt/${p.id}`} className="block text-xs font-medium text-brand-700 hover:underline">
+                          {tr("Receipt")}
+                        </Link>
+                      )}
                       {p.reason && <span className="block text-xs text-stone-500">{p.reason}</span>}
                     </Td>
                   </tr>
@@ -140,6 +165,13 @@ export default function BillingPage() {
               <div className="num text-xl font-semibold">
                 {npr(period === "year" ? chosen.price_year_npr : chosen.price_month_npr)} <span className="text-sm font-normal text-stone-500">{period === "year" ? tr("for 1 year") : tr("for 1 month")}</span>
               </div>
+              {s?.if_paid?.[chosen.code] && (
+                <p className="mt-1 font-medium">
+                  {tr("If it is checked today, the plan runs until {date}.", { date: day(s.if_paid[chosen.code][period]) })}{" "}
+                  {s.tier !== "free" && s.tier === chosen.code && <span className="font-normal text-stone-500">{tr("The days you still have are added.")}</span>}
+                  {s.source === "trial" && s.tier !== chosen.code && <span className="font-normal text-stone-500">{tr("The free trial ends then.")}</span>}
+                </p>
+              )}
               <p className="mt-2 whitespace-pre-wrap text-stone-600">{s?.pay?.payment_instructions || tr("Payment details are not set up yet. Contact KrishiOS before you pay.")}</p>
               {s?.pay?.support_contact && <p className="mt-2 text-stone-600">{tr("Questions? {contact}", { contact: s.pay.support_contact })}</p>}
             </div>

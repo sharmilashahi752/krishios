@@ -2,14 +2,15 @@
 // Price cards and the "you have reached your plan's limit" note, shared by the public
 // home page, the plan page and every form that can hit a limit.
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Icon } from "./Icon";
 import { Alert, Badge, cx } from "./ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { limitText, LIMITS, type Tier } from "@/lib/billing";
-import { npr } from "@/lib/format";
+import { limitText, LIMITS, type Allowance, type Tier } from "@/lib/billing";
+import { day, npr, num } from "@/lib/format";
+import { useFetch } from "@/lib/hooks";
 import { td, tr } from "@/lib/i18n";
 
 /** An error message, with a way to the plans when the business has reached a limit. */
@@ -31,8 +32,35 @@ export function ErrorNote({ error }: { error: unknown }) {
   );
 }
 
+/** What is left this month, next to the button that uses it. Quiet while plenty is left on an unlimited plan. */
+export function UsageLeft({ org, kind, refresh }: { org: number; kind: "ai_questions" | "leaf_photos"; refresh?: unknown }) {
+  const { user } = useAuth();
+  const { data, reload } = useFetch<Allowance>(`/billing/${org}/allowance/`);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else void reload();
+  }, [refresh, reload]);
+  if (!data || data[kind].limit === null) return null;
+  const { used, limit } = data[kind];
+  const left = Math.max(limit - used, 0);
+  const text = kind === "ai_questions" ? tr("{n} of {limit} AI questions left this month.", { n: num(left), limit: num(limit) }) : tr("{n} of {limit} leaf photo checks left this month.", { n: num(left), limit: num(limit) });
+  const low = left <= limit * 0.2;
+  return (
+    <p className={cx("text-xs", low ? "font-medium text-amber-700" : "text-stone-500")}>
+      {text} {low && tr("The count starts again on {date}.", { date: day(data.resets_on) })}{" "}
+      {low && user?.memberships?.some((m) => m.organization === org && m.role !== "worker") && (
+        <Link href={`/billing/${org}`} className="underline">
+          {tr("See plans")}
+        </Link>
+      )}
+    </p>
+  );
+}
+
 export function TierCards({ tiers, period, current, action }: { tiers: Tier[]; period: "month" | "year"; current?: string; action: (t: Tier) => ReactNode }) {
   return (
+    <>
     <div className="grid gap-4 md:grid-cols-3">
       {tiers.map((t) => {
         const price = period === "year" ? t.price_year_npr : t.price_month_npr;
@@ -65,5 +93,7 @@ export function TierCards({ tiers, period, current, action }: { tiers: Tier[]; p
         );
       })}
     </div>
+    <p className="mt-4 text-sm text-stone-600">{tr("Every plan has all the features. The plans differ only in how much you can use.")}</p>
+    </>
   );
 }

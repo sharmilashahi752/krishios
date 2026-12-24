@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 
-import { ErrorNote } from "@/components/Billing";
+import { ErrorNote, UsageLeft } from "@/components/Billing";
 import { FollowUp } from "@/components/FollowUp";
 import { Icon } from "@/components/Icon";
 import { SecondOpinion } from "@/components/SecondOpinion";
@@ -323,6 +323,7 @@ export default function VisionPage() {
             <Button className="w-full" icon="vision" disabled={!file || busy} onClick={check}>
               {busy ? tr("Checking…") : tr("Check photo")}
             </Button>
+            <UsageLeft org={farm.organization} kind="leaf_photos" refresh={result?.id} />
           </div>
         </Card>
 

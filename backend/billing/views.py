@@ -9,7 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from accounts.models import Organization
-from accounts.permissions import EDITORS, OWNER, audit, org_ids_for, require_role
+from accounts.permissions import EDITORS, OWNER, WORKER, audit, org_ids_for, require_role
 from advisor.notify import notify
 
 from . import services
@@ -44,11 +44,19 @@ def tiers(request):
 @api_view(["GET"])
 def subscription(request, org_id):
     org = _org(request, org_id, EDITORS)
-    data = services.overview(org)
+    data = {**services.overview(org), "history": services.history(org.id)}
     if require_role(request.user, org.id, EDITORS) == OWNER:
         data["pay"] = PlatformSettingsSerializer(PlatformSettings.get()).data
         data["payments"] = PaymentSerializer(org.payments.select_related("tier", "organization")[:50], many=True).data
+        data["if_paid"] = {t.code: {p: services.if_paid(org.id, t, services.price(t, p), p)[0] for p in services.PERIOD_DAYS}
+                           for t in PlanTier.objects.exclude(code=services.FREE)}
     return Response(data)
+
+
+@api_view(["GET"])
+def allowance(request, org_id):
+    """How many AI questions and leaf photos are left this month, for everyone in the business."""
+    return Response(services.allowance(_org(request, org_id, EDITORS | {WORKER}).id))
 
 
 @api_view(["POST"])

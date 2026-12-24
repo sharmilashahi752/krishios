@@ -65,6 +65,14 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("Payment received. Your {tier} plan runs until {date}.", { tier: td(p.tier), date: day(p.until) });
     case "payment_rejected":
       return tr("Your payment for the {tier} plan was not accepted: {reason}", { tier: td(p.tier), reason: p.reason });
+    case "usage_low":
+      return p.kind === "leaf_photos"
+        ? tr("{org} has used most of its {n} leaf photo checks for this month. The count starts again on {date}.", { org: p.org, n: p.limit, date })
+        : tr("{org} has used most of its {n} AI questions for this month. The count starts again on {date}.", { org: p.org, n: p.limit, date });
+    case "usage_full":
+      return p.kind === "leaf_photos"
+        ? tr("{org} has used all of its {n} leaf photo checks for this month. The count starts again on {date}.", { org: p.org, n: p.limit, date })
+        : tr("{org} has used all of its {n} AI questions for this month. The count starts again on {date}.", { org: p.org, n: p.limit, date });
     case "plan_ending":
       return tr("The {tier} plan of {org} ends on {date}.", { tier: td(p.tier), org: p.org, date });
     case "plan_ended":

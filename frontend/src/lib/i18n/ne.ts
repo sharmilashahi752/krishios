@@ -1299,6 +1299,31 @@ export const ne = {
   "Page": "पेज",
   "Solved": "समाधान भयो",
   "Older prices collected by {names} (CC BY 4.0), with only our crops kept.": "पुराना भाउ {names} ले सङ्कलन गरेको (CC BY 4.0), हाम्रा बाली मात्र राखिएको।",
+
+  // ---- What is left of the plan, receipts
+  "{n} of {limit} AI questions left this month.": "यो महिना {limit} मध्ये {n} AI प्रश्न बाँकी।",
+  "{n} of {limit} leaf photo checks left this month.": "यो महिना {limit} मध्ये {n} पातको फोटो जाँच बाँकी।",
+  "The count starts again on {date}.": "{date} देखि फेरि सुरुदेखि गनिन्छ।",
+  "The monthly counts start again on {date}.": "मासिक गन्ती {date} देखि फेरि सुरु हुन्छ।",
+  "Every plan has all the features. The plans differ only in how much you can use.": "हरेक प्याकेजमा सबै सुविधा छन्। कति प्रयोग गर्न पाइने भन्ने मात्र फरक छ।",
+  "You have more than this plan includes. You keep all of it, but you cannot add more.": "तपाईंसँग यो प्याकेजले दिनेभन्दा बढी छ। सबै तपाईंकै रहन्छ, तर थप्न मिल्दैन।",
+  "from {date}": "{date} देखि",
+  "Use by month": "महिनाअनुसार प्रयोग",
+  "If it is checked today, the plan runs until {date}.": "आजै जाँच भयो भने प्याकेज {date} सम्म चल्छ।",
+  "The days you still have are added.": "बाँकी दिनहरू थपिन्छन्।",
+  "The free trial ends then.": "त्यसपछि नि:शुल्क परीक्षण सकिन्छ।",
+  "Receipt": "रसिद",
+  "Received from": "कसबाट",
+  "Payment checked on": "भुक्तानी जाँचेको मिति",
+  "Plan runs until": "प्याकेज चल्ने मिति",
+  "Amount received": "प्राप्त रकम",
+  "Print or save as PDF": "छाप्नुहोस् वा PDF मा राख्नुहोस्",
+  "There is no receipt for this payment.": "यो भुक्तानीको रसिद छैन।",
+  "This is a payment receipt, not a tax or VAT invoice.": "यो भुक्तानीको रसिद हो, कर वा भ्याट बिल होइन।",
+  "{org} has used most of its {n} leaf photo checks for this month. The count starts again on {date}.": "{org} ले यो महिनाका {n} पातको फोटो जाँचमध्ये धेरैजसो प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
+  "{org} has used most of its {n} AI questions for this month. The count starts again on {date}.": "{org} ले यो महिनाका {n} AI प्रश्नमध्ये धेरैजसो प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
+  "{org} has used all of its {n} leaf photo checks for this month. The count starts again on {date}.": "{org} ले यो महिनाका सबै {n} पातको फोटो जाँच प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
+  "{org} has used all of its {n} AI questions for this month. The count starts again on {date}.": "{org} ले यो महिनाका सबै {n} AI प्रश्न प्रयोग गरिसक्यो। {date} देखि फेरि गनिन्छ।",
 } as const;
 
 export type Key = keyof typeof ne;

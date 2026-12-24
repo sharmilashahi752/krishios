@@ -70,6 +70,7 @@ urlpatterns = [
     path("api/health/", health),
     path("api/billing/tiers/", billing.tiers),
     path("api/billing/<int:org_id>/", billing.subscription),
+    path("api/billing/<int:org_id>/allowance/", billing.allowance),
     path("api/billing/<int:org_id>/payments/", billing.send_payment),
     path("api/billing/<int:org_id>/payments/<int:payment_id>/", billing.cancel_payment),
     path("api/admin/billing/", billing.admin_billing),

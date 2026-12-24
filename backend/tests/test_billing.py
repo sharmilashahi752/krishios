@@ -146,15 +146,15 @@ def test_payment_from_farmer_to_active_plan(sita, admin):
     assert send(admin, url, 200, decision="approve")["status"] == "approved"
     send(admin, url, 400, decision="approve")  # not twice
     d = c.get(f"/api/billing/{org}/").data
-    assert (d["tier"], d["source"], d["days_left"]) == ("grower", "paid", 29)
+    assert (d["tier"], d["source"], d["days_left"]) == ("grower", "paid", 60)  # today and the 30 free days after it are kept
     assert c.get("/api/notifications/").data[0]["code"] == "payment_approved"
     # Paying again early adds the days; a transaction code cannot be used again.
     pay(c, org, 400, reference="tx1")
     p = pay(c, org, reference="TX2")
     send(admin, f"/api/admin/billing/payments/{p['id']}/", 200, decision="approve")
-    assert c.get(f"/api/billing/{org}/").data["days_left"] == 59
+    assert c.get(f"/api/billing/{org}/").data["days_left"] == 90
     stats = admin.get("/api/admin/billing/").data
-    assert (stats["paying"], stats["monthly_npr"], stats["received_30_days_npr"]) == (1, 499, 998)
+    assert (stats["paying"], stats["monthly_npr"], stats["received_30_days_npr"]) == (1, round(998 / 91 * 30), 998)  # spread over all 91 days
 
 
 def test_changing_plan_carries_the_unused_money(sita, admin):
@@ -163,7 +163,7 @@ def test_changing_plan_carries_the_unused_money(sita, admin):
         p = pay(c, org, tier=tier, reference=ref)
         send(admin, f"/api/admin/billing/payments/{p['id']}/", 200, decision="approve")
     d = c.get(f"/api/billing/{org}/").data
-    assert d["tier"] == "business" and d["days_left"] == 29 + 9  # Rs 499 buys 9 whole days at Rs 1,499 a month
+    assert d["tier"] == "business" and d["days_left"] == 29 + 9  # the free days have no value, Rs 499 buys 9 whole days at Rs 1,499 a month
 
 
 def test_rejected_and_cancelled_payments(sita, admin):
@@ -236,3 +236,69 @@ def test_too_many_wrong_passwords_are_slowed_down(sita, monkeypatch):
 
     codes = [APIClient().post("/api/auth/token/", {"username": "sita", "password": "no"}, format="json").status_code for _ in range(4)]
     assert codes == [401, 401, 401, 429]
+
+
+def test_the_end_date_shown_before_paying_is_the_one_you_get(sita, admin):
+    c, org = sita
+    for tier, period, ref in (("grower", "month", "A"), ("grower", "year", "B"), ("business", "year", "C"), ("grower", "month", "D")):
+        told = c.get(f"/api/billing/{org}/").data["if_paid"][tier][period]
+        p = pay(c, org, tier=tier, period=period, reference=ref)
+        got = send(admin, f"/api/admin/billing/payments/{p['id']}/", 200, decision="approve")
+        assert str(told) == str(got["paid_until"]) and Subscription.objects.get().ends_on == told, ref
+
+
+def test_owner_and_managers_hear_before_the_month_is_used_up(farm_setup):  # noqa: F811
+    org = farm_setup["org"]
+    PlanTier.objects.filter(code="grower").update(leaf_photos=10)
+    Subscription.objects.update_or_create(organization_id=org, defaults={
+        "tier": PlanTier.objects.get(code="grower"), "source": "trial", "ends_on": timezone.localdate() + dt.timedelta(days=9)})
+    codes = lambda who: [n["code"] for n in farm_setup[who].get("/api/notifications/").data]  # noqa: E731
+    for _ in range(7):
+        assert services.consume(org, "leaf_photos")
+    assert codes("owner") == []
+    for _ in range(3):
+        assert services.consume(org, "leaf_photos")
+    assert codes("owner") == codes("manager") == ["usage_low"]  # once, at 8 of 10
+    assert not services.consume(org, "leaf_photos") and not services.consume(org, "leaf_photos")
+    assert codes("owner") == ["usage_full", "usage_low"] and codes("worker") == []
+    services.consume(org, "ai_questions")
+    d = farm_setup["worker"].get(f"/api/billing/{org}/allowance/").data
+    assert d["leaf_photos"] == {"used": 10, "limit": 10} and d["ai_questions"]["used"] == 1
+    assert d["resets_on"].day == 1 and d["resets_on"] > timezone.localdate()
+    assert register("hari", "Hari Farm").get(f"/api/billing/{org}/allowance/").status_code == 404
+
+
+def test_past_months_are_shown_from_the_first_use(sita):
+    c, org = sita
+    now = services.month()
+    assert c.get(f"/api/billing/{org}/").data["history"] == [{"month": now, "ai_questions": 0, "leaf_photos": 0}]
+    before = services.month(services.month(now - dt.timedelta(days=1)) - dt.timedelta(days=1))
+    Usage.objects.create(organization_id=org, month=before, kind="ai_questions", count=12)
+    rows = c.get(f"/api/billing/{org}/").data["history"]
+    assert [r["ai_questions"] for r in rows] == [0, 0, 12] and rows[-1]["month"] == before
+
+
+@pytest.mark.parametrize("code", ["free", "grower", "business"])
+def test_every_limit_of_every_plan_from_the_first_to_the_last(crops, code):  # noqa: F811
+    """Fills the plan up to each number on the price list; the next one is refused."""
+    c = register("sita", "Sita Farm")
+    org = c.get("/api/organizations/").data[0]["id"]
+    tier = PlanTier.objects.get(code=code)
+    Subscription.objects.update_or_create(organization_id=org, defaults={
+        "tier": tier, "source": "paid", "ends_on": timezone.localdate() + dt.timedelta(days=9)})
+    unlimited = 12  # as many as we try when there is no limit
+    farms = [c.post("/api/farms/", {"organization": org, "name": f"F{n}"}, format="json").status_code for n in range((tier.max_farms or unlimited) + 1)]
+    assert farms == [201] * (tier.max_farms or unlimited) + [402 if tier.max_farms else 201]
+    people = [c.post(f"/api/organizations/{org}/members/", {"username": f"p{n}", "password": PW, "role": "worker"}, format="json").status_code
+              for n in range((tier.max_members or unlimited) - 1 + 1)]
+    assert people == [201] * ((tier.max_members or unlimited) - 1) + [402 if tier.max_members else 201]  # the owner counts too
+    for kind in ("ai_questions", "leaf_photos"):
+        assert [services.consume(org, kind) for _ in range(getattr(tier, kind) + 1)] == [True] * getattr(tier, kind) + [False]
+    from copilot.models import KnowledgeDocument
+    KnowledgeDocument.objects.bulk_create([KnowledgeDocument(organization_id=org, title=f"D{n}") for n in range(tier.max_documents - 1)])
+    from django.db import transaction
+    with transaction.atomic():
+        services.check_room(org, "max_documents")
+    KnowledgeDocument.objects.create(organization_id=org, title="last")
+    with pytest.raises(services.LimitReached), transaction.atomic():
+        services.check_room(org, "max_documents")

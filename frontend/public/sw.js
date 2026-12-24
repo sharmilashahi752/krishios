@@ -10,21 +10,28 @@ const WAIT_MS = 6000; // a very weak signal counts as none
 const NO_INTERNET = "/offline.html"; // for every other page
 
 self.addEventListener("install", (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(NO_INTERNET, { cache: "reload" }))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(NO_INTERNET, { cache: "reload" }))).then(() => self.skipWaiting()));
 });
+async function removeOld() {
+  for (const name of await caches.keys()) if (name.startsWith("krishios-") && name !== CACHE) await caches.delete(name);
+}
+
 self.addEventListener("activate", (e) =>
   e.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) if (name.startsWith("krishios-") && name !== CACHE) await caches.delete(name);
+      await removeOld();
       await self.clients.claim();
     })(),
   ),
 );
 
+/** The cache made at install. Once a newer version has deleted it, this one must not make it again. */
+const own = async () => ((await caches.has(CACHE)) ? caches.open(CACHE) : null);
+
 /** Save a page together with the scripts, styles and fonts it names. */
 async function keep(path, response) {
-  const cache = await caches.open(CACHE);
+  const cache = await own();
+  if (!cache) return;
   const html = await response.clone().text();
   await cache.put(path, response);
   const files = new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) ?? []);
@@ -49,7 +56,7 @@ self.addEventListener("fetch", (e) => {
         const r = await fetch(e.request);
         if (r.ok) {
           const copy = r.clone();
-          e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)));
+          e.waitUntil(own().then((c) => c?.put(e.request, copy)));
         }
         return r;
       })(),
@@ -91,6 +98,7 @@ self.addEventListener("message", (e) => {
           const r = await fetch(p).catch(() => null);
           if (r?.ok) await keep(p, r);
         }),
-    ),
+      // The version before may have been saving a file while this one took over.
+    ).then(async () => (self.registration.active?.scriptURL === location.href ? removeOld() : undefined)),
   );
 });
