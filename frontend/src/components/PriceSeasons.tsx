@@ -32,7 +32,7 @@ export function monthName(month: number, long = false) {
 export function seasonFactor(s: PriceSeason | undefined, from: number, to: number) {
   if (!s?.helps) return 1;
   const level = (m: number) => s.months.find((x) => x.month === m)?.level ?? 1;
-  return level(to) / level(from);
+  return to ? level(to) / level(from) : 1; // no selling month while the start date is empty
 }
 
 const percent = (level: number) => Math.round((level - 1) * 100);

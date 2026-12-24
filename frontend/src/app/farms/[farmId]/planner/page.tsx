@@ -124,7 +124,7 @@ export default function PlannerPage() {
     setForm({ ...form, ...part });
     if (!("name" in part)) setOptions(null);
     // Another planting date means selling in another month.
-    if (part.start_date && source === "season") fillPrices("season", share, part.start_date);
+    if (part.start_date !== undefined && source === "season") fillPrices("season", share, part.start_date);
   };
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => change({ [k]: e.target.value });
   const setRow = (i: number, patch: Partial<CropRow>) => {
@@ -350,7 +350,7 @@ export default function PlannerPage() {
                         {k === "price" && kalimati.has(r.crop.id) && (
                           <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>
                         )}
-                        {k === "price" && source === "season" && kalimati.has(r.crop.id) && (
+                        {k === "price" && source === "season" && form.start_date && kalimati.has(r.crop.id) && (
                           <div className="mt-0.5 whitespace-nowrap text-xs text-stone-500">
                             {seasons?.find((s) => s.crop === r.crop.id)?.helps
                               ? tr("in {month} about {price}", { month: monthName(sellMonth(form.start_date, r.crop.duration_days)), price: npr(kalimatiPrice(r.crop, "season", form.start_date)!.avg, 1) })

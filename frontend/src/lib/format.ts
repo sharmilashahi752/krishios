@@ -42,7 +42,7 @@ const isoDay = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000
 /** Dates from the API (ISO timestamps), in the reader's language. */
 export function shortDate(iso: string) {
   const d = new Date(iso);
-  return getLang() === "ne" ? bsLabel(isoDay(d)) : d.toLocaleDateString();
+  return getLang() === "ne" ? bsLabel(isoDay(d)) : d.toLocaleDateString("en-GB", { dateStyle: "medium" });
 }
 
 export function dateTime(iso: string) {
@@ -54,8 +54,8 @@ export function dateTime(iso: string) {
 const NE_DAYS = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
 const localDay = (date: string) => new Date(`${date}T00:00`); // without a time, JS reads the date as UTC
 
-/** A plain "YYYY-MM-DD" date in full: unchanged in English, "5 पुस 2083" in Nepali. */
-export const day = (date: string) => (getLang() === "ne" ? bsLabel(date) : date);
+/** A plain "YYYY-MM-DD" date in full: "24 Dec 2026" in English, "5 पुस 2083" in Nepali. */
+export const day = (date: string) => (getLang() === "ne" ? bsLabel(date) : date && localDay(date).toLocaleDateString("en-GB", { dateStyle: "medium" }));
 
 /** Weekday of a plain "YYYY-MM-DD" date. */
 export function weekday(date: string) {

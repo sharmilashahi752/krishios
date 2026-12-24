@@ -54,7 +54,7 @@ export default function HarvestsPage() {
           canEdit={(h) => canEdit || h.recorded_by === user?.id}
           addLabel={tr("Record harvest")}
           columns={[
-            { head: tr("Date"), cell: (h) => day(h.date), className: "num" },
+            { head: tr("Date"), cell: (h) => day(h.date), className: "num whitespace-nowrap" },
             { head: tr("Crop"), cell: (h) => td(h.crop_name) },
             { head: tr("Quantity"), cell: (h) => kg(h.quantity_kg, 1), className: "num" },
             { head: tr("Grade"), cell: (h) => h.grade || "–" },
@@ -80,7 +80,7 @@ export default function HarvestsPage() {
             canAdd={options.length > 0}
             addLabel={tr("Record sale")}
             columns={[
-              { head: tr("Date"), cell: (s) => day(s.date), className: "num" },
+              { head: tr("Date"), cell: (s) => day(s.date), className: "num whitespace-nowrap" },
               { head: tr("Crop"), cell: (s) => td(s.crop_name) },
               { head: tr("Buyer"), cell: (s) => s.buyer || "–" },
               { head: tr("Quantity"), cell: (s) => kg(s.quantity_kg, 1), className: "num" },

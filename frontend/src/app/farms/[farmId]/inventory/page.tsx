@@ -89,7 +89,7 @@ export default function InventoryPage() {
           canAdd={canEdit && (items?.length ?? 0) > 0}
           addLabel={tr("Record stock in/out")}
           columns={[
-            { head: tr("Date"), cell: (m) => day(m.date), className: "num" },
+            { head: tr("Date"), cell: (m) => day(m.date), className: "num whitespace-nowrap" },
             { head: tr("Item"), cell: (m) => m.item_name },
             { head: tr("Movement"), cell: (m) => (m.kind === "in" ? <Badge tone="green">{tr("In")}</Badge> : m.kind === "out" ? <Badge tone="amber">{tr("Out")}</Badge> : <Badge>{tr("Adjust")}</Badge>) },
             { head: tr("Quantity"), cell: (m) => `${num(m.quantity, 2)} ${td(m.unit)}`, className: "num" },

@@ -33,7 +33,7 @@ export default function PlansPage() {
               <tr key={p.id}>
                 <Td className="font-medium">{planName(p.name)}</Td>
                 <Td className="capitalize">{td(p.season)}</Td>
-                <Td className="num">{day(p.start_date)}</Td>
+                <Td className="num whitespace-nowrap">{day(p.start_date)}</Td>
                 <Td className="num">{area(p.land_ha, unit)}</Td>
                 <Td className="num">{npr(p.expected_profit)}</Td>
                 <Td>
