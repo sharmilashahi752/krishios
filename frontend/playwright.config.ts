@@ -15,6 +15,7 @@ const launchOptions = apiPort === "8000" ? {} : { args: [`--host-resolver-rules=
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
+  expect: { timeout: 10_000 }, // passwords are slow to check on purpose, more so on a busy laptop
   workers: 1,
   retries: 0,
   reporter: [["list"]],

@@ -29,6 +29,9 @@ export default function BillingPage() {
   const owner = org?.role === "owner";
   const waiting = s?.payments?.find((p) => p.status === "pending");
 
+  // Farms, people and documents above the limit of the plan they are about to pay for.
+  const tooMuch = s && chosen ? LIMITS.filter((l) => !l.monthly && chosen[l.key] !== null && s.usage[l.key].used > chosen[l.key]!) : [];
+
   function standing(x: Subscription) {
     const date = x.ends_on ? day(x.ends_on) : "";
     if (x.source === "trial") return tr("Free trial of the {tier} plan until {date}. No payment needed.", { tier: td(x.tier_name), date });
@@ -170,11 +173,22 @@ export default function BillingPage() {
                   {tr("If it is checked today, the plan runs until {date}.", { date: day(s.if_paid[chosen.code][period]) })}{" "}
                   {s.tier !== "free" && s.tier === chosen.code && <span className="font-normal text-stone-500">{tr("The days you still have are added.")}</span>}
                   {s.source === "trial" && s.tier !== chosen.code && <span className="font-normal text-stone-500">{tr("The free trial ends then.")}</span>}
+                  {s.source === "paid" && s.tier !== chosen.code && (
+                    <span className="font-normal text-stone-500">{tr("It replaces your {tier} plan at once. The money left on that plan is counted as extra days in this date.", { tier: td(s.tier_name) })}</span>
+                  )}
+                  {s.source === "gift" && s.tier !== chosen.code && <span className="font-normal text-stone-500">{tr("It replaces the {tier} plan you were given at once.", { tier: td(s.tier_name) })}</span>}
                 </p>
               )}
               <p className="mt-2 whitespace-pre-wrap text-stone-600">{s?.pay?.payment_instructions || tr("Payment details are not set up yet. Contact KrishiOS before you pay.")}</p>
               {s?.pay?.support_contact && <p className="mt-2 text-stone-600">{tr("Questions? {contact}", { contact: s.pay.support_contact })}</p>}
             </div>
+            {tooMuch.length > 0 && (
+              <Alert tone="amber">
+                {tr("You already have more than this plan includes: {list}. You keep all of it, but you cannot add more.", {
+                  list: tooMuch.map((l) => `${tr(l.label)} ${num(s!.usage[l.key].used)} / ${limitText(chosen[l.key])}`).join(", "),
+                })}
+              </Alert>
+            )}
             {s?.pay?.payment_instructions && (
               <>
             <p className="text-sm text-stone-600">{tr("Pay first, then send the transaction code here. Your plan starts when KrishiOS has checked it.")}</p>

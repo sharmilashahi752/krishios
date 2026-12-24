@@ -1340,6 +1340,9 @@ export const ne = {
   "Same in every season": "सबै सिजनमा उही",
   "By selling month": "बेच्ने महिनाअनुसार",
   "By month takes your price as the average of the year and moves it by how dear the selling month usually was at Kalimati, for {crops}. Do not use it if your price is already that of the season.": "महिनाअनुसार छान्दा मूल्यलाई वर्षको औसत मानेर बेच्ने महिना कालीमाटीमा प्राय: कति महँगो हुन्थ्यो त्यसअनुसार मिलाइन्छ, यी बालीमा: {crops}। मूल्य पहिल्यै सिजनकै हो भने यो नछान्नुहोस्।",
+  "It replaces your {tier} plan at once. The money left on that plan is counted as extra days in this date.": "यसले तपाईंको {tier} प्याकेजलाई तुरुन्तै बदल्छ। त्यो प्याकेजमा बाँकी पैसा यही मितिमा थप दिनका रूपमा जोडिएको छ।",
+  "It replaces the {tier} plan you were given at once.": "यसले तपाईंलाई दिइएको {tier} प्याकेजलाई तुरुन्तै बदल्छ।",
+  "You already have more than this plan includes: {list}. You keep all of it, but you cannot add more.": "तपाईंसँग यो प्याकेजमा भएभन्दा पहिल्यै बढी छ: {list}। सबै तपाईंसँगै रहन्छ, तर थप्न मिल्दैन।",
 } as const;
 
 export type Key = keyof typeof ne;

@@ -738,3 +738,24 @@ test("the platform admin finds a business by name, and Escape closes a window", 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("paying for a smaller plan says what happens to the bigger one", async ({ page }) => {
+  await login(page, "sita");
+  const headers = { "access-control-allow-origin": "http://localhost:" + (process.env.E2E_WEB_PORT ?? "3100"), "access-control-allow-credentials": "true", "access-control-allow-headers": "authorization,content-type" };
+  await page.route(/\/api\/billing\/\d+\/$/, async (r) => {
+    if (r.request().method() !== "GET") return r.continue();
+    // Sent by Node, which does not know that port 8000 means the test server here.
+    const answer = await r.fetch({ url: r.request().url().replace("localhost:8000", `127.0.0.1:${process.env.E2E_API_PORT ?? "8000"}`) });
+    const real = await answer.json();
+    await r.fulfill({ headers, json: { ...real, tier: "business", tier_name: "Business", source: "paid", ends_on: "2027-03-01", ended: null, usage: { ...real.usage, max_farms: { used: 5, limit: null } } } });
+  });
+  await page.goto("/billing");
+  await page.getByRole("button", { name: "Choose Grower" }).click();
+  const box = page.getByRole("dialog");
+  await expect(box.getByText("It replaces your Business plan at once.")).toBeVisible();
+  await expect(box.getByText("more than this plan includes: Farms 5 / 3.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Extend" }).click();
+  await expect(box.getByText("The days you still have are added.")).toBeVisible();
+  await expect(box.getByText("It replaces")).toHaveCount(0);
+});
