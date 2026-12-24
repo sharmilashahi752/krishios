@@ -135,6 +135,17 @@ def test_safe_plan_plants_nothing_when_every_mix_loses_in_a_bad_season():
     assert "safest plan is to plant nothing" in r.message
 
 
+def test_safe_plan_still_plants_when_prices_swing_a_lot():
+    """The swings measured at Kalimati: every mix can lose, but planting nothing is no plan."""
+    crops = [realistic("a", 120_000), realistic("b", 110_000)]
+    crops[0].price_vol, crops[1].price_vol = 0.69, 0.48
+    lim = Limits(land=2, budget=1e9)
+    best, balanced, safe = (optimize(crops, lim, risk=g) for g in ("profit", "balanced", "safe"))
+    assert safe.risk["crops_used"] and safe.risk["goal"] == "safe" and "loses the least" in safe.message
+    assert best.risk["bad_season_profit"] < safe.risk["bad_season_profit"] < 0
+    assert safe.risk["bad_season_profit"] >= balanced.risk["bad_season_profit"] - 1
+
+
 @pytest.mark.parametrize("goal", ["balanced", "safe"])
 @pytest.mark.parametrize("seed", range(5))
 def test_risk_goals_never_break_limits(goal, seed):

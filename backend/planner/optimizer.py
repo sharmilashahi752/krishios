@@ -26,6 +26,11 @@ cost shock, as in Krishi Finance). CVaR_10 is the average profit of the worst
     risk = "balanced" maximize ½·Z + ½·CVaR_10
     risk = "safe"     maximize CVaR_10 (best result in a bad season)
 
+When prices move so much that every mix loses in a bad season, "safe" alone would plant
+nothing. It then takes the smallest weight on Z (SAFE_STEPS) with which a mix is worth
+planting: the one that loses least in a bad season for what it earns, still more careful
+than "balanced". The message says so.
+
 Spreading land over crops whose prices do not move together raises CVaR, so
 the safer plans mix more crops. The size of the price shocks is measured from years of
 Kalimati prices where there are enough (crops/swings.py); the rest is an assumption.
@@ -97,6 +102,7 @@ class Result:
 
 
 RISK_WEIGHT = {"profit": 1.0, "balanced": 0.5, "safe": 0.0}  # weight on expected profit; the rest on CVaR
+SAFE_STEPS = (0.1, 0.2, 0.3, 0.4)  # tried in turn when "safe" would plant nothing
 TAIL = 0.10  # "bad season" = worst 10% of simulated seasons
 VOL = {"price": 0.20, "yield": 0.15, "cost": 0.08}  # same defaults as Krishi Finance
 
@@ -136,6 +142,18 @@ def risk_summary(crops: list[CropInput], x, runs: int = 4000, seed: int = 7) -> 
 
 
 def optimize(crops: list[CropInput], limits: Limits, risk: str = "profit", scenarios: int = 500) -> Result:
+    result = _solve(crops, limits, risk, scenarios, RISK_WEIGHT.get(risk, 1.0))
+    if risk == "safe" and result.status == "optimal" and not result.risk["crops_used"]:
+        for weight in SAFE_STEPS:
+            other = _solve(crops, limits, risk, scenarios, weight)
+            if other.status == "optimal" and other.risk["crops_used"]:
+                other.message = ("Every crop mix can lose money in a bad season. This one loses the least for what it "
+                                 "can earn. Planting a smaller area is safer still.")
+                return other
+    return result
+
+
+def _solve(crops: list[CropInput], limits: Limits, risk: str, scenarios: int, w: float) -> Result:
     if not crops:
         return Result("infeasible", "No crops to plan.")
     if limits.land <= 0:
@@ -176,7 +194,6 @@ def optimize(crops: list[CropInput], limits: Limits, risk: str = "profit", scena
         bounds.append((cr.min_area, upper))
 
     m = A_ub.shape[0]
-    w = RISK_WEIGHT[risk]
     if w < 1:
         # Extra variables: eta (free) and u_s >= 0 for each simulated season.
         S = scenarios

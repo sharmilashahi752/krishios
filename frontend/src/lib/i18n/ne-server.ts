@@ -243,6 +243,8 @@ export const neServer: Record<string, string> = {
   "Optimal plan found.": "सबैभन्दा राम्रो योजना भेटियो।",
   "No crop is expected to make a profit with these assumptions, so the best plan is to plant nothing.":
     "यी अनुमानमा कुनै बालीबाट नाफा हुने देखिँदैन, त्यसैले केही नलगाउनु नै राम्रो हुन्छ।",
+  "Every crop mix can lose money in a bad season. This one loses the least for what it can earn. Planting a smaller area is safer still.":
+    "नराम्रो सिजनमा जुनसुकै बाली मिश्रणमा पनि घाटा हुन सक्छ। कमाइको तुलनामा सबैभन्दा कम घाटा हुने यही हो। अझ कम जग्गामा लगाउनु झन् सुरक्षित हुन्छ।",
   "Every crop mix loses money in a bad season with these assumptions, so the safest plan is to plant nothing.":
     "यी अनुमानमा नराम्रो मौसममा हरेक बाली मिश्रणले घाटा दिन्छ, त्यसैले केही नलगाउनु नै सबैभन्दा सुरक्षित हो।",
   "No plan fits these limits. Lower the minimum areas or raise budget, water or labour.":
