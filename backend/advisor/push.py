@@ -46,6 +46,7 @@ TEXTS = {
     "nearby_disease": ("Farms in your district found a crop disease", "तपाईंको जिल्लाका खेतमा बालीको रोग देखियो"),
     "recheck_photo": ("Time to take a new leaf photo", "पातको नयाँ फोटो खिच्ने समय भयो"),
     "harvest_due": ("A crop should be ready to harvest", "बाली टिप्ने बेला भएको हुनुपर्छ"),
+    "harvest_wait": ("Wait before you pick a sprayed crop", "औषधि छरेको बाली टिप्न पर्खनुहोस्"),
     "close_cycle": ("A crop season has ended", "एउटा बाली सिजन सकियो"),
     "plan_next": ("It is time to plan the next season", "अर्को सिजनको योजना बनाउने समय भयो"),
     "price_up": ("The price of a crop you have not sold is up", "तपाईंले बेच्न बाँकी बालीको मूल्य बढेको छ"),

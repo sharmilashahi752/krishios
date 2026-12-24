@@ -9,6 +9,7 @@ import datetime as dt
 from django.db.models import Q, Sum
 from django.utils import timezone
 
+from diary import safety
 from diary.loans import finance_summary
 from diary.models import CropCycle, Task
 from diary.reports import farm_summary, money_owed
@@ -107,18 +108,21 @@ def _nearby(farm, today, sick):
 
 def _crops(farm, today):
     cycles = list(CropCycle.objects.filter(farm=farm).exclude(status=CropCycle.Status.CLOSED).select_related("crop"))
+    waiting = {w["cycle"]: w for w in safety.still_waiting(farm)}
+    for w in waiting.values():
+        yield _signal("harvest_wait", "amber", "/harvests", str(w["cycle"]), crop=w["crop"], item=w["item"], date=w["until"])
     for c in cycles:
         c.harvested = float(c.harvests.aggregate(s=Sum("quantity_kg"))["s"] or 0)
         c.sold = float(c.sales.aggregate(s=Sum("quantity_kg"))["s"] or 0)
         end = c.expected_end_date
-        if end and not c.harvested and end <= today + dt.timedelta(days=HARVEST_SOON_DAYS):
+        if c.id not in waiting and end and not c.harvested and end <= today + dt.timedelta(days=HARVEST_SOON_DAYS):
             yield _signal("harvest_due", "amber", "/harvests", str(c.id), task={**_due(today), "cycle": c.id},
                           crop=c.crop.name, date=end)
         elif end and c.harvested and end < today - dt.timedelta(days=CLOSE_AFTER_DAYS):
             yield _signal("close_cycle", "blue", "/cycles", str(c.id), crop=c.crop.name, date=end)
     soon = today + dt.timedelta(days=NEXT_PLAN_DAYS)
-    waiting = Plan.objects.filter(farm=farm, status=Plan.Status.DRAFT).exists()
-    if farm.fields.exists() and not waiting and all(c.expected_end_date and c.expected_end_date <= soon for c in cycles):
+    draft = Plan.objects.filter(farm=farm, status=Plan.Status.DRAFT).exists()
+    if farm.fields.exists() and not draft and all(c.expected_end_date and c.expected_end_date <= soon for c in cycles):
         yield _signal("plan_next", "blue", "/planner", money=True)
     yield from _to_sell(farm, cycles)
 

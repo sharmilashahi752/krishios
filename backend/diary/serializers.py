@@ -209,7 +209,7 @@ class InventoryItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = InventoryItem
-        fields = ["id", "farm", "name", "category", "unit", "low_stock_level", "quantity", "low_stock"]
+        fields = ["id", "farm", "name", "category", "unit", "low_stock_level", "waiting_days", "quantity", "low_stock"]
 
     validate_low_stock_level = staticmethod(_not_negative)
 
@@ -326,8 +326,9 @@ class HarvestSerializer(HappenedMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Harvest
-        fields = ["id", "cycle", "crop_name", "farm", "date", "quantity_kg", "grade", "notes", "recorded_by", "recorded_by_name"]
-        read_only_fields = ["recorded_by"]
+        fields = ["id", "cycle", "crop_name", "farm", "date", "quantity_kg", "grade", "notes", "recorded_by", "recorded_by_name",
+                  "public_token"]
+        read_only_fields = ["recorded_by", "public_token"]
 
     def validate_quantity_kg(self, v):
         if v <= 0:

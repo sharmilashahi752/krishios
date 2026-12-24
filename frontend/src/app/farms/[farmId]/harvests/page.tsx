@@ -3,11 +3,13 @@ import { useState } from "react";
 
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
-import { Button, PageHeader } from "@/components/ui";
+import { BuyerPageModal } from "@/components/BuyerPage";
+import { Alert, Button, PageHeader } from "@/components/ui";
 import { downloadCsv } from "@/lib/csv";
 import { useAuth } from "@/lib/auth";
 import { useFarm } from "@/lib/farm";
 import { day, kg, npr, num, today } from "@/lib/format";
+import { useFetch } from "@/lib/hooks";
 import { useCycleOptions } from "@/lib/useCycles";
 import { td, tr } from "@/lib/i18n";
 
@@ -21,6 +23,15 @@ interface Harvest {
   notes: string;
   recorded_by: number;
   recorded_by_name: string;
+  public_token: string | null;
+}
+
+interface Wait {
+  cycle: number;
+  crop: string;
+  item: string;
+  used: string;
+  until: string;
 }
 
 interface Sale {
@@ -40,13 +51,21 @@ export default function HarvestsPage() {
   const { farm, canEdit } = useFarm();
   const { user } = useAuth();
   const { options } = useCycleOptions(farm.id);
-  const [, setV] = useState(0);
+  const [v, setV] = useState(0);
+  const [shown, setShown] = useState<number | null>(null);
+  const { data: waits } = useFetch<Wait[]>(`/farms/${farm.id}/waiting-days/`);
 
   return (
     <>
       <PageHeader title={tr("Harvests and sales")} subtitle={tr("Record each harvest batch and each sale against its crop cycle. This is what the plan vs actual report uses.")} />
       <div className="space-y-6">
+        {waits?.map((w) => (
+          <Alert key={w.cycle} tone="amber">
+            {tr("Do not pick the {crop} before {date}: {item} was used on {used}.", { crop: td(w.crop), date: day(w.until), item: w.item, used: day(w.used) })}
+          </Alert>
+        ))}
         <RecordsSection<Harvest>
+          key={`harvests${v}`}
           title={tr("Harvests")}
           listPath={`/harvests/?cycle__farm=${farm.id}`}
           apiPath="/harvests/"
@@ -59,6 +78,9 @@ export default function HarvestsPage() {
             { head: tr("Quantity"), cell: (h) => kg(h.quantity_kg, 1), className: "num" },
             { head: tr("Grade"), cell: (h) => h.grade || "–" },
             { head: tr("By"), cell: (h) => h.recorded_by_name },
+            ...(canEdit
+              ? [{ head: tr("Buyers"), cell: (h: Harvest) => <Button size="sm" variant="ghost" onClick={() => setShown(h.id)}>{h.public_token ? tr("QR code") : tr("Make a page")}</Button> }]
+              : []),
           ]}
           footer={(rows) => <p className="mt-3 text-right text-sm font-medium">{tr("Total {amount}", { amount: kg(rows.reduce((s, r) => s + r.quantity_kg, 0)) })}</p>}
           fields={[
@@ -70,7 +92,6 @@ export default function HarvestsPage() {
           ]}
           waitLabel={(v) => `${tr("Harvests")}, ${day(String(v.date))}: ${options.find((o) => o.value === v.cycle)?.label ?? ""}, ${kg(Number(v.quantity_kg), 1)}`}
           newValues={() => ({ date: today(), cycle: options[0]?.value })}
-          onChange={() => setV((x) => x + 1)}
         />
         {canEdit && (
           <RecordsSection<Sale>
@@ -122,6 +143,7 @@ export default function HarvestsPage() {
           />
         )}
       </div>
+      {shown !== null && <BuyerPageModal harvest={shown} onClose={() => (setShown(null), setV((x) => x + 1))} />}
     </>
   );
 }

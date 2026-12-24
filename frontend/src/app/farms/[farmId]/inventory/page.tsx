@@ -15,6 +15,7 @@ interface Item {
   category: string;
   unit: string;
   low_stock_level: number;
+  waiting_days: number | null;
   quantity: number;
   low_stock: boolean;
 }
@@ -76,9 +77,10 @@ export default function InventoryPage() {
             { name: "category", label: tr("Category"), type: "select", required: true, options: CATS.map((c) => ({ ...c, label: tr(c.label) })) },
             { name: "unit", label: tr("Unit"), required: true, placeholder: tr("kg, litre, packet…") },
             { name: "low_stock_level", label: tr("Warn me when stock falls to"), type: "number" },
+            { name: "waiting_days", label: tr("Waiting days before harvest"), type: "number", hint: tr("Only for pesticides. The number is on the label.") },
           ]}
           newValues={() => ({ category: "fertilizer", unit: "kg" })}
-          fromForm={(v) => ({ ...v, farm: farm.id, low_stock_level: v.low_stock_level ?? 0 })}
+          fromForm={(v) => ({ ...v, farm: farm.id, low_stock_level: v.low_stock_level ?? 0, waiting_days: v.waiting_days ?? null })}
           onChange={bump}
         />
         <RecordsSection<Movement>
@@ -103,7 +105,7 @@ export default function InventoryPage() {
             { name: "quantity", label: tr("Quantity"), type: "number", required: true },
             { name: "unit_cost_npr", label: tr("Unit cost (Rs)"), type: "number", hint: tr("For purchases.") },
             { name: "record_expense", label: tr("Also add this purchase to expenses"), type: "checkbox" },
-            { name: "cycle", label: tr("Used on crop cycle"), type: "select", options },
+            { name: "cycle", label: tr("Used on crop cycle"), type: "select", options, hint: tr("Choose the crop when you use a pesticide, so that KrishiOS can count the waiting days.") },
             { name: "note", label: tr("Note") },
           ]}
           newValues={() => ({ date: today(), kind: "in", item: items?.[0]?.id })}

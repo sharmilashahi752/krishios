@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 from crops.models import Crop
@@ -125,6 +126,8 @@ class InventoryItem(models.Model):
     category = models.CharField(max_length=12, choices=Category.choices, default=Category.OTHER)
     unit = models.CharField(max_length=20, default="kg")
     low_stock_level = models.FloatField(default=0)
+    waiting_days = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(365)],
+                                                    help_text="Pesticides: days to wait before harvest, from the label")
 
     class Meta:
         ordering = ["name"]
@@ -177,6 +180,8 @@ class Harvest(models.Model):
     quantity_kg = models.FloatField()
     grade = models.CharField(max_length=20, blank=True, help_text="e.g. A, B, reject")
     notes = models.CharField(max_length=200, blank=True)
+    public_token = models.CharField(max_length=24, null=True, blank=True, unique=True, editable=False,
+                                    help_text="Set while buyers may open this harvest's page")
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
 
     class Meta:

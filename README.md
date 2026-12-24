@@ -69,6 +69,17 @@ device and shows on its lock screen, so it says only what kind of thing needs at
 no amounts, names or crops. Phones need the https address of the online site; an iPhone also needs KrishiOS on
 its home screen. Set `PUSH_CONTACT` online, because Apple asks for a contact.
 
+**Disease warnings from nearby farms.** An owner can join on the Disease check page. Joined businesses then see how
+many other joined farms in their district photographed a crop disease in the last 14 days, once at least two did
+(`backend/vision/nearby.py`). It never says which farm, who, or shows a photo, and who does not share sees nothing.
+The advisor warns farms that grow the crop. 14 days and two farms are our own choices.
+
+**Waiting days and the page for buyers.** A pesticide in the inventory can hold the waiting days from its label. When it
+is used on a crop, KrishiOS says until when not to pick it (`backend/diary/safety.py`). For any harvest an owner or
+manager can make a public page with a QR code: farm, district, crop, dates and the pesticides used, with "waited long
+enough", "picked too early" or "not recorded". It has no money, amounts or names of people, says that nobody has checked
+the records, and can be closed again. The QR code is made in `frontend/src/lib/qr.ts` without an outside service.
+
 **Staying signed in.** The website keeps a 15-minute access key in memory only. The 7-day refresh key is in
 an HttpOnly, SameSite=Strict cookie (Secure when online) that scripts on the page cannot read
 (`backend/accounts/session.py`). Signing out cancels the refresh key on the server; an access key already
@@ -314,7 +325,7 @@ cd backend
 pytest
 ```
 
-244 tests: the optimizer against hand-solved problems and 20 random problems;
+251 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -337,7 +348,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 39 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 42 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

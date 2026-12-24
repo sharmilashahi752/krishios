@@ -145,6 +145,7 @@ REST_FRAMEWORK = {
         "login": os.environ.get("THROTTLE_LOGIN", "30/min"),
         "signup": os.environ.get("THROTTLE_SIGNUP", "20/hour"),
         "report": "10/min",
+        "public": "60/min",
         "ai": os.environ.get("THROTTLE_AI", "20/min"),
     },
     # How many proxies stand in front of Django; without it a caller could invent their address.

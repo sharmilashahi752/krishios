@@ -815,3 +815,63 @@ test("alerts on this device: switch on, one arrives, switch off", async ({ page,
   await page.getByRole("button", { name: "Switch alerts off" }).click();
   await expect(page.getByRole("button", { name: "Switch alerts on" })).toBeVisible();
 });
+
+test("an owner joins and leaves the disease warnings of the district", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/vision"));
+  await expect(page.getByText("Get a warning when other farms in Banke find a disease on their crops.")).toBeVisible();
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.getByText(/No disease was found by 2 or more other joined farms in Banke/)).toBeVisible();
+  await page.getByRole("button", { name: "Leave the warnings" }).click();
+  await expect(page.getByRole("button", { name: "Join", exact: true })).toBeVisible();
+});
+
+test("a pesticide starts the waiting days, and a buyer reads the harvest page without signing in", async ({ page, browser }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = page.url().replace(/\/?$/, "");
+  await page.goto(`${farm}/inventory`);
+  await page.getByRole("button", { name: "Add item" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByLabel("Name").fill("Mancozeb");
+  await box.getByLabel("Category").selectOption("pesticide");
+  await box.getByLabel(/Waiting days before harvest/).fill("7");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+  for (const [kind, crop] of [["in", false], ["out", true]] as const) {
+    await page.getByRole("button", { name: "Record stock in/out" }).click();
+    await box.getByLabel("Item").selectOption({ label: kind === "in" ? "Mancozeb (0 kg)" : "Mancozeb (2 kg)" });
+    await box.getByLabel("Movement").selectOption(kind);
+    await box.getByLabel("Quantity").fill(kind === "in" ? "2" : "1");
+    if (crop) await box.getByLabel(/Used on crop cycle/).selectOption({ index: 1 });
+    await box.getByRole("button", { name: "Save" }).click();
+    await expect(box).toHaveCount(0);
+  }
+  await page.goto(`${farm}/harvests`);
+  await expect(page.getByText(/^Do not pick the .+: Mancozeb was used on/)).toBeVisible();
+  await page.getByRole("button", { name: "Record harvest" }).click();
+  await box.getByLabel("Crop cycle").selectOption({ index: 0 }); // the crop sprayed above: that list starts with an empty line
+  await box.getByLabel("Quantity (kg)").fill("5");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+
+  await page.getByRole("row", { name: /\b5\.0 kg|\b5 kg/ }).getByRole("button", { name: "Make a page" }).click();
+  await expect(box.getByText("Picked too early")).toBeVisible();
+  await box.getByRole("button", { name: "Make the page and QR code" }).click();
+  await expect(box.getByRole("img", { name: "QR code" })).toBeVisible();
+  const link = (await box.getByRole("link", { name: /\/h\// }).getAttribute("href"))!;
+  const buyer = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage();
+  await buyer.goto(link);
+  await expect(buyer.getByText(/Kohalpur farm/)).toBeVisible();
+  await expect(buyer.getByText(/^Used on .+, 0 days before picking\. The label asks for 7 days\.$/)).toBeVisible();
+  await buyer.goto(`${link}?label=1`);
+  await expect(buyer.getByRole("img", { name: "QR code" })).toBeVisible();
+  expect(await buyer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  page.once("dialog", (d) => d.accept());
+  await box.getByRole("button", { name: "Close the page" }).click();
+  await expect(box.getByRole("button", { name: "Make the page and QR code" })).toBeVisible();
+  await buyer.goto(link);
+  await expect(buyer.getByText("This page does not exist any more. Ask the seller.")).toBeVisible();
+});

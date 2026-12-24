@@ -41,6 +41,7 @@ MEANING = {
     "water": "Water the growing crop's roots will need over these days after rain; if the field is still wet or the crop is "
              "finished, it needs less. Furrow irrigation must supply about 1.7 times as much. Check the soil first.",
     "harvest_due": "The crop's expected end date is near or past and no harvest is recorded.",
+    "harvest_wait": "This pesticide was used on the crop; do not harvest it before this date (waiting days from the label).",
     "close_cycle": "The crop's end date is long past; if it is finished, set its cycle to Closed in the app.",
     "plan_next": "All growing crops end within 30 days (or nothing grows) and there is no draft plan for the next season.",
     "price_up": "kg is ALREADY HARVESTED and not recorded as sold. Its Kalimati wholesale price is now above its usual recent price.",

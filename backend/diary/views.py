@@ -1,11 +1,20 @@
-from django.db.models import Q
-from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied, ValidationError
+import secrets
 
-from accounts.permissions import EDITORS, WORKER, role_in
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes, throttle_classes
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+
+from accounts.permissions import EDITORS, WORKER, audit, require_role, role_in
 from advisor.notify import tell_assigned
+from config.throttles import PublicThrottle
+from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
 
+from . import safety
 from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task
 from .serializers import (
     ActivitySerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
@@ -142,6 +151,22 @@ class HarvestViewSet(OwnRecordsMixin, RecordedByMixin, OrgScopedViewSet):
         check_sold(instance.cycle, left)
         super().perform_destroy(instance)
 
+    @action(detail=True, methods=["get", "post", "delete"])
+    def share(self, request, pk=None):
+        """The page for buyers: look at it first, make its link, or take the link away."""
+        h = self.get_object()
+        org = self.org_id_of(h)
+        require_role(request.user, org, EDITORS)
+        if request.method == "POST" and not h.public_token:
+            h.public_token = secrets.token_urlsafe(12)
+            h.save(update_fields=["public_token"])
+            audit(request.user, org, "update", h, "Made a page for buyers")
+        elif request.method == "DELETE" and h.public_token:
+            h.public_token = None
+            h.save(update_fields=["public_token"])
+            audit(request.user, org, "update", h, "Removed the page for buyers")
+        return Response({"token": h.public_token, "page": safety.buyer_page(h), "without_crop": safety.without_crop(h)})
+
 
 class SaleViewSet(RecordedByMixin, OrgScopedViewSet):
     queryset = Sale.objects.select_related("cycle__crop")
@@ -171,3 +196,19 @@ class OtherIncomeViewSet(RecordedByMixin, OrgScopedViewSet):
     serializer_class = OtherIncomeSerializer
     filterset_fields = ["farm", "kind"]
     read_roles = EDITORS
+
+
+@api_view(["GET"])
+def waiting_days(request, farm_id):
+    farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
+    return Response(safety.still_waiting(farm))
+
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([PublicThrottle])
+def public_harvest(request, token):
+    """For a buyer who scanned the code: no sign-in."""
+    h = get_object_or_404(Harvest.objects.select_related("cycle__farm", "cycle__crop"), public_token=token)
+    return Response(safety.buyer_page(h))

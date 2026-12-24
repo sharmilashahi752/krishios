@@ -39,6 +39,8 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("{crop} needs about {mm} mm of water in the next {n} days ({m3} m³ on your field). Check the soil first.", { crop, mm: num(p.mm), m3: num(p.m3), n: p.days });
     case "harvest_due":
       return tr("{crop} should be ready around {date}, but no harvest is recorded yet.", { crop, date });
+    case "harvest_wait":
+      return tr("Do not pick the {crop} before {date}: {item} was used on it.", { crop, date, item: p.item });
     case "close_cycle":
       return tr("The {crop} season ended on {date}. If it is finished, close the crop cycle.", { crop, date });
     case "plan_next":

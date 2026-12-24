@@ -15,5 +15,9 @@ class ReportThrottle(UserRateThrottle):
     scope = "report"
 
 
+class PublicThrottle(AnonRateThrottle):
+    scope = "public"
+
+
 class AIThrottle(UserRateThrottle):
     scope = "ai"
