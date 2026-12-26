@@ -65,7 +65,7 @@ function SensorCard({ s, canEdit, now, onChange, onEdit, onConnect }: { s: Senso
       {canEdit && s.last_raw !== null && !(setUp && s.last_pct !== null) && (
         <div className="mt-3">
           <Alert tone="blue">
-            {tr("Every sensor counts differently. Teach KrishiOS yours: put it in dry soil, wait for a reading and press “Dry now”. Then water around it, wait for a reading and press “Wet now”.")}
+            {tr("Every sensor counts differently. Teach KrishiOS yours: put it in dry soil, wait for a reading and press “Dry now”. Then water around it, wait for a reading and press “Wet now”. The EN button on the board sends a reading at once.")}
           </Alert>
         </div>
       )}
@@ -87,10 +87,10 @@ function SensorCard({ s, canEdit, now, onChange, onEdit, onConnect }: { s: Senso
         <div className="mt-4 flex flex-wrap gap-2">
           {s.last_raw !== null && !old && (
             <>
-              <Button size="sm" variant="secondary" onClick={() => mark({ dry_raw: s.last_raw })}>
+              <Button size="sm" variant="secondary" onClick={() => (s.dry_raw === null || confirm(tr("Replace what you taught as dry soil?"))) && mark({ dry_raw: s.last_raw })}>
                 {tr("Dry now")}
               </Button>
-              <Button size="sm" variant="secondary" onClick={() => mark({ wet_raw: s.last_raw })}>
+              <Button size="sm" variant="secondary" onClick={() => (s.wet_raw === null || confirm(tr("Replace what you taught as wet soil?"))) && mark({ wet_raw: s.last_raw })}>
                 {tr("Wet now")}
               </Button>
             </>
@@ -185,7 +185,16 @@ export default function SensorsPage() {
       ) : fields?.length === 0 ? (
         <FirstField text={tr("A sensor belongs to a field. Add your fields first.")} />
       ) : sensors.length === 0 ? (
-        <Alert tone="blue">{tr("No sensors yet. You need a soil moisture sensor and a board with WiFi, such as an ESP32.")}</Alert>
+        <Card title={tr("How to start")} icon="sprout">
+          <p className="text-sm text-stone-600">{tr("No sensors yet. You need a soil moisture sensor and a board with WiFi, such as an ESP32.")}</p>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+            <li>{tr("Connect the sensor to the ESP32: VCC to 3V3, GND to GND, and AOUT to pin 34.")}</li>
+            <li>{tr("Press “Add sensor” here and choose the field.")}</li>
+            <li>{tr("Press “Connect the board” and send the ready program to the ESP32.")}</li>
+            <li>{tr("Teach KrishiOS dry soil and wet soil with one press each.")}</li>
+            <li>{tr("Choose below which percentage you water. KrishiOS then tells you when the field is too dry.")}</li>
+          </ol>
+        </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           {sensors.map((s) => (

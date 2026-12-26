@@ -1732,7 +1732,7 @@ export const ne = {
   "Moist enough": "ओस पुगेको छ",
   "Last reading {date}": "पछिल्लो नाप {date}",
   "Press Edit and choose below which percentage you water. Then KrishiOS tells you when the field is too dry.": "सम्पादन थिचेर कति प्रतिशतभन्दा कममा पानी दिनुहुन्छ छान्नुहोस्। त्यसपछि खेत धेरै सुक्दा KrishiOS ले खबर गर्छ।",
-  "Every sensor counts differently. Teach KrishiOS yours: put it in dry soil, wait for a reading and press “Dry now”. Then water around it, wait for a reading and press “Wet now”.": "हरेक सेन्सरको अङ्क फरक हुन्छ। आफ्नो सेन्सर सिकाउनुहोस्: सुक्खा माटोमा राखेर नाप आउन दिनुहोस् र “अहिले सुक्खा” थिच्नुहोस्। त्यसपछि वरिपरि पानी दिएर नाप आउन दिनुहोस् र “अहिले भिजेको” थिच्नुहोस्।",
+  "Every sensor counts differently. Teach KrishiOS yours: put it in dry soil, wait for a reading and press “Dry now”. Then water around it, wait for a reading and press “Wet now”. The EN button on the board sends a reading at once.": "हरेक सेन्सरको अङ्क फरक हुन्छ। आफ्नो सेन्सर सिकाउनुहोस्: सुक्खा माटोमा राखेर नाप आउन दिनुहोस् र “अहिले सुक्खा” थिच्नुहोस्। त्यसपछि वरिपरि पानी दिएर नाप आउन दिनुहोस् र “अहिले भिजेको” थिच्नुहोस्। बोर्डको EN बटन थिच्दा तुरुन्तै नाप आउँछ।",
   "Soil moisture": "माटोको ओस",
   "Dry now": "अहिले सुक्खा",
   "Wet now": "अहिले भिजेको",
@@ -1767,6 +1767,13 @@ export const ne = {
   "the price falls to": "मूल्य घटेर यति झर्दा",
   "Price in Rs per kg": "प्रति केजी मूल्य (रु)",
   "Price alert": "मूल्यको खबर",
+  "Replace what you taught as dry soil?": "सुख्खा माटो भनेर पहिले सिकाएको फेर्ने हो?",
+  "Replace what you taught as wet soil?": "भिजेको माटो भनेर पहिले सिकाएको फेर्ने हो?",
+  "Connect the sensor to the ESP32: VCC to 3V3, GND to GND, and AOUT to pin 34.": "सेन्सरलाई ESP32 मा जोड्नुहोस्: VCC लाई 3V3 मा, GND लाई GND मा र AOUT लाई पिन 34 मा।",
+  "Press “Add sensor” here and choose the field.": "यहाँ “सेन्सर थप्नुहोस्” थिचेर खेत छान्नुहोस्।",
+  "Press “Connect the board” and send the ready program to the ESP32.": "“बोर्ड जोड्नुहोस्” थिचेर तयार प्रोग्राम ESP32 मा पठाउनुहोस्।",
+  "Teach KrishiOS dry soil and wet soil with one press each.": "सुख्खा र भिजेको माटो एक-एक पटक थिचेर KrishiOS लाई सिकाउनुहोस्।",
+  "Choose below which percentage you water. KrishiOS then tells you when the field is too dry.": "कति प्रतिशतभन्दा कम हुँदा पानी दिने हो छान्नुहोस्। त्यसपछि खेत धेरै सुक्दा KrishiOS ले खबर गर्छ।",
 } as const;
 
 export type Key = keyof typeof ne;
