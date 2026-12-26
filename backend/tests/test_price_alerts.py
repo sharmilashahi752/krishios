@@ -79,7 +79,7 @@ def test_copilot_fills_in_an_alert_and_a_new_price_replaces_the_old(tomato):
     for price in (60, 70):
         t = FarmTools(owner, farm, "owner")
         t.run("propose_price_alert", {"crop": "tomato", "when": "rises", "price_npr_per_kg": price})
-        assert len(t.actions) == 1 and PriceAlert.objects.count() == (price == 70)
+        assert t.actions[0]["data"]["crop"] == "Tomato" and PriceAlert.objects.count() == (price == 70)
         records.save(t.actions[0], SimpleNamespace(user=owner), farm)
     assert [str(a.price_npr_per_kg) for a in PriceAlert.objects.all()] == ["70.00"]
     t = FarmTools(owner, farm, "owner")

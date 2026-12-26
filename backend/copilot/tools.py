@@ -38,7 +38,7 @@ class FarmTools:
         data.update(
             farm=f.name, location=", ".join(x for x in (f.municipality, f.district) if x),
             total_area_ha=round(f.total_area_ha, 4), total_area_in={u: round(f.total_area_ha / ha, 2) for u, ha in LAND_UNITS_HA.items() if u != "ha"}, land_unit=f.preferred_land_unit,
-            fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type, **self._soil(x)} for x in f.fields.prefetch_related("soil_tests", "sensors")],
+            fields=[{"name": x.name, "area_ha": x.area_ha, "water_can_be_brought_to_it": x.irrigated, "soil": x.soil_type, **self._soil(x)} for x in f.fields.prefetch_related("soil_tests", "sensors")],
             do_not_harvest_before=[{"crop": w["crop"], "date": str(w["until"]), "because": f"{w['item']} was used on {w['used']}"}
                                    for w in safety.still_waiting(f)],
             active_crops=[{"crop": c.crop.name, "area_ha": c.area_ha, "status": c.status, "started": str(c.start_date),
@@ -325,7 +325,8 @@ class FarmTools:
     def propose_price_alert(self, crop: str, when: str, price_npr_per_kg: float):
         if when not in ("rises", "falls"):
             return {"error": "when must be rises or falls."}
-        data = {"crop": crop.strip()[:60], "below": when == "falls", "price_npr_per_kg": records.money(price_npr_per_kg, "price_npr_per_kg")}
+        crop = Crop.objects.filter(name__iexact=crop.strip()).values_list("name", flat=True).first() or crop.strip()[:60]
+        data = {"crop": crop, "below": when == "falls", "price_npr_per_kg": records.money(price_npr_per_kg, "price_npr_per_kg")}
         return self._propose("price_alert", data, f"Tell me when {data['crop']} {when} to Rs {data['price_npr_per_kg']} per kg at Kalimati")
 
     def propose_stock(self, item: str, kind: str, quantity: float, quantity_unit: str, total_cost_npr: float | None = None, crop: str = "",
