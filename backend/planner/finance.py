@@ -155,6 +155,7 @@ def budget_tracking(plan):
         "planned_cost": plan.expected_cost,
         "spent_on_crops": spent_total,
         "spent_farm_wide": farm_wide,
+        "spent_total": spent_total + farm_wide,
         "remaining_budget": plan.budget_npr - spent_total - farm_wide,
         "cycles": rows,
     }

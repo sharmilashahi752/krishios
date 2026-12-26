@@ -110,3 +110,34 @@ def test_the_same_number_pays_and_saves_once(two):  # noqa: F811
     assert owed(a, r) == 500
     assert a.post(pay, {"amount_npr": "300"}, format="json", HTTP_IDEMPOTENCY_KEY="p2").status_code == 200 and owed(a, r) == 200  # a real second payment
     assert a.post(pay, {"amount_npr": "1"}, format="json", HTTP_IDEMPOTENCY_KEY="x" * 65).status_code == 400
+
+
+def test_copilot_knows_who_is_owed(two):  # noqa: F811
+    from copilot import agent
+    from copilot.models import Conversation
+    from copilot.tools import FarmTools
+
+    a, mine, _, _ = two
+    r = ram(a, mine)
+    work(a, mine, [{"labourer": r, "days": 1.5}])
+    send(a, f"/api/labourers/{r}/pay/", 200, amount_npr="200")
+    farm, sita = Farm.objects.get(id=mine["farms"]), get_user_model().objects.get(username="sita")
+    out = FarmTools(sita, farm, "owner").run("money_owed", {})
+    assert out["workers"][-1] == {"name": "Ram", "day_wage": 800, "days_worked": 1.5, "wages_not_paid": 1000}
+    assert "Ram" not in [s["name"] for s in out["shops_and_others"]]  # wages are not counted as a shop too
+    assert "error" in FarmTools(sita, farm, "worker").run("money_owed", {})
+    for q in ("How much do I owe in wages?", "ज्याला कति तिर्न बाँकी छ?"):  # without AI as well
+        text = agent.answer_offline(Conversation(farm=farm, user=sita), FarmTools(sita, farm, "owner"), q)
+        assert "Ram (wages): Rs 1,000" in text, text
+
+
+def test_copilot_and_analytics_say_the_same_profit(two):  # noqa: F811
+    from copilot.tools import FarmTools
+
+    a, mine, _, _ = two
+    f = mine["farms"]
+    work(a, mine, [{"labourer": ram(a, mine), "days": 2}])  # belongs to no crop
+    send(a, "/api/other-income/", farm=f, date=DAY, kind="subsidy", amount_npr="5000")
+    said = FarmTools(get_user_model().objects.get(username="sita"), Farm.objects.get(id=f), "owner").run("crop_profitability", {})["whole_farm"]
+    assert said["costs_that_belong_to_no_crop"] >= 1600 and said["subsidies_and_other_income"] >= 5000
+    assert abs(said["total_profit"] - a.get(f"/api/farms/{f}/analytics/").data["kpis"]["profit"]) < 0.01

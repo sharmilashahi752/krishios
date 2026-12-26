@@ -15,6 +15,7 @@ from config import bikram_sambat
 
 from .models import Message
 from .rag import gemini_client
+from . import number_check
 from .tools import DECLARATIONS, FarmTools
 
 log = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ SYSTEM = """You are Krishi Copilot, the assistant inside KrishiOS, a farm manage
 Today is {today}. You are helping {name} ({role}) on the farm "{farm}" ({location}). Land unit they use: {unit} (1 ha = {unit_per_ha:.2f} {unit}).
 
 Rules:
-- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather, market prices) call the tools. Never invent farm numbers.
+- For questions about THIS farm (tasks, money, crops, stock, sales, plans, disease photos, weather, market prices) call the tools. Never invent farm numbers. Do not add or subtract them yourself: use the totals and differences the tools give, or name the single figures.
 - For farming and money advice (diseases, fertilizer, pests, practices, budgeting, risk) answer from the KrishiOS guide passages. Passages found for the question are given with it; call search_knowledge for more.
 - The passages given with the question were found with the farmer's own words, and the guides are in English. If none fits, call search_knowledge with an English query before saying the guides do not cover something.
 - Put a passage's [n] marker only after a sentence that the passage itself says. Never put [n] on farm figures from the tools. Give figures (percentages, doses, spacing, days) exactly as the passage gives them, never your own.
@@ -92,7 +93,7 @@ def _proposals(conversation, limit=6):
 
 
 def _json(o, nepali=False):
-    text = json.dumps(o, default=str)
+    text = json.dumps(number_check.tidy(o), default=str)
     return json.loads(_add_bs(text) if nepali else text)
 
 
@@ -111,6 +112,13 @@ def _generate(client, models, contents, config):
             if i == len(models) - 1:
                 raise
             log.warning("Gemini model %s failed (%s); trying %s", model, str(e)[:120], models[i + 1])
+
+
+BUSY = "the AI is busy now and can be asked again in a minute"
+RECHECK = """(From the app, not from the farmer.) These numbers of your answer are in no tool result, no guide passage and no message: {numbers}.
+Look at the tool results again and write the whole answer again with the right numbers, in the same language. Leave out a number you worked out yourself, unless the farmer asked for it. Do not mention this check."""
+ODD_EN = "*These numbers are not in your records or the guides, so check them: {numbers}*"
+ODD_NE = "*यी अङ्क तपाईंको रेकर्ड वा गाइडमा छैनन्, त्यसैले जाँच्नुहोस्: {numbers}*"
 
 
 def answer_gemini(conversation, tools: FarmTools, text: str):
@@ -147,15 +155,37 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
         http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
     )
     models = [m for m in (settings.GEMINI_MODEL, settings.GEMINI_FALLBACK_MODEL) if m]
-    for _ in range(MAX_STEPS):
-        resp, models = _generate(client, models, contents, config)
+    # Every number the answer may say: from the farmer, the guides, the instructions and the tools.
+    known = [n for c in contents for p in c.parts for n in number_check.in_text(p.text or "")] + number_check.in_text(config.system_instruction)
+    checked = False
+    for step in range(MAX_STEPS):
+        try:
+            resp, models = _generate(client, models, contents, config)
+        except Exception:
+            if not checked:
+                raise
+            return answer + marked  # the AI became busy between the answer and the second look
         calls = resp.function_calls or []
         if not calls:
-            return (resp.text or "").strip() or "Sorry, I could not produce an answer."
+            answer = (resp.text or "").strip()
+            if not answer:
+                return "Sorry, I could not produce an answer."
+            odd = number_check.strange(answer, known)
+            if not odd:
+                return answer
+            marked = "\n\n" + (ODD_NE if nepali else ODD_EN).format(numbers="; ".join(odd))
+            if not checked and step < MAX_STEPS - 1:
+                checked = True
+                log.info("Copilot wrote numbers that are not in its data: %s", odd)
+                contents += [types.Content(role="model", parts=[types.Part.from_text(text=answer)]),
+                             types.Content(role="user", parts=[types.Part.from_text(text=RECHECK.format(numbers="; ".join(odd)))])]
+                continue
+            return answer + marked
         contents.append(resp.candidates[0].content)
         parts = []
         for c in calls:
             result = tools.run(c.name, dict(c.args or {}))
+            known += number_check.with_texts(result) + [100 * n for n in number_check.numbers(result) if n < 10]  # shares as percent
             parts.append(types.Part.from_function_response(name=c.name, response={"result": _json(result, nepali)}))
         contents.append(types.Content(role="user", parts=parts))
     return "I looked up a lot of data but could not finish. Please ask a narrower question."
@@ -166,7 +196,9 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
 INTENTS = [
     (r"\b(best|good|right|which|what)\s+(month|time)s?\b.*\b(sell|price)|\bwhen\b.*\b(sell|dear|price)|कुन महिना|कहिले बेच", "best_selling_months"),
     (r"\b(weather|forecast|rain(y|ing)?|frost|irrigat\w*|water(ing)?)\b|मौसम|सिँचाइ|सिंचाइ|पानी लगा|वर्षा|पानी पर", "weather"),
+    (r"\b(wages?|owed?|owes|udharo|credit)\b|ज्याला|उधारो|तिर्न बाँकी|ऋण", "money_owed"),
     (r"\b(tasks?|todo|to do|schedule[d]?|tomorrow|today)\b|काम", "list_tasks"),
+    (r"\b(still (come|get|pick)|harvest forecast|how much more)\b|अझै कति", "harvest_forecast"),
     (r"\b(spent|spend|spending|expenses?|costs?|kharcha)\b|खर्च", "expenses"),
     (r"\b(profit|profitable|roi|earn|earned|income)\b|नाफा", "crop_profitability"),
     (r"\b(budget|afford|remaining)\b|बजेट", "budget_status"),
@@ -233,6 +265,7 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
                 else:
                     lines.append("**Actual profit by crop**")
                     lines += [f"- {c['crop']}: Rs {_fmt(c['profit'])}" for c in r["crops"]] or ["- No crop cycles yet."]
+                    lines.append(f"**Whole farm, with costs of no single crop, other income and loan interest: Rs {_fmt(r['whole_farm']['total_profit'])}**")
             elif tool == "budget_status":
                 if crop:
                     r = tools.run("check_crop_affordability", {"crop": crop})
@@ -252,6 +285,22 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
             elif tool == "sales":
                 r = tools.run(tool, {"crop": crop})
                 lines.append(r.get("error") or f"**Sales{' of ' + crop if crop else ''}:** {_fmt(r['kg'])} kg for Rs {_fmt(r['revenue'])}.")
+            elif tool == "money_owed":
+                r = tools.run(tool, {})
+                if "error" in r:
+                    lines.append(r["error"])
+                else:
+                    lines.append(f"**Buyers owe you Rs {_fmt(r['buyers_owe_you_total'])}**")
+                    lines += [f"- {b['name']}: Rs {_fmt(b['owes_you'])}" for b in r["buyers"]]
+                    lines.append(f"**You owe Rs {_fmt(r['you_owe_total_without_loans'])}, without loans**")
+                    lines += [f"- {s['name']}: Rs {_fmt(s['you_owe'])}" for s in r["shops_and_others"]]
+                    lines += [f"- {w['name']} (wages): Rs {_fmt(w['wages_not_paid'])}" for w in r["workers"] if w["wages_not_paid"]]
+                    lines += [f"- {x['lender']} (loan): Rs {_fmt(x['you_owe'])}" for x in r["loans"]]
+            elif tool == "harvest_forecast":
+                r = tools.run(tool, {})
+                lines.append("**What may still come this season**")
+                lines += [f"- {c['crop']}: about {_fmt(c['still_kg'])} kg, {_fmt(c['picked_kg'])} kg picked so far" for c in r["crops"]] or ["- No crop is growing now."]
+                lines.append("An estimate from your past seasons or your plan, not a promise.")
             elif tool == "market_prices":
                 r = tools.run(tool, {"crop": crop})
                 if "error" in r:
@@ -283,7 +332,8 @@ def answer_offline(conversation, tools: FarmTools, text: str, reason="no Gemini 
             lines += [f"- {s} {cite}" for s, cite in picked]
         else:
             lines.append("I could not find this in the knowledge base or your farm records.")
-    lines.append(f"\n*Offline mode: {reason}, so this answer was put together directly from your records and documents.*")
+    lines.append("\n*अहिले एआई उपलब्ध छैन, त्यसैले यो जवाफ सिधै तपाईंको रेकर्ड र कागजातबाट बनाइएको हो।*" if _nepali(text) else
+                 f"\n*Offline mode: {reason}, so this answer was put together directly from your records and documents.*")
     return "\n".join(lines)
 
 
@@ -301,13 +351,13 @@ def reply(conversation, user, role, text: str):
         mode, why = "offline", {"reason": "your business has used its AI questions for this month"}
     try:
         content = answer_gemini(conversation, tools, text) if mode == "gemini" else answer_offline(conversation, tools, text, **why)
-    except Exception as e:
+    except Exception as e:  # the log has the details; a farmer cannot use them
         log.exception("Copilot failed")
         if mode == "gemini":
             billing.refund(org, "ai_questions")
         mode = "offline"
         tools = FarmTools(user, conversation.farm, role)
-        content = answer_offline(conversation, tools, text, reason="Gemini could not be reached") + f"\n\n_(Gemini request failed: {str(e)[:150]})_"
+        content = answer_offline(conversation, tools, text, reason=BUSY if getattr(e, "code", 0) in (429, 503, 504) else "the AI could not be reached")
     Message.objects.create(conversation=conversation, role=Message.Role.USER, content=text)
     # Show only the sources the answer cites; the search call keeps the full list found.
     cited = [c for c in tools.citations if f"[{c['n']}]" in content]

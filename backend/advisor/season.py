@@ -5,14 +5,13 @@ number it writes is looked up in the figures again (`strange_numbers`)."""
 import datetime as dt
 import hashlib
 import json
-import re
 
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Avg, Max, Min, Q, Sum
 
 from analytics.services import own_figures
-from copilot import agent
+from copilot import agent, number_check
 from copilot.rag import gemini_client
 from copilot.tools import FarmTools
 from crops.models import MarketPrice
@@ -25,7 +24,6 @@ from vision.nearby import really
 from .brief import NE_DIGITS, BriefFailed
 
 EARLIER_SEASONS = 5
-NUMBER = r"\d[\d,]*(?:\.\d+)?"
 PROMPT = """You are Krishi Advisor inside KrishiOS, a farm management app for commercial vegetable farmers in Nepal.
 Write a review of one crop season for the owner of the farm. You get JSON with figures the app worked out from the farm's own records.
 
@@ -144,25 +142,8 @@ def mark(data):
     return hashlib.sha256(json.dumps(data, cls=DjangoJSONEncoder, sort_keys=True).encode()).hexdigest()
 
 
-def _numbers(x):
-    if isinstance(x, dict):
-        x = x.values()
-    elif not isinstance(x, (list, tuple)):
-        return [abs(float(x))] if isinstance(x, (int, float)) and not isinstance(x, bool) else []
-    return [n for v in x for n in _numbers(v)]
-
-
 def strange_numbers(text, data):
-    """Numbers in the text that are in none of the figures. Below 32 (days, counts) and years are not looked at."""
-    known = _numbers(data)
-    out = []
-    for m in re.findall(NUMBER, text):
-        n = float(m.replace(",", ""))
-        if n < 32 or (n == int(n) and 1990 <= n <= 2100 and "," not in m):
-            continue
-        if not any(abs(n - k) <= 0.5 for k in known) and m.strip(",") not in out:
-            out.append(m.strip(","))
-    return out
+    return number_check.strange(text, number_check.numbers(data))
 
 
 def _guides(cycle, data, tools):
@@ -200,5 +181,5 @@ def write(cycle, data, lang, user):
         raise BriefFailed("empty answer")
     # A number that a cited passage says is no invention.
     used = [c for c in tools.citations if f"[{c['n']}]" in content]
-    said = [float(m.replace(",", "")) for g in guides if any(g["cite_as"] == f"[{c['n']}]" for c in used) for m in re.findall(NUMBER, g["text"])]
+    said = [n for g in guides if any(g["cite_as"] == f"[{c['n']}]" for c in used) for n in number_check.in_text(g["text"])]
     return content, used, strange_numbers(content, [data, said])

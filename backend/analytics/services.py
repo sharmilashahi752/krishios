@@ -164,12 +164,22 @@ def monthly_cashflow(farm, month=lambda d: d.strftime("%Y-%m")):
     return out
 
 
+def farm_profit(farm, crops):
+    """The profit of the whole farm: the crops, and what belongs to no crop."""
+    from diary.loans import interest_cost
+
+    revenue, cost_crops = sum(c["revenue"] for c in crops), sum(c["cost"] for c in crops)
+    farm_wide, interest = farm_wide_cost(farm), interest_cost(farm)
+    other = _f(farm.other_income.aggregate(s=Sum("amount_npr"))["s"])
+    return {"revenue": revenue, "cost_crops": cost_crops, "farm_wide": farm_wide, "other_income": other, "interest": interest,
+            "profit": revenue + other - cost_crops - farm_wide - interest}
+
+
 def farm_analytics(farm):
     seasons = season_rows(farm)
     crops = crop_rows(farm)
-    revenue = sum(c["revenue"] for c in crops)
-    cost_cycles = sum(c["cost"] for c in crops)
-    farm_wide = farm_wide_cost(farm)
+    whole = farm_profit(farm, crops)
+    revenue, cost_cycles, farm_wide, interest, other, profit = (whole[k] for k in ("revenue", "cost_crops", "farm_wide", "interest", "other_income", "profit"))
     harvested = _f(Harvest.objects.filter(cycle__farm=farm).aggregate(s=Sum("quantity_kg"))["s"])
     rejected = _f(Harvest.objects.filter(cycle__farm=farm, grade__iexact="reject").aggregate(s=Sum("quantity_kg"))["s"])
     tasks = Task.objects.filter(farm=farm)
@@ -178,11 +188,6 @@ def farm_analytics(farm):
         {"category": e["category"], "label": Expense.Category(e["category"]).label, "amount": _f(e["t"])}
         for e in Expense.objects.filter(farm=farm).values("category").annotate(t=Sum("amount_npr")).order_by("-t")
     ]
-    from diary.loans import interest_cost
-
-    interest = interest_cost(farm)
-    other = _f(farm.other_income.aggregate(s=Sum("amount_npr"))["s"])
-    profit = revenue + other - cost_cycles - farm_wide - interest
     return {
         "kpis": {
             "revenue": revenue,
