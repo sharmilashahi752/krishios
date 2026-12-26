@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.relations import PrimaryKeyRelatedField
 
+from crops.models import Crop
 from accounts.models import AuditLog, Invitation, Membership
 from advisor.models import Notification
 from advisor.notify import notify
@@ -45,6 +46,7 @@ def business(username):
     ids["labourers"] = send(c, "/api/labourers/", farm=farm, name="Hired", day_wage_npr="800")["id"]
     ids["work-days"] = send(c, f"/api/farms/{farm}/work/", date=DAY, rows=[{"labourer": ids["labourers"], "days": 1}])[0]["id"]
     ids["soil-tests"] = send(c, "/api/soil-tests/", field=ids["fields"], date=DAY, ph=6.1)["id"]
+    ids["orders"] = send(c, "/api/orders/", farm=farm, crop=Crop.objects.first().id, buyer="Shop", quantity_kg=10, deliver_on=DAY)["id"]
     ids["inventory"] = send(c, "/api/inventory/", farm=farm, name="Urea", unit="kg", category="fertilizer")["id"]
     ids["stock-movements"] = send(c, "/api/stock-movements/", item=ids["inventory"], date=DAY, kind="in", quantity=5)["id"]
     ids["harvests"] = send(c, "/api/harvests/", cycle=cycle, date=DAY, quantity_kg=50)["id"]
@@ -108,7 +110,7 @@ def test_every_extra_action_is_closed_to_another_business(two):
                 assert r.status_code == 404, (name, path, method, r.status_code)
                 checked += 1
     assert checked >= 20
-    for page in ("analytics", "weather", "market", "advisor", "nearby-diseases", "waiting-days"):
+    for page in ("analytics", "weather", "market", "advisor", "nearby-diseases", "waiting-days", "order-stock", "statement"):
         assert b.get(f"/api/farms/{mine['farms']}/{page}/").status_code == 404
     assert b.get(f"/api/copilot/search/?farm={mine['farms']}&q=x").status_code == 404
     assert b.get(f"/api/copilot/status/?farm={mine['farms']}").status_code == 404

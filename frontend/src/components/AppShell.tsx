@@ -68,6 +68,7 @@ const FARM_GROUPS: NavGroup[] = [
       { href: "/activities", label: "Daily log", icon: "diary" },
       { href: "/inventory", label: "Inventory", icon: "inventory" },
       { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
+      { href: "/orders", label: "Orders", icon: "tasks", editorsOnly: true },
       { href: "/fertilizer", label: "Soil and fertiliser", icon: "crop" },
     ],
   },

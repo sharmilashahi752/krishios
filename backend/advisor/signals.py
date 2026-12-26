@@ -9,7 +9,7 @@ import datetime as dt
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from diary import safety
+from diary import orders, safety
 from diary.loans import finance_summary
 from diary.models import CropCycle, Task
 from diary.reports import farm_summary, money_owed
@@ -28,6 +28,7 @@ PRICE_RISE = 0.10  # against the average of the earlier saved days
 PRICE_DAYS, MIN_PRICE_DAYS = 7, 3  # with fewer saved days, nobody knows what is usual
 OVER_BUDGET = 1.10
 LOAN_SOON_DAYS, CREDIT_OLD_DAYS = 30, 30
+DELIVER_SOON_DAYS = 2
 
 
 def _signal(code, level, link, subject="", money=False, task=None, **params):
@@ -148,6 +149,19 @@ def _to_sell(farm, cycles):
                           price=price["avg"] if price else None, date=price["date"] if price else None)
 
 
+def _orders(farm, today):
+    for o in orders.still_open(farm):
+        if o.deliver_on <= today + dt.timedelta(days=DELIVER_SOON_DAYS):
+            p = {"buyer": o.buyer, "crop": o.crop.name, "kg": round(o.left_kg, 1), "date": o.deliver_on}
+            if o.deliver_on < today:
+                yield _signal("order_late", "red", "/orders", str(o.id), money=True, task=_due(today), **p)
+            else:
+                yield _signal("order_due", "amber", "/orders", str(o.id), money=True, task=_due(today), **p)
+    for r in orders.enough(farm):
+        if r["short_kg"] >= 1:
+            yield _signal("order_short", "amber", "/orders", r["crop"], money=True, crop=r["crop"], kg=r["short_kg"], promised=r["promised_kg"])
+
+
 def _money(farm):
     for l in finance_summary(farm)["loans"]:
         if l["overdue"]:
@@ -177,6 +191,7 @@ def collect(farm):
         out.append(_signal("low_stock", "amber", "/inventory", str(i["id"]), task=_due(today, 2),
                            item=i["name"], quantity=round(i["quantity"], 1), unit=i["unit"]))
     out += _crops(farm, today)
+    out += _orders(farm, today)
     out += _money(farm)
     return out
 

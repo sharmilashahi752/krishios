@@ -20,13 +20,14 @@ from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
 
-from . import bill, safety, wages
+from . import bill, orders, safety, wages
 from .models import (
-    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task, WorkDay,
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, Order, OtherIncome, Sale, StockMovement, Task,
+    WorkDay,
 )
 from .serializers import (
     ActivitySerializer, BillSerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
-    LabourerSerializer, LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
+    LabourerSerializer, LoanRepaymentSerializer, LoanSerializer, OrderSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
     WorkDaySerializer, WorkSerializer, check_sold, stock_after,
 )
 
@@ -205,6 +206,44 @@ class OtherIncomeViewSet(RecordedByMixin, OrgScopedViewSet):
     serializer_class = OtherIncomeSerializer
     filterset_fields = ["farm", "kind"]
     read_roles = EDITORS
+
+
+class OrderViewSet(RecordedByMixin, OrgScopedViewSet):
+    queryset = Order.objects.select_related("crop", "farm")
+    serializer_class = OrderSerializer
+    filterset_fields = ["farm", "closed"]
+    read_roles = EDITORS
+
+    def get_queryset(self):
+        return orders.with_delivered(super().get_queryset())
+
+    def perform_destroy(self, instance):
+        if instance.sales.exists():
+            raise ValidationError("Part of this order is already delivered. Close it instead.")
+        super().perform_destroy(instance)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def deliver(self, request, pk=None):
+        """{cycle, date, quantity_kg, price_npr_per_kg, paid_npr}: a sale to this buyer, checked like any other sale."""
+        order = self.get_object()
+        require_role(request.user, order.farm.organization_id, EDITORS)
+        if order.closed:
+            raise ValidationError({"detail": "This order is closed."})
+        s = SaleSerializer(data={**{k: request.data.get(k) for k in ("cycle", "date", "quantity_kg", "price_npr_per_kg", "paid_npr")},
+                                 "buyer": order.buyer}, context=self.get_serializer_context())
+        s.is_valid(raise_exception=True)
+        cycle = s.validated_data["cycle"]
+        if cycle.farm_id != order.farm_id or cycle.crop_id != order.crop_id:
+            raise ValidationError({"cycle": "Choose a crop cycle of the crop that was ordered."})
+        sale = s.save(recorded_by=request.user, order=order)
+        audit(request.user, order.farm.organization_id, "create", sale, f"Delivery for the order of {order.buyer}: {sale}")
+        return Response(self.get_serializer(self.get_queryset().get(pk=order.pk)).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+def order_stock(request, farm_id):
+    return Response(orders.enough(_editors_farm(request, farm_id)))
 
 
 class LabourerViewSet(OrgScopedViewSet):

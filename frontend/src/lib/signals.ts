@@ -55,6 +55,12 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("The loan from {lender} was due on {date}. {amount} is still owed.", { lender: p.lender, date, amount: npr(p.amount) });
     case "loan_due":
       return tr("The loan from {lender} is due on {date}. You owe {amount}.", { lender: p.lender, date, amount: npr(p.amount) });
+    case "order_due":
+      return tr("{buyer} waits for {kg} of {crop} on {date}.", { buyer: p.buyer, kg: kg(p.kg, 1), crop, date });
+    case "order_late":
+      return tr("{buyer} should have had {kg} of {crop} on {date}. Deliver it, or close the order.", { buyer: p.buyer, kg: kg(p.kg, 1), crop, date });
+    case "order_short":
+      return tr("You promised {promised} of {crop}, but about {short} may be missing.", { promised: kg(p.promised), crop, short: kg(p.kg) });
     case "buyer_owes":
       return tr("{buyer} has owed you {amount} for {n} days.", { buyer: p.buyer || tr("A buyer"), amount: npr(p.amount), n: p.days });
     case "over_budget":

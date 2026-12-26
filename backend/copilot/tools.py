@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from accounts.permissions import EDITORS
 from crops.models import Crop
-from diary import safety
+from diary import orders, safety
 from diary.models import CropCycle, Expense, InventoryItem, Sale, Task
 from diary.reports import farm_summary
 
@@ -136,6 +136,9 @@ class FarmTools:
         rows = list(qs[:200])
         return {"currency": "NPR", "count": len(rows), "kg": sum(s.quantity_kg for s in rows),
                 "revenue": sum(s.amount_npr for s in rows),
+                "open_orders": [{"buyer": o.buyer, "crop": o.crop.name, "kg_left": round(o.left_kg, 1), "deliver_on": str(o.deliver_on)}
+                                for o in orders.still_open(self.farm)[:20]],
+                "promised_and_available": [{**r, "first": str(r["first"])} for r in orders.enough(self.farm)],
                 "recent": [{"date": str(s.date), "crop": s.cycle.crop.name, "buyer": s.buyer, "kg": s.quantity_kg,
                             "price": float(s.price_npr_per_kg)} for s in rows[:10]]}
 
@@ -309,7 +312,7 @@ DECLARATIONS = [
     {"name": "check_crop_affordability", "description": "Whether a crop can be grown with the remaining budget and free land. area_ha optional.",
      "parameters": {**S(crop=STR, area_ha=NUM), "required": ["crop"]}},
     {"name": "inventory", "description": "Stock of seeds, fertilizer, pesticide, tools and produce, with low-stock flags.", "parameters": S()},
-    {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices. Optional crop.", "parameters": S(crop=STR)},
+    {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices; open orders of buyers, and whether the crop will be enough for them. Optional crop.", "parameters": S(crop=STR)},
     {"name": "disease_checks", "description": "Recent Krishi Vision leaf photo results on this farm.", "parameters": S()},
     {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) warnings for its crops and tasks, and how much irrigation each growing crop needs (FAO-56). Covers the district headquarters, not the exact field.", "parameters": S()},
     {"name": "market_prices", "description": "Kalimati (Kathmandu) wholesale prices per kg: latest day by variety, change since the previous saved day, recent history. Optional crop.", "parameters": S(crop=STR)},

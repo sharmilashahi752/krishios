@@ -133,3 +133,32 @@ test("two-step sign-in asks for the code from the phone", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/farms/);
 });
+
+test("an order is delivered in parts, and each part is a sale", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Orders" }).click();
+  const box = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Add order" }).click();
+  await box.getByLabel("Buyer").fill("Hotel Test");
+  await box.getByLabel(/^Crop/).selectOption({ label: "Cauliflower" });
+  await box.getByLabel("Quantity (kg)").fill("50");
+  await box.getByLabel(/^Agreed price/).fill("40");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+  const row = page.getByRole("row", { name: /Hotel Test/ });
+  await expect(row).toContainText("Open");
+  await expect(page.getByText("Is there enough?")).toBeVisible();
+  await row.getByRole("button", { name: "Deliver" }).click();
+  await expect(box.getByLabel("Quantity (kg)")).toHaveValue("50");
+  await box.getByLabel("Quantity (kg)").fill("20");
+  await box.getByRole("button", { name: "Save delivery" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(row).toContainText("30 kg");
+  await row.getByRole("button", { name: "Deliver" }).click();
+  await box.getByRole("button", { name: "Save delivery" }).click();
+  await expect(row).toContainText("Delivered");
+  await page.goto(page.url().replace("/orders", "/harvests"));
+  await expect(page.getByRole("row", { name: /Hotel Test.*20 kg.*Rs 800/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Hotel Test.*30 kg.*Rs 1,200/ })).toBeVisible();
+});

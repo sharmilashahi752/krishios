@@ -1,7 +1,9 @@
 // Save table rows as a CSV file the farmer can open in Excel or give to an accountant.
 export function downloadCsv(filename: string, head: string[], rows: (string | number | null | undefined)[][]) {
   const cell = (v: string | number | null | undefined) => {
-    const s = v === null || v === undefined ? "" : String(v);
+    let s = v === null || v === undefined ? "" : String(v);
+    // Excel runs a text that starts like this as a formula, and other people of the business type these texts.
+    if (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s))) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const text = [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");

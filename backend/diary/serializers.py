@@ -15,7 +15,7 @@ from accounts.permissions import org_ids_for
 from . import wages
 from .loans import loan_status, overpaid
 from .models import (
-    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, OtherIncome, Sale, StockMovement,
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, Order, OtherIncome, Sale, StockMovement,
     Task, WorkDay,
 )
 
@@ -357,13 +357,16 @@ class SaleSerializer(HappenedMixin, serializers.ModelSerializer):
     class Meta:
         model = Sale
         fields = ["id", "cycle", "crop_name", "farm", "date", "buyer", "quantity_kg", "price_npr_per_kg", "amount_npr",
-                  "paid_npr", "due_npr", "recorded_by"]
-        read_only_fields = ["recorded_by"]
+                  "paid_npr", "due_npr", "recorded_by", "order"]
+        read_only_fields = ["recorded_by", "order"]
 
     def validate(self, attrs):
         if attrs.get("quantity_kg", 1) <= 0 or attrs.get("price_npr_per_kg", 1) <= 0:
             raise serializers.ValidationError("Quantity and price must be more than zero.")
         cycle = attrs.get("cycle", getattr(self.instance, "cycle", None))
+        order = getattr(self.instance, "order", None)
+        if order and (cycle.farm_id, cycle.crop_id) != (order.farm_id, order.crop_id):
+            raise serializers.ValidationError({"cycle": "Choose a crop cycle of the crop that was ordered."})
         qty = attrs.get("quantity_kg", getattr(self.instance, "quantity_kg", None))
         price = attrs.get("price_npr_per_kg", getattr(self.instance, "price_npr_per_kg", None))
         if cycle and qty is not None and ("quantity_kg" in attrs or "cycle" in attrs):
@@ -550,4 +553,34 @@ class BillSerializer(HappenedMixin, serializers.Serializer):
     def validate(self, attrs):
         _cycle_of(self.context["farm"], attrs)
         _check_paid(attrs.get("paid_npr"), sum(r["amount_npr"] for r in attrs["rows"]))
+        return attrs
+
+
+class OrderSerializer(SameFarmMixin, serializers.ModelSerializer):
+    farm = FarmField()
+    crop = serializers.PrimaryKeyRelatedField(queryset=Crop.objects.all())
+    crop_name = serializers.CharField(source="crop.name", read_only=True)
+    delivered_kg = serializers.FloatField(read_only=True)
+    left_kg = serializers.FloatField(read_only=True)
+
+    class Meta:
+        model = Order
+        fields = ["id", "farm", "crop", "crop_name", "buyer", "quantity_kg", "price_npr_per_kg", "deliver_on", "notes", "closed",
+                  "delivered_kg", "left_kg"]
+        extra_kwargs = {"price_npr_per_kg": {"min_value": Decimal("0.01")}}
+
+    def validate_quantity_kg(self, v):
+        if v <= 0:
+            raise serializers.ValidationError("Quantity must be more than zero.")
+        return v
+
+    def validate_deliver_on(self, v):
+        if not timezone.localdate() - dt.timedelta(days=365) <= v <= timezone.localdate() + dt.timedelta(days=730):
+            raise serializers.ValidationError("Check the year of this date.")
+        return v
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if self.instance and "crop" in attrs and attrs["crop"] != self.instance.crop and self.instance.sales.exists():
+            raise serializers.ValidationError({"crop": "Part of this order is already delivered, so its crop cannot change."})
         return attrs

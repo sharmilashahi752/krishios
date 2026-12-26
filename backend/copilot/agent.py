@@ -171,7 +171,7 @@ INTENTS = [
     (r"\b(profit|profitable|roi|earn|earned|income)\b|नाफा", "crop_profitability"),
     (r"\b(budget|afford|remaining)\b|बजेट", "budget_status"),
     (r"\b(stock|inventory)\b|मौज्दात", "inventory"),
-    (r"\b(sales?|sold|buyers?)\b|बिक्री", "sales"),
+    (r"\b(sales?|sold|buyers?|orders?)\b|बिक्री|अर्डर", "sales"),
     (r"\b(prices?|kalimati|market|wholesale)\b|भाउ|मूल्य|कालीमाटी", "market_prices"),
     (r"\b(photos?|inspections?|vision)\b", "disease_checks"),
 ]

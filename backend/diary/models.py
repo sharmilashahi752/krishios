@@ -221,8 +221,39 @@ class Harvest(models.Model):
         return f"{self.date} {self.cycle.crop} {self.quantity_kg:g} kg"
 
 
+class Order(models.Model):
+    """Something a buyer asked for, often before the harvest. Each delivery is a Sale (orders.py)."""
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="orders")
+    crop = models.ForeignKey(Crop, on_delete=models.PROTECT, related_name="+")
+    buyer = models.CharField(max_length=120)
+    quantity_kg = models.FloatField()
+    price_npr_per_kg = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Empty: agreed on delivery")
+    deliver_on = models.DateField()
+    notes = models.CharField(max_length=200, blank=True)
+    closed = models.BooleanField(default=False, help_text="Cancelled, or finished with less than was ordered")
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["closed", "deliver_on", "id"]
+
+    def __str__(self):
+        return f"{self.buyer}: {self.quantity_kg:g} kg {self.crop}, {self.deliver_on}"
+
+    @property
+    def delivered_kg(self):
+        if hasattr(self, "delivered"):  # from orders.with_delivered
+            return self.delivered or 0.0
+        return sum(s.quantity_kg for s in self.sales.all())
+
+    @property
+    def left_kg(self):
+        return max(self.quantity_kg - self.delivered_kg, 0.0)
+
+
 class Sale(models.Model):
     cycle = models.ForeignKey(CropCycle, on_delete=models.CASCADE, related_name="sales")
+    order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.SET_NULL, related_name="sales")
     date = models.DateField()
     buyer = models.CharField(max_length=120, blank=True)
     quantity_kg = models.FloatField()

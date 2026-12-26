@@ -29,6 +29,7 @@ TABLES = {
     "inventory": ("diary.InventoryItem", "farm__organization"),
     "stock movements": ("diary.StockMovement", "item__farm__organization"),
     "harvests": ("diary.Harvest", "cycle__farm__organization"),
+    "orders": ("diary.Order", "farm__organization"),
     "sales": ("diary.Sale", "cycle__farm__organization"),
     "loans": ("diary.Loan", "farm__organization"),
     "loan repayments": ("diary.LoanRepayment", "loan__farm__organization"),
