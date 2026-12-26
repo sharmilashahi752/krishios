@@ -12,9 +12,11 @@ import type { User } from "./types";
 interface AuthState {
   user: User | null;
   ready: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  /** False when the password is right and the code from the phone is still needed. */
+  login: (username: string, password: string, code?: string) => Promise<boolean>;
   register: (data: Record<string, string>) => Promise<void>;
-  resetPassword: (username: string, code: string, next: string) => Promise<void>;
+  /** False when the person must still sign in with the code from the phone. */
+  resetPassword: (username: string, code: string, next: string) => Promise<boolean>;
   changePassword: (current: string, next: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
@@ -52,10 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onOtherTab(() => location.reload());
   }, [refresh]);
 
-  async function login(username: string, password: string) {
-    const d = await api<{ access: string }>("/auth/token/", { method: "POST", body: { username, password } });
+  async function login(username: string, password: string, code?: string) {
+    const d = await api<{ access?: string }>("/auth/token/", { method: "POST", body: { username, password, code } });
+    if (!d.access) return false;
     signedIn(d.access);
     await refresh();
+    return true;
   }
 
   async function register(data: Record<string, string>) {
@@ -65,9 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function resetPassword(username: string, code: string, new_password: string) {
-    const d = await api<{ access: string }>("/auth/reset-password/", { method: "POST", body: { username, code, new_password } });
+    const d = await api<{ access?: string }>("/auth/reset-password/", { method: "POST", body: { username, code, new_password } });
+    if (!d.access) return false;
     signedIn(d.access);
     await refresh();
+    return true;
   }
 
   async function changePassword(current_password: string, new_password: string) {

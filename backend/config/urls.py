@@ -4,8 +4,8 @@ from rest_framework.routers import DefaultRouter
 
 from accounts import problems
 from accounts.views import (
-    ChangePasswordView, InvitationViewSet, LoginView, LogoutView, MeView, OrganizationViewSet, RefreshView, RegisterView, ResetPasswordView,
-    admin_reset_code,
+    ChangePasswordView, InvitationViewSet, LoginView, LogoutView, MeView, OrganizationViewSet, RefreshView, RegisterView, ResetPasswordView, TwoStepView,
+    admin_reset_code, admin_two_step_off,
 )
 from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, farm_market_view, price_seasons_view
 from diary.views import (
@@ -61,6 +61,7 @@ urlpatterns = [
     path("api/auth/logout/", LogoutView.as_view()),
     path("api/auth/me/", MeView.as_view()),
     path("api/auth/password/", ChangePasswordView.as_view()),
+    path("api/auth/two-step/", TwoStepView.as_view()),
     path("api/auth/reset-password/", ResetPasswordView.as_view()),
     path("api/land-units/", land_units),
     path("api/dashboard/", dashboard),
@@ -98,5 +99,6 @@ urlpatterns = [
     path("api/admin/problems/<int:problem_id>/solved/", problems.admin_problem_solved),
     path("api/admin/stats/", platform_stats),
     path("api/admin/reset-code/", admin_reset_code),
+    path("api/admin/two-step-off/", admin_two_step_off),
     path("api/", include(router.urls)),
 ]

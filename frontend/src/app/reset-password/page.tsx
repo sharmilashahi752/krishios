@@ -22,8 +22,7 @@ export default function ResetPasswordPage() {
     setBusy(true);
     setError(null);
     try {
-      await resetPassword(form.username, form.code, form.password);
-      router.replace("/farms");
+      router.replace((await resetPassword(form.username, form.code, form.password)) ? "/farms" : "/login");
     } catch (err) {
       setError((err as Error).message);
     } finally {

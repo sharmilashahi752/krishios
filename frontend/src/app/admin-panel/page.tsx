@@ -126,6 +126,7 @@ export default function AdminPanel() {
 function ResetPasswordCard() {
   const [username, setUsername] = useState("");
   const [code, setCode] = useState<ResetCodeInfo | null>(null);
+  const [off, setOff] = useState<string | null>(null);
   return (
     <Card title={tr("Reset a password")} icon="shield">
       <p className="mb-3 text-sm text-stone-500">{tr("Check that the person asking really owns the account before you give them a code.")}</p>
@@ -144,6 +145,23 @@ function ResetPasswordCard() {
           {tr("Make code")}
         </Button>
       </form>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="mt-2"
+        disabled={!username}
+        onClick={async () => {
+          if (!confirm(tr("Switch off two-step sign-in for {name}? Only do this for someone who lost the phone and the recovery codes, after checking who they are.", { name: username }))) return;
+          await orAlert(async () => {
+            await post("/admin/two-step-off/", { username });
+            setOff(username);
+          });
+        }}
+      >
+        {tr("Lost phone: switch off two-step sign-in")}
+      </Button>
+      {off && <Alert tone="green">{tr("Two-step sign-in is off for {name}.", { name: off })}</Alert>}
       <ResetCodeModal info={code} onClose={() => setCode(null)} />
     </Card>
   );

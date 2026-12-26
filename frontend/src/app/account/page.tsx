@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { MyInvitations } from "@/components/Invitations";
 import { PushCard } from "@/components/PushCard";
 import { RecordForm } from "@/components/RecordForm";
+import { TwoStepCard } from "@/components/TwoStepCard";
 import { Alert, Badge, Button, Card, Input, Label, Loading, Modal, PageHeader, Table, Td } from "@/components/ui";
 import { blobUrl, del, forgetSignIn, orAlert, patch, post } from "@/lib/api";
 import { useAuth, useRequireUser } from "@/lib/auth";
@@ -95,6 +96,7 @@ export default function AccountPage() {
         </Card>
         <PushCard />
         <PasswordCard />
+        <TwoStepCard />
         {!user?.is_staff && (
           <Card title={tr("Delete my account")} icon="trash">
             <p className="mb-4 max-w-2xl text-sm text-stone-600">{tr("You lose access to every farm business. What you recorded stays with the business, without your name. It cannot be undone.")}</p>

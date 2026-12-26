@@ -70,6 +70,16 @@ class ResetCode(models.Model):
     wrong_tries = models.PositiveSmallIntegerField(default=0)
 
 
+class TwoStep(models.Model):
+    """Two-step sign-in of one person, see two_step.py. It is on when confirmed_at is set."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="two_step")
+    secret = models.CharField(max_length=200, help_text="Encrypted")
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_step = models.BigIntegerField(default=0, help_text="The newest code used, so that no code works twice")
+    recovery = models.JSONField(default=list, help_text="Fingerprints of the recovery codes that are left")
+
+
 class SentOnce(models.Model):
     """The number of a record sent from a phone. With a weak signal the answer can get lost
     after saving; the phone then sends the record again, and it must not be saved twice."""

@@ -9,15 +9,15 @@ from rest_framework.exceptions import PermissionDenied, Throttled, ValidationErr
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from billing import services as billing
 from config.throttles import LoginThrottle, SignUpThrottle
 
-from .models import AuditLog, FirstPassword, Invitation, Membership, Organization
-from . import export, password_reset, session, signin_limit
+from .models import AuditLog, FirstPassword, Invitation, Membership, Organization, TwoStep
+from . import export, password_reset, session, signin_limit, two_step
 from .permissions import EDITORS, OWNER, audit, org_ids_for, require_role
 from .serializers import (
     AddMemberSerializer,
@@ -41,8 +41,54 @@ class LoginView(TokenObtainPairView):
         session.check_origin(request)
         if signin_limit.blocked(request, request.data.get("username", "")):
             raise Throttled(signin_limit.WAIT_S)
-        response = super().post(request, *args, **kwargs)
-        return session.set_cookie(response, response.data.pop("refresh"))
+        s = self.get_serializer(data=request.data)
+        try:
+            s.is_valid(raise_exception=True)
+        except TokenError as e:
+            raise InvalidToken(e.args[0]) from e
+        if two_step.is_on(s.user):
+            code = str(request.data.get("code") or "")
+            if not code:  # the password is right: the page now asks for the code
+                return Response({"two_step": True})
+            if not two_step.check(s.user, code):
+                raise ValidationError({"code": "The code is not right. Wait for the next one on your phone."})
+        return session.set_cookie(Response({"access": s.validated_data["access"]}), s.validated_data["refresh"])
+
+
+class TwoStepView(APIView):
+    """GET: is it on? POST {password}: a new secret. PUT {code}: switch on. DELETE {password, code}: switch off."""
+
+    throttle_classes = [LoginThrottle]
+
+    def get_throttles(self):
+        return [] if self.request.method == "GET" else super().get_throttles()
+
+    def _password(self, request):
+        if not request.user.check_password(str(request.data.get("password", ""))):
+            raise ValidationError({"password": "This is not your current password."})
+
+    def get(self, request):
+        row = TwoStep.objects.filter(user=request.user, confirmed_at__isnull=False).first()
+        return Response({"on": row is not None, "recovery_left": len(row.recovery) if row else 0})
+
+    def post(self, request):
+        self._password(request)
+        if two_step.is_on(request.user):
+            raise ValidationError({"detail": "Two-step sign-in is already on."})
+        return Response(two_step.start(request.user))
+
+    def put(self, request):
+        codes = two_step.confirm(request.user, request.data.get("code", ""))
+        if codes is None:
+            raise ValidationError({"code": "The code is not right. Wait for the next one on your phone."})
+        return Response({"recovery_codes": codes})
+
+    def delete(self, request):
+        self._password(request)
+        if two_step.is_on(request.user) and not two_step.check(request.user, request.data.get("code", "")):
+            raise ValidationError({"code": "The code is not right. Wait for the next one on your phone."})
+        TwoStep.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RefreshView(APIView):
@@ -143,6 +189,8 @@ class ResetPasswordView(APIView):
             # The same answer for a wrong name, a wrong code and an old code.
             raise ValidationError({"detail": "The username or the code is not right, or the code is too old. Ask for a new code."})
         password_reset.set_password(user, s.validated_data["new_password"])
+        if two_step.is_on(user):  # whoever holds the reset code may not have the phone
+            return Response({"two_step": True})
         return session.signed_in(user)
 
 
@@ -161,6 +209,26 @@ def admin_reset_code(request):
         for m in user.memberships.all():  # the businesses they can open should know
             audit(request.user, m.organization_id, "update", m, f"Platform admin made a password reset code for {user.username}")
     return Response(data)
+
+
+@api_view(["POST"])
+def admin_two_step_off(request):
+    """Platform admin: for someone who lost the phone and the recovery codes. The password stays."""
+    if not request.user.is_staff:
+        raise PermissionDenied("Platform admins only.")
+    user = User.objects.filter(username__iexact=str(request.data.get("username", "")).strip(), is_active=True).first()
+    if user is None:
+        raise ValidationError({"username": "Nobody uses this username."})
+    if user.is_staff and user != request.user:
+        raise ValidationError({"username": "This cannot be done for another platform admin."})
+    if user == request.user or not two_step.is_on(user):
+        raise ValidationError({"username": "Two-step sign-in is not on for this person." if user != request.user
+                               else "Switch off your own two-step sign-in under My account."})
+    with transaction.atomic():
+        TwoStep.objects.filter(user=user).delete()
+        for m in user.memberships.all():
+            audit(request.user, m.organization_id, "update", m, f"Platform admin switched off two-step sign-in for {user.username}")
+    return Response({"username": user.username})
 
 
 def end_membership(membership):

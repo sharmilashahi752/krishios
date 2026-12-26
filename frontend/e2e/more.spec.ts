@@ -1,6 +1,9 @@
+import { createHmac } from "node:crypto";
+
 import { expect } from "@playwright/test";
 
-import { login, openFarm, test } from "./helpers";
+import { login, openFarm, PASSWORD, test } from "./helpers";
+import { readQr } from "./qr-reader";
 
 test("a photo of a bill fills in expenses, and only what the person leaves is saved", async ({ page }) => {
   // No Gemini in the tests: what it read is made up here, checking and saving are real.
@@ -84,4 +87,49 @@ test("an owner of two farms sees them together, a worker does not", async ({ pag
   await login(page, "ram");
   await expect(page.getByText("River farm").first()).toBeVisible();
   await expect(page.getByText("All farms together")).toHaveCount(0);
+});
+
+/** The squares of a QR code drawn by components/BuyerPage.tsx. */
+function readSvg(svg: Element): boolean[][] {
+  const size = Number(svg.getAttribute("viewBox")!.split(" ")[2]) - 8;
+  const m = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
+  for (const [, x, y] of svg.querySelector("path")!.getAttribute("d")!.matchAll(/M(\d+) (\d+)/g)) m[Number(y) - 4][Number(x) - 4] = true;
+  return m;
+}
+
+/** What an authenticator app shows for this key (RFC 6238). */
+function phoneCode(key: string, later = 0) {
+  const bits = [...key.replace(/\s/g, "")].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const secret = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + later));
+  const mac = createHmac("sha1", secret).update(step).digest();
+  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+test("two-step sign-in asks for the code from the phone", async ({ page }) => {
+  await login(page, "gita");
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Switch on two-step sign-in" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByLabel("Your password").fill(PASSWORD);
+  await box.getByRole("button", { name: "Continue" }).click();
+  const key = (await box.locator(".font-mono").textContent())!;
+  const dark = await box.getByRole("img", { name: "QR code" }).evaluate(readSvg);
+  expect(readQr(dark)).toContain(`secret=${key.replace(/\s/g, "")}`); // what a phone reads from the square
+  await box.getByLabel("Code from your phone").fill(phoneCode(key, -1));
+  await box.getByRole("button", { name: "Switch on" }).click();
+  await expect(box.getByLabel("Recovery codes").getByRole("listitem")).toHaveCount(8);
+  await box.getByRole("button", { name: "I have written them down" }).click();
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.getByLabel("Username").fill("gita");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Code from your phone").fill("000000");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("The code is not right.")).toBeVisible();
+  await page.getByLabel("Code from your phone").fill(phoneCode(key));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/farms/);
 });
