@@ -275,3 +275,20 @@ test("a new farm says what to do first where nothing can be recorded yet", async
   await page.getByRole("button", { name: "Add crop cycle" }).click();
   await expect(page.getByRole("dialog").getByText("Crop", { exact: true })).toBeVisible();
 });
+
+test("an error message names the field in plain words, in both languages", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(`${page.url().replace(/\/$/, "")}/expenses`);
+  await page.getByRole("button", { name: "Add expense" }).click();
+  await page.getByLabel("Amount (Rs)").fill("100");
+  await page.getByLabel("Paid so far (Rs)").fill("500");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Amount paid: Paid amount cannot be more than the total (Rs 100).")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "नेपाली" }).first().click();
+  await page.getByRole("button", { name: "खर्च थप्नुहोस्" }).click();
+  await page.getByLabel(/^रकम/).fill("123456789012");
+  await page.getByRole("button", { name: "सेभ गर्नुहोस्" }).click();
+  await expect(page.getByText("रकम: यो संख्या धेरै ठूलो भयो।")).toBeVisible();
+});

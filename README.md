@@ -400,7 +400,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 56 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 57 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

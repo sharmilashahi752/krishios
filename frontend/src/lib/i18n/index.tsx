@@ -8,6 +8,7 @@
 //   td(text)          text that comes from the API (statuses, crop names, messages)
 import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { FIELD_NAMES } from "./fields";
 import { ne, type Key } from "./ne";
 import { nePatterns, neServer } from "./ne-server";
 
@@ -48,6 +49,12 @@ export function td(text: string | null | undefined) {
     if (m) return translate(m.slice(1), (s) => td(s));
   }
   return text;
+}
+
+/** A form field's name for an error message. */
+export function fieldName(key: string) {
+  if (Object.hasOwn(FIELD_NAMES, key)) return FIELD_NAMES[key][current === "ne" ? 1 : 0];
+  return td(key.replaceAll("_", " "));
 }
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void } | null>(null);

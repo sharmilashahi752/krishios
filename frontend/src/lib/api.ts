@@ -1,7 +1,7 @@
 // Small fetch wrapper for the Django REST API.
 // The access key lives only in this file's memory. The key that keeps someone signed in is in a
 // cookie that scripts cannot read (backend/accounts/session.py).
-import { td, tr } from "./i18n";
+import { fieldName, td, tr } from "./i18n";
 import { forgetCopies, saveCopy, savedCopy } from "./saved";
 
 // The cookie belongs to one host name, so use the one in the address bar.
@@ -64,7 +64,7 @@ function formatError(data: unknown): string {
   if (Array.isArray(data)) return data.map(formatError).join(" ");
   if (typeof data === "object") {
     return Object.entries(data as Record<string, unknown>)
-      .map(([k, v]) => (k === "detail" || k === "non_field_errors" ? formatError(v) : `${td(k.replaceAll("_", " "))}: ${formatError(v)}`))
+      .map(([k, v]) => (k === "detail" || k === "non_field_errors" ? formatError(v) : `${fieldName(k)}: ${formatError(v)}`))
       .join(" ");
   }
   return String(data);
