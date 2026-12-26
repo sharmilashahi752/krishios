@@ -162,3 +162,23 @@ test("an order is delivered in parts, and each part is a sale", async ({ page })
   await expect(page.getByRole("row", { name: /Hotel Test.*20 kg.*Rs 800/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Hotel Test.*30 kg.*Rs 1,200/ })).toBeVisible();
 });
+
+test("the season review explains the profit, and marks numbers the AI made up", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("link", { name: "Crop cycles", exact: true }).click();
+  const answer = page.waitForResponse((r) => r.url().includes("/review/"));
+  await page.getByRole("row").getByRole("link", { name: "Season review" }).first().click();
+  const real = await (await answer).json();
+  await expect(page.getByRole("row", { name: /Compared with the plan/ })).toContainText(/[+−]Rs/);
+  const parts = Object.values(real.figures.why_profit_differs as Record<string, number>).reduce((a, b) => a + b, 0);
+  expect(Math.abs(parts - real.figures.profit_difference)).toBeLessThan(4); // each part is rounded
+
+  const headers = { "access-control-allow-origin": new URL(page.url()).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "authorization,content-type,idempotency-key" };
+  const review = { content: "### Next time\n- Plan with Rs 99,999.", citations: [], strange_numbers: ["99,999"], old: false, created_at: "2026-12-26T00:00:00Z" };
+  await page.route("**/review/**", (r) => r.fulfill({ headers, json: r.request().method() === "POST" ? review : { ...real, ai: true, review: null } }));
+  await page.reload();
+  await page.getByRole("button", { name: "Write the review" }).click();
+  await expect(page.getByText("they are not in your records: 99,999")).toBeVisible();
+  await expect(page.getByText("Plan with Rs 99,999.")).toBeVisible();
+});

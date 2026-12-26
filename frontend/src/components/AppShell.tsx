@@ -80,6 +80,7 @@ const FARM_GROUPS: NavGroup[] = [
     items: [
       { href: "/analytics", label: "Performance", icon: "analytics", editorsOnly: true },
       { href: "/report", label: "Plan vs actual", icon: "report", editorsOnly: true },
+      { href: "/season", label: "Season review", icon: "sparkle", editorsOnly: true },
       { href: "/statement", label: "Farm statement", icon: "book", editorsOnly: true },
     ],
   },

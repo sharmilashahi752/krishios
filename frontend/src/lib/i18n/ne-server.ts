@@ -324,6 +324,8 @@ export const neServer: Record<string, string> = {
   "You already have an item with this name.": "यो नामको सामान पहिल्यै छ।",
   "You already have a worker with this name.": "यो नामको कामदार पहिल्यै छ।",
   "This order is closed.": "यो अर्डर बन्द छ।",
+  "Used from the store": "गोदामबाट प्रयोग",
+  "Record the harvest first. Without it there is nothing to review.": "पहिले उब्जनी लेख्नुहोस्। त्यसविना समीक्षा गर्न मिल्दैन।",
   "This number is too big.": "यो अङ्क धेरै ठूलो भयो।",
   "Choose a crop cycle of the crop that was ordered.": "मागिएकै बालीको बाली चक्र छान्नुहोस्।",
   "Part of this order is already delivered. Close it instead.": "यो अर्डरको केही भाग पुर्‍याइसकिएको छ। मेटाउनुको सट्टा बन्द गर्नुहोस्।",

@@ -89,6 +89,11 @@ app (RFC 6238, `backend/accounts/two_step.py`). The key is stored encrypted, a c
 help when the phone is lost, a password reset does not go around it, and `/admin/` asks for the code too. A platform admin,
 or `python manage.py two_step_off <username>` on the server, helps someone who lost everything.
 
+**Season review.** For each crop season: planned against actual, and the difference in profit split exactly into harvest, unsold
+crop, price and cost (`backend/advisor/season.py`). AI then writes what went well, what reduced the profit and what to do next
+time, from those figures, the farm's own earlier seasons, the usual price months and the farming guides. The app looks up every
+number the AI wrote and names the ones that are not in the records. Tried on demo seasons only, not on a real farm's.
+
 **Orders from buyers.** Write down what a buyer asked for, also before the harvest. Each delivery is saved as an ordinary sale,
 the rest stays open, and the farm hears when an order is due or late, or when more is promised than is in store and still
 planned (`backend/diary/orders.py`).
@@ -354,7 +359,7 @@ cd backend
 pytest
 ```
 
-283 tests: the optimizer against hand-solved problems and 20 random problems;
+286 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -377,7 +382,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 51 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 52 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

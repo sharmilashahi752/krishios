@@ -20,7 +20,7 @@ from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot
 from vision.views import DiseaseViewSet, InspectionViewSet, model_status, nearby_diseases
 from weather.views import districts, farm_weather_view
 from accounts.views import platform_stats
-from advisor.views import NotificationViewSet, farm_advisor, farm_brief, push_device
+from advisor.views import NotificationViewSet, farm_advisor, farm_brief, push_device, season_review
 from billing import views as billing
 from config.health import health
 
@@ -80,6 +80,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/nearby-diseases/", nearby_diseases),
     path("api/farms/<int:farm_id>/advisor/", farm_advisor),
     path("api/farms/<int:farm_id>/brief/", farm_brief),
+    path("api/cycles/<int:cycle_id>/review/", season_review),
     path("api/push/", push_device),
     path("api/districts/", districts),
     path("api/health/", health),

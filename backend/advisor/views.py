@@ -9,14 +9,15 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Membership
-from accounts.permissions import EDITORS, role_in
+from accounts.permissions import EDITORS, require_role, role_in
 from billing import services as billing
 from config.exceptions import AIUnavailable
 from config.throttles import AIThrottle
+from diary.models import CropCycle
 from farms.models import Farm
 
-from . import brief, push, signals
-from .models import Brief, Notification, PushDevice
+from . import brief, push, season, signals
+from .models import Brief, Notification, PushDevice, SeasonReview
 from .notify import sync
 
 log = logging.getLogger(__name__)
@@ -71,6 +72,43 @@ def farm_brief(request, farm_id):
         farm=farm, date=timezone.localdate(), lang=lang, for_editors=role in EDITORS,
         defaults={"content": content, "citations": citations})
     return Response(_brief_data(b))
+
+
+@api_view(["GET", "POST"])
+@throttle_classes([AIThrottle])
+def season_review(request, cycle_id):
+    """GET: the figures of one crop season and the saved text. POST {lang}: write the text, for one AI question."""
+    cycle = get_object_or_404(CropCycle.objects.select_related("farm", "crop", "plan_item").prefetch_related("sales"), id=cycle_id,
+                              farm__organization__memberships__user=request.user)
+    org = cycle.farm.organization_id
+    require_role(request.user, org, EDITORS)
+    data = season.figures(cycle)
+    mark = season.mark(data)
+    if request.method == "GET":
+        r = SeasonReview.objects.filter(cycle=cycle, lang=_lang(request.query_params.get("lang"))).first()
+        return Response({"figures": data, "ai": brief.available(), "review": _review_data(r, mark)})
+    if not brief.available():
+        raise ValidationError({"detail": "The AI service is not set up on this server."})
+    if not data["actual"]["harvest_kg"]:
+        raise ValidationError({"detail": "Record the harvest first. Without it there is nothing to review."})
+    lang = _lang(request.data.get("lang"))
+    if not billing.consume(org, "ai_questions"):
+        raise billing.LimitReached("ai_questions", billing.tier_of(org).ai_questions)
+    try:
+        content, citations, strange = season.write(cycle, data, lang, request.user)
+    except Exception as e:
+        billing.refund(org, "ai_questions")
+        if isinstance(e, brief.BriefFailed):
+            log.warning("Review of cycle %s failed: %s", cycle.id, e)
+            raise AIUnavailable from e
+        raise
+    r, _ = SeasonReview.objects.update_or_create(cycle=cycle, lang=lang, defaults={
+        "content": content, "citations": citations, "strange_numbers": strange, "figures_mark": mark})
+    return Response(_review_data(r, mark))
+
+
+def _review_data(r, mark):
+    return {"content": r.content, "citations": r.citations, "strange_numbers": r.strange_numbers, "old": r.figures_mark != mark, "created_at": r.created_at} if r else None
 
 
 class NotificationSerializer(serializers.ModelSerializer):

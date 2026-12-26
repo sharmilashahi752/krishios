@@ -21,3 +21,6 @@ class PublicThrottle(AnonRateThrottle):
 
 class AIThrottle(UserRateThrottle):
     scope = "ai"
+
+    def allow_request(self, request, view):  # reading what was written before costs nothing
+        return request.method == "GET" or super().allow_request(request, view)

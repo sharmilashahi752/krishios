@@ -52,3 +52,18 @@ class Brief(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["farm", "date", "lang", "for_editors"], name="one_brief_a_day")]
+
+
+class SeasonReview(models.Model):
+    """What the AI wrote about one crop season (season.py). For owners and managers."""
+
+    cycle = models.ForeignKey("diary.CropCycle", on_delete=models.CASCADE, related_name="reviews")
+    lang = models.CharField(max_length=2)
+    content = models.TextField()
+    citations = models.JSONField(default=list)
+    strange_numbers = models.JSONField(default=list, help_text="Numbers in the text that are not in the records")
+    figures_mark = models.CharField(max_length=64, help_text="Of the figures it was written from")
+    created_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["cycle", "lang"], name="one_review_a_season")]

@@ -42,7 +42,7 @@ def test_download_holds_all_own_records_and_nothing_of_another_business(two):  #
     a, mine, b, theirs = two
     Expense.objects.filter(farm=mine["farms"]).update(supplier="=HYPERLINK(1)")
     z, t = download(a, mine["organizations"])
-    for name in set(TABLES) - {"advisor plans", "payments"}:
+    for name in set(TABLES) - {"advisor plans", "season reviews", "payments"}:
         assert t[name], f"{name} is empty"
     assert t["tasks"][-1]["title"] == "sita secret task" and t["expenses"][0]["supplier"] == "'=HYPERLINK(1)"
     assert len([n for n in z.namelist() if n.startswith("files/inspections/")]) == 1

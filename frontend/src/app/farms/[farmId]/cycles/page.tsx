@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+
 import { RecordsSection } from "@/components/RecordsPage";
 import { Status, PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
@@ -38,6 +40,9 @@ export default function CyclesPage() {
           ...(canEdit ? [{ head: tr("Planned profit"), cell: (c: Cycle) => npr(c.planned_revenue - c.planned_cost), className: "num" }] : []),
           { head: tr("Status"), cell: (c) => <Status tone={tone[c.status as keyof typeof tone]}>{td(c.status)}</Status> },
           { head: tr("Source"), cell: (c) => (c.from_plan ? tr("Plan") : tr("Manual")) },
+          ...(canEdit
+            ? [{ head: "", cell: (c: Cycle) => (c.status === "closed" || c.status === "harvesting") && <Link href={`/farms/${farm.id}/season?cycle=${c.id}`} className="whitespace-nowrap text-sm font-medium text-brand-600 hover:text-brand-700">{tr("Season review")}</Link> }]
+            : []),
         ]}
         fields={[
           { name: "crop", label: tr("Crop"), type: "select", required: true, options: (crops ?? []).map((c) => ({ value: c.id, label: td(c.name) })) },

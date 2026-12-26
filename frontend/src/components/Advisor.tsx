@@ -15,7 +15,7 @@ import { getLang, tr } from "@/lib/i18n";
 import { signalText, taskTitle, type Signal } from "@/lib/signals";
 import type { Citation, Task } from "@/lib/types";
 
-interface Brief {
+export interface AiWritten {
   content: string;
   citations: Citation[];
   created_at: string;
@@ -23,11 +23,30 @@ interface Brief {
 interface Advice {
   signals: Signal[];
   ai: boolean;
-  brief: Brief | null;
+  brief: AiWritten | null;
 }
 
 const DOT = { red: "bg-red-500", amber: "bg-amber-500", green: "bg-brand-500", blue: "bg-sky-500" };
 const SHOWN = 5;
+
+/** A text the AI wrote, with its sources and when it was written. */
+export function AiText({ text }: { text: AiWritten }) {
+  const [cite, setCite] = useState<Citation | null>(null);
+  return (
+    <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4 text-[0.9375rem]">
+      <Markdown text={text.content} onCite={(n) => setCite(text.citations.find((c) => c.n === n) ?? null)} />
+      {cite && (
+        <div className="mt-3 rounded-xl border border-line bg-white px-3 py-2 text-[0.8125rem] text-stone-600">
+          <div className="mb-1 font-medium text-ink">
+            [{cite.n}] {cite.title}
+          </div>
+          “{cite.excerpt}…”
+        </div>
+      )}
+      <p className="mt-3 text-xs text-stone-500">{tr("Written by AI from your records, {time}. It can be wrong: check before you spend money or treat a crop.", { time: dateTime(text.created_at) })}</p>
+    </div>
+  );
+}
 
 export function AdvisorCard({ onTaskAdded }: { onTaskAdded?: () => void }) {
   const { farm, canEdit } = useFarm();
@@ -37,7 +56,6 @@ export function AdvisorCard({ onTaskAdded }: { onTaskAdded?: () => void }) {
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<unknown>(null);
-  const [cite, setCite] = useState<Citation | null>(null);
 
   if (error) return null; // the rest of the dashboard still works
   const rows = data?.signals ?? [];
@@ -47,9 +65,8 @@ export function AdvisorCard({ onTaskAdded }: { onTaskAdded?: () => void }) {
     if (!data) return;
     setBusy(true);
     setFailed(null);
-    setCite(null);
     try {
-      setData({ ...data, brief: await post<Brief>(`${base}/brief/`, { lang: getLang() }) });
+      setData({ ...data, brief: await post<AiWritten>(`${base}/brief/`, { lang: getLang() }) });
     } catch (e) {
       setFailed(e);
     } finally {
@@ -83,20 +100,7 @@ export function AdvisorCard({ onTaskAdded }: { onTaskAdded?: () => void }) {
       ) : (
         <div className="space-y-4">
           {failed != null && <ErrorNote error={failed} />}
-          {brief && (
-            <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4 text-[0.9375rem]">
-              <Markdown text={brief.content} onCite={(n) => setCite(brief.citations.find((c) => c.n === n) ?? null)} />
-              {cite && (
-                <div className="mt-3 rounded-xl border border-line bg-white px-3 py-2 text-[0.8125rem] text-stone-600">
-                  <div className="mb-1 font-medium text-ink">
-                    [{cite.n}] {cite.title}
-                  </div>
-                  “{cite.excerpt}…”
-                </div>
-              )}
-              <p className="mt-3 text-xs text-stone-500">{tr("Written by AI from your records, {time}. It can be wrong: check before you spend money or treat a crop.", { time: dateTime(brief.created_at) })}</p>
-            </div>
-          )}
+          {brief && <AiText key={brief.created_at} text={brief} />}
           {rows.length === 0 ? (
             <p className="text-sm text-stone-600">{tr("Nothing needs your attention right now.")}</p>
           ) : (
