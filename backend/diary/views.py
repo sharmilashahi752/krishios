@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.decorators import action, api_view, authentication_classes, parser_classes, permission_classes, throttle_classes
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -286,6 +286,9 @@ class WorkDayViewSet(OrgScopedViewSet):
         expense.delete()
 
 
+IMPORTS = {"expenses": ExpenseSerializer, "harvests": HarvestSerializer, "sales": SaleSerializer}
+
+
 def _editors_farm(request, farm_id):
     farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
     require_role(request.user, farm.organization_id, EDITORS)
@@ -318,18 +321,24 @@ def save_bill(request, farm_id):
 @api_view(["POST"])
 @once
 @transaction.atomic
-def import_expenses(request, farm_id):
-    """The rows of a file, as the person checked them. All are saved or none."""
+def import_records(request, farm_id, kind):
+    """The rows of a file, as the person checked them. All are saved or none. "line" is the row in the file."""
     farm = _editors_farm(request, farm_id)
+    if kind not in IMPORTS:
+        raise NotFound()
     rows = request.data.get("rows") if isinstance(request.data, dict) else None
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_IMPORT or not all(isinstance(r, dict) for r in rows):
         raise ValidationError({"detail": f"Send between 1 and {MAX_IMPORT} rows."})
     for i, r in enumerate(rows, 1):
-        s = ExpenseSerializer(data={**r, "farm": farm.id}, context={"request": request})
+        name = f"row {r['line'] if isinstance(r.get('line'), int) else i}"
+        s = IMPORTS[kind](data={**r, "farm": farm.id}, context={"request": request})
         if not s.is_valid():
-            raise ValidationError({f"row {i}": s.errors})
-        e = s.save(recorded_by=request.user)
-        audit(request.user, farm.organization_id, "create", e, f"From a file: {e}")
+            raise ValidationError({name: s.errors})
+        cycle = s.validated_data.get("cycle")
+        if cycle and cycle.farm_id != farm.id:
+            raise ValidationError({name: {"cycle": "This crop cycle is on another farm."}})
+        record = s.save(recorded_by=request.user)
+        audit(request.user, farm.organization_id, "create", record, f"From a file: {record}")
     return Response({"saved": len(rows)}, status=status.HTTP_201_CREATED)
 
 

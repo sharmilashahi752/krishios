@@ -11,7 +11,7 @@ from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, fa
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
     LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
-    LabourerViewSet, OrderViewSet, WorkDayViewSet, harvest_forecast, import_expenses, order_stock, public_harvest, read_bill, record_work, save_bill, waiting_days,
+    LabourerViewSet, OrderViewSet, WorkDayViewSet, harvest_forecast, import_records, order_stock, public_harvest, read_bill, record_work, save_bill, waiting_days,
 )
 from farms.views import FarmViewSet, FieldViewSet, SoilTestViewSet, land_units, read_soil_report
 from planner.views import PlanViewSet
@@ -76,7 +76,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/read-bill/", read_bill),
     path("api/farms/<int:farm_id>/read-soil-report/", read_soil_report),
     path("api/farms/<int:farm_id>/save-bill/", save_bill),
-    path("api/farms/<int:farm_id>/import-expenses/", import_expenses),
+    path("api/farms/<int:farm_id>/import/<str:kind>/", import_records),
     path("api/farms/<int:farm_id>/waiting-days/", waiting_days),
     path("api/farms/<int:farm_id>/forecast/", harvest_forecast),
     path("api/public/harvests/<str:token>/", public_harvest),

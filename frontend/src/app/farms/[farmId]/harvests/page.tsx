@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FirstCycle } from "@/components/NextStep";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
+import { ImportRecords } from "@/components/ImportRecords";
 import { HarvestForecast } from "@/components/HarvestForecast";
 import { BuyerPageModal } from "@/components/BuyerPage";
 import { Alert, Button, PageHeader } from "@/components/ui";
@@ -52,8 +53,9 @@ interface Sale {
 export default function HarvestsPage() {
   const { farm, canEdit } = useFarm();
   const { user } = useAuth();
-  const { options, ready } = useCycleOptions(farm.id);
+  const { options, cycles, ready } = useCycleOptions(farm.id);
   const [v, setV] = useState(0);
+  const [sold, setSold] = useState(0);
   const [picked, setPicked] = useState(0);
   const [shown, setShown] = useState<number | null>(null);
   const { data: waits } = useFetch<Wait[]>(`/farms/${farm.id}/waiting-days/`);
@@ -72,6 +74,7 @@ export default function HarvestsPage() {
           onChange={() => setPicked((x) => x + 1)}
           key={`harvests${v}`}
           title={tr("Harvests")}
+          actions={canEdit && options.length > 0 && <ImportRecords kind="harvests" farm={farm.id} cycles={cycles} onSaved={() => (setV((x) => x + 1), setPicked((x) => x + 1))} />}
           listPath={`/harvests/?cycle__farm=${farm.id}`}
           apiPath="/harvests/"
           canAdd={options.length > 0}
@@ -101,7 +104,9 @@ export default function HarvestsPage() {
         />
         {canEdit && (
           <RecordsSection<Sale>
+            key={`sales${sold}`}
             title={tr("Sales")}
+            actions={options.length > 0 && <ImportRecords kind="sales" farm={farm.id} cycles={cycles} onSaved={() => setSold((x) => x + 1)} />}
             listPath={`/sales/?cycle__farm=${farm.id}`}
             apiPath="/sales/"
             canAdd={options.length > 0}

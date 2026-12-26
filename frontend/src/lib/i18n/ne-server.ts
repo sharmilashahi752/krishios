@@ -294,6 +294,7 @@ export const neServer: Record<string, string> = {
   "Checked crop budget": "बालीको बजेट हेरियो",
   "Checked inventory": "भण्डार हेरियो",
   "Checked sales": "बिक्री हेरियो",
+  "This crop cycle is on another farm.": "यो बाली चक्र अर्को फार्मको हो।",
   "A valid integer is required.": "पूर्ण संख्या लेख्नुहोस्।",
   "Invalid input.": "लेखिएको कुरा मिलेन।",
   "Not a valid string.": "लेखिएको कुरा मिलेन।",
@@ -379,7 +380,6 @@ export const neServer: Record<string, string> = {
   "Only draft plans can be approved.": "मस्यौदा योजना मात्र स्वीकृत गर्न मिल्छ।",
   "Each crop can appear only once.": "हरेक बाली एक पटक मात्र राख्न मिल्छ।",
   "This belongs to a different farm.": "यो अर्को फार्मको हो।",
-  "This crop cycle is on another farm.": "यो बाली चक्र अर्को फार्मको हो।",
   "This person is not a member of this farm's organization.": "यो मानिस यस फार्म व्यवसायको सदस्य होइन।",
   "Amount must be more than zero.": "रकम शून्यभन्दा बढी हुनुपर्छ।",
   "Area must be more than zero.": "क्षेत्रफल शून्यभन्दा बढी हुनुपर्छ।",
@@ -540,6 +540,7 @@ export const nePatterns: [RegExp, Translate][] = [
   [/^Ensure this filename has at most \d+ characters \(it has \d+\)\.$/, () => "फाइलको नाम धेरै लामो छ। छोटो नाम राखेर फेरि पठाउनुहोस्।"],
   [/^Date has wrong format\. Use one of these formats instead: .+\.$/, () => "मिति मिलेन। फेरि छान्नुहोस्।"],
   [/^Invalid pk "\d+" - object does not exist\.$/, () => "छानिएको कुरा अब छैन। पेज फेरि खोल्नुहोस्।"],
+  [/^row (\d+)$/, ([n]) => `लाइन ${n}`],
   [/^The password is too similar to the (.+)\.$/, () => "पासवर्ड तपाईंको नाम वा इमेलसँग धेरै मिल्छ।"],
 
   [/^Add task “(.+?)”(?: due (\S+))?$/, ([title, due], td) => `काम थप्ने: “${td(title)}”${due ? `, म्याद ${bsLabel(due)}` : ""}`],

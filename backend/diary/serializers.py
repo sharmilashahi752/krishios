@@ -556,7 +556,7 @@ class BillSerializer(HappenedMixin, serializers.Serializer):
         return attrs
 
 
-MAX_IMPORT = 500  # as in frontend/src/lib/importExpenses.ts
+MAX_IMPORT = 500  # as in frontend/src/lib/importRecords.ts
 
 
 class OrderSerializer(SameFarmMixin, serializers.ModelSerializer):

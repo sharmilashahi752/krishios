@@ -24,7 +24,7 @@ test("a photo of a bill fills in expenses, and only what the person leaves is sa
   const box = page.getByRole("dialog");
   await expect(box.getByText(/goes to Google Gemini/)).toBeVisible();
   expect(read).toBe(0);
-  await page.locator('input[type="file"]').setInputFiles("public/icon-512.png");
+  await page.locator('input[type="file"]').first().setInputFiles("public/icon-512.png");
   await expect(box.getByText(/was read as Rs 2,020.00/)).toBeVisible();
   await box.getByLabel("Amount in Rs, line 2").fill("500"); // the misread number
   await expect(box.getByText(/was read as/)).toHaveCount(0);
@@ -352,16 +352,47 @@ test("expenses kept in Excel are brought in, and not twice", async ({ page }) =>
   await expect(box.getByText("Row 4: the date is not clear")).toBeVisible();
   await expect(box.getByText("Rs 1,950.00")).toBeVisible();
   await box.getByLabel("Row 3").uncheck();
-  await box.getByRole("button", { name: "Save 1 expense" }).click();
+  await box.getByRole("button", { name: "Save 1 row" }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByText(what)).toHaveCount(1);
 
   // The same file again: the saved row is not ticked, the other one is.
   await page.getByRole("button", { name: "From Excel" }).click();
   await input.setInputFiles(file(csv));
-  await expect(box.getByText("Rows that are already in your expenses: 1.")).toBeVisible();
+  await expect(box.getByText("Rows that you already have: 1.")).toBeVisible();
   await expect(box.getByLabel("Row 2")).not.toBeChecked();
-  await box.getByRole("button", { name: "Save 1 expense" }).click();
+  await box.getByRole("button", { name: "Save 1 row" }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByText(what)).toHaveCount(2);
+});
+
+test("harvests and then sales are brought in from Excel", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/harvests"));
+  const buyer = `Hotel ${Date.now()}`;
+  const file = (text: string) => ({ name: "records.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
+  const box = page.getByRole("dialog");
+  const sales = `Date,Crop,Buyer,Quantity,Rate,Received\n2026-12-20,Potato,${buyer},9876543,30,\n`;
+  await page.getByRole("button", { name: "From Excel" }).nth(1).click();
+  await page.getByLabel("Sales file").setInputFiles(file(sales));
+  await box.getByRole("button", { name: "Save 1 row" }).click();
+  await expect(box.getByText(/Row 2: Quantity \(kg\): Only .* kg of this crop is harvested/i)).toBeVisible(); // more than was picked
+  await page.getByLabel("Sales file").setInputFiles(file(""));
+  await expect(box.getByText("The columns date, crop, quantity and price were not all found.")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "From Excel" }).first().click();
+  await page.getByLabel("Harvests file").setInputFiles(file(`Date,Crop,Quantity (quintal),Grade\n2026-12-20,Potato,1.27,Z9\n`));
+  await expect(box.getByText("127 kg").first()).toBeVisible();
+  await box.getByRole("button", { name: "Save 1 row" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /127 kg Z9/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "From Excel" }).nth(1).click();
+  await page.getByLabel("Sales file").setInputFiles(file(sales.replace("9876543", "127")));
+  await expect(box.getByText("Rs 3,810.00")).toBeVisible();
+  await box.getByRole("button", { name: "Save 1 row" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText(buyer)).toHaveCount(1);
 });
