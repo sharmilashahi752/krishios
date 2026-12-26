@@ -332,3 +332,36 @@ test("expenses and sales made without internet are sent later, each once", async
   await page.goto(`${farm}/expenses`);
   await expect(page.getByText(what)).toHaveCount(2);
 });
+
+test("expenses kept in Excel are brought in, and not twice", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/expenses"));
+  const what = `Net ${Date.now()}`;
+  const file = (text: string, name = "costs.csv") => ({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+  const csv = `Date,Item,Cost\n2026-11-02,${what},750\n2026-11-03,${what} poles,1200\nTotal,,1950\n`;
+  const input = page.getByLabel("Expenses file");
+  const box = page.getByRole("dialog");
+
+  await page.getByRole("button", { name: "From Excel" }).click();
+  await input.setInputFiles(file("PK", "costs.xlsx"));
+  await expect(box.getByText("This is an Excel workbook.")).toBeVisible();
+  await input.setInputFiles(file("one,two\n1,2"));
+  await expect(box.getByText("No columns for the date and the amount were found.")).toBeVisible();
+  await input.setInputFiles(file(csv));
+  await expect(box.getByText("Row 4: the date is not clear")).toBeVisible();
+  await expect(box.getByText("Rs 1,950.00")).toBeVisible();
+  await box.getByLabel("Row 3").uncheck();
+  await box.getByRole("button", { name: "Save 1 expense" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText(what)).toHaveCount(1);
+
+  // The same file again: the saved row is not ticked, the other one is.
+  await page.getByRole("button", { name: "From Excel" }).click();
+  await input.setInputFiles(file(csv));
+  await expect(box.getByText("Rows that are already in your expenses: 1.")).toBeVisible();
+  await expect(box.getByLabel("Row 2")).not.toBeChecked();
+  await box.getByRole("button", { name: "Save 1 expense" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText(what)).toHaveCount(2);
+});

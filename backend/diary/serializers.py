@@ -556,6 +556,9 @@ class BillSerializer(HappenedMixin, serializers.Serializer):
         return attrs
 
 
+MAX_IMPORT = 500  # as in frontend/src/lib/importExpenses.ts
+
+
 class OrderSerializer(SameFarmMixin, serializers.ModelSerializer):
     farm = FarmField()
     crop = serializers.PrimaryKeyRelatedField(queryset=Crop.objects.all())

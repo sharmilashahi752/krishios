@@ -26,7 +26,7 @@ from .models import (
 from .serializers import (
     ActivitySerializer, BillSerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
     LabourerSerializer, LoanRepaymentSerializer, LoanSerializer, OrderSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
-    WorkDaySerializer, WorkSerializer, check_sold, stock_after,
+    WorkDaySerializer, WorkSerializer, MAX_IMPORT, check_sold, stock_after,
 )
 
 ALL = EDITORS | {WORKER}
@@ -313,6 +313,24 @@ def save_bill(request, farm_id):
         for e in made:
             audit(request.user, farm.organization_id, "create", e, f"From a bill: {e}")
     return Response(ExpenseSerializer(made, many=True, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+@once
+@transaction.atomic
+def import_expenses(request, farm_id):
+    """The rows of a file, as the person checked them. All are saved or none."""
+    farm = _editors_farm(request, farm_id)
+    rows = request.data.get("rows") if isinstance(request.data, dict) else None
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_IMPORT or not all(isinstance(r, dict) for r in rows):
+        raise ValidationError({"detail": f"Send between 1 and {MAX_IMPORT} rows."})
+    for i, r in enumerate(rows, 1):
+        s = ExpenseSerializer(data={**r, "farm": farm.id}, context={"request": request})
+        if not s.is_valid():
+            raise ValidationError({f"row {i}": s.errors})
+        e = s.save(recorded_by=request.user)
+        audit(request.user, farm.organization_id, "create", e, f"From a file: {e}")
+    return Response({"saved": len(rows)}, status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])

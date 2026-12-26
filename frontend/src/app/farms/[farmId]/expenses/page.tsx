@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { BillPhoto } from "@/components/BillPhoto";
+import { ImportExpenses } from "@/components/ImportExpenses";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
 import { Button, PageHeader } from "@/components/ui";
@@ -28,14 +29,21 @@ interface Expense {
 
 export default function ExpensesPage() {
   const { farm, canEdit } = useFarm();
-  const { options } = useCycleOptions(farm.id);
+  const { options, cycles, ready } = useCycleOptions(farm.id);
   const [saved, setSaved] = useState(0);
   return (
     <>
       <PageHeader title={tr("Expenses")} subtitle={tr("Link each cost to a crop cycle when you can, so KrishiOS can work out each crop's real profit.")} />
       <RecordsSection<Expense>
         key={saved}
-        actions={canEdit && <BillPhoto farm={farm.id} cycles={options} onSaved={() => setSaved(saved + 1)} />}
+        actions={
+          canEdit && (
+            <>
+              <BillPhoto farm={farm.id} cycles={options} onSaved={() => setSaved(saved + 1)} />
+              {ready && <ImportExpenses farm={farm.id} cycles={cycles} onSaved={() => setSaved(saved + 1)} />}
+            </>
+          )
+        }
         listPath={`/expenses/?farm=${farm.id}`}
         apiPath="/expenses/"
         canAdd={canEdit}
