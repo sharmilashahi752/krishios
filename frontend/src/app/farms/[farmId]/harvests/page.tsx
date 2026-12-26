@@ -52,7 +52,7 @@ interface Sale {
 export default function HarvestsPage() {
   const { farm, canEdit } = useFarm();
   const { user } = useAuth();
-  const { options } = useCycleOptions(farm.id);
+  const { options, ready } = useCycleOptions(farm.id);
   const [v, setV] = useState(0);
   const [picked, setPicked] = useState(0);
   const [shown, setShown] = useState<number | null>(null);
@@ -75,7 +75,7 @@ export default function HarvestsPage() {
           listPath={`/harvests/?cycle__farm=${farm.id}`}
           apiPath="/harvests/"
           canAdd={options.length > 0}
-          first={<FirstCycle />}
+          first={ready && <FirstCycle />}
           canEdit={(h) => canEdit || h.recorded_by === user?.id}
           addLabel={tr("Record harvest")}
           columns={[
@@ -105,7 +105,7 @@ export default function HarvestsPage() {
             listPath={`/sales/?cycle__farm=${farm.id}`}
             apiPath="/sales/"
             canAdd={options.length > 0}
-            first={<FirstCycle />}
+            first={ready && <FirstCycle />}
             addLabel={tr("Record sale")}
             columns={[
               { head: tr("Date"), cell: (s) => day(s.date), className: "num whitespace-nowrap" },

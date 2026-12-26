@@ -186,7 +186,7 @@ function Season({ id }: { id: number }) {
 function Inner() {
   const { farm } = useFarm();
   const router = useRouter();
-  const { cycles, options } = useCycleOptions(farm.id);
+  const { cycles, options, ready } = useCycleOptions(farm.id);
   const asked = Number(useSearchParams().get("cycle"));
   const first = cycles.find((c) => c.status === "closed") ?? cycles.find((c) => c.status === "harvesting") ?? cycles[0];
   const id = cycles.some((c) => c.id === asked) ? asked : first?.id;
@@ -207,7 +207,7 @@ function Inner() {
           )
         }
       />
-      {id ? <Season key={id} id={id} /> : <Card><FirstCycle /></Card>}
+      {id ? <Season key={id} id={id} /> : ready ? <Card><FirstCycle /></Card> : <Loading />}
     </>
   );
 }
