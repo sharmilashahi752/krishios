@@ -379,6 +379,11 @@ once, each pressing something every few seconds, half of the answers came within
 sent three times. With 200 people the test server refused about a fifth of the requests. That was one laptop
 running two of Django's development servers; the real server program has not been tested.
 
+Repeated on 2026-12-26 on PostgreSQL 18 with two processes of eight threads each, as in the Dockerfile: 100 people got half of the
+answers within 0.13 seconds and 95% within 0.65, 200 people within 1.7 and 2.2 seconds. None was refused or saved twice. Keeping the
+database connections open (`CONN_MAX_AGE`) made the difference: without it, 100 people waited about four times as long. Gunicorn itself was not
+tested, because it does not run on Windows.
+
 
 `backend/tests/test_real_use.py` holds the mistakes and misuse found by using the app as an
 owner, a worker and a stranger, such as deleting a crop with sales or repaying a loan twice.
@@ -388,7 +393,7 @@ cd backend
 pytest
 ```
 
-309 tests: the optimizer against hand-solved problems and 20 random problems;
+327 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -411,7 +416,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 62 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 64 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

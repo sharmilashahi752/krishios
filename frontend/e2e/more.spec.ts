@@ -424,3 +424,32 @@ test("a photo of a notebook page fills in expenses, and money received is left o
   await expect(box).toHaveCount(0);
   await expect(page.getByRole("row", { name: item })).toContainText("460");
 });
+
+test("on a small phone every button is fully on the screen, in both languages", async ({ page }) => {
+  test.setTimeout(240_000);
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = new URL(page.url()).pathname.replace(/\/$/, "");
+  await expect(page.locator('a[href$="/expenses"]').first()).toBeAttached();
+  const links = await page.locator("aside a, nav a").evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+  const paths = [...new Set(["/dashboard", farm, `${farm}/expenses`, `${farm}/harvests`, ...links])].filter((p) => p !== "/");
+  expect(paths.length).toBeGreaterThan(15);
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const lang of ["English", "नेपाली"]) {
+    await page.getByRole("button", { name: lang }).first().click();
+    for (const path of paths) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const cut = await page.locator("main button:visible, main a:visible, main h1, main h2").evaluateAll((all) =>
+        all
+          .filter((e) => {
+            for (let p = e.parentElement; p; p = p.parentElement) if (["auto", "scroll"].includes(getComputedStyle(p).overflowX)) return false; // a table that scrolls
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1 || (e.tagName === "BUTTON" && (e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 4)));
+          })
+          .map((e) => e.textContent!.slice(0, 40)),
+      );
+      expect.soft(cut, `${path} in ${lang}`).toEqual([]);
+    }
+  }
+});

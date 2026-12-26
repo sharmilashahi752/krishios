@@ -26,7 +26,7 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
         className,
       )}
     >
-      {icon && <Icon name={icon} className={size === "sm" ? "h-[0.9375rem] w-[0.9375rem]" : "h-4 w-4"} />}
+      {icon && <Icon name={icon} className={size === "sm" ? "h-[0.9375rem] w-[0.9375rem] shrink-0" : "h-4 w-4 shrink-0"} />}
       {children}
     </button>
   );
@@ -47,7 +47,7 @@ export function Card({ title, icon, actions, children, className }: { title?: Re
               {title}
             </h2>
           )}
-          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+          {actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
         </div>
       )}
       {children}
@@ -62,7 +62,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
         <h1 className="text-[1.375rem] font-semibold tracking-tight text-ink">{title}</h1>
         {subtitle && <p className="mt-1 max-w-3xl text-[0.9375rem] text-stone-500">{subtitle}</p>}
       </div>
-      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+      {actions && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
     </div>
   );
 }
