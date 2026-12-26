@@ -168,23 +168,23 @@ export function ImportExpenses({ farm, cycles, onSaved }: { farm: number; cycles
               {before.size > 0 && <Alert tone="amber">{tr("Rows that are already in your expenses: {n}. They are not ticked.", { n: before.size })}</Alert>}
               {good.length > 0 && (
                 <div className="max-h-96 overflow-y-auto px-4 sm:px-5" tabIndex={0} role="region" aria-label={tr("Rows of the file")}>
-                  <Table stack={false} head={["", tr("Date"), tr("Description"), tr("Category"), tr("Crop"), tr("Amount")]}>
+                  <Table stack={false} head={["", tr("Date"), tr("Amount"), tr("Description"), tr("Category"), tr("Crop")]}>
                     {good.map((r) => (
                       <tr key={r.line}>
                         <Td>
                           <input type="checkbox" className="h-5 w-5 accent-brand-600" checked={!out.has(r.line)} aria-label={tr("Row {n}", { n: r.line })} onChange={() => turn(r.line)} />
                         </Td>
                         <Td className="num whitespace-nowrap">{day(r.date)}</Td>
+                        <Td className="num whitespace-nowrap text-right">
+                          {npr(r.amount_npr)}
+                          {r.paid_npr !== null && <span className="block text-xs text-amber-700">{tr("{amount} still to pay", { amount: npr(Number(r.amount_npr) - Number(r.paid_npr)) })}</span>}
+                        </Td>
                         <Td>
                           {r.description || "–"}
                           {r.supplier && <span className="block text-xs text-stone-500">{r.supplier}</span>}
                         </Td>
                         <Td>{tr(CATEGORIES.find((c) => c.value === r.category)!.label)}</Td>
                         <Td>{cropOf(r.cycle) ?? tr("Whole farm")}</Td>
-                        <Td className="num whitespace-nowrap text-right">
-                          {npr(r.amount_npr)}
-                          {r.paid_npr !== null && <span className="block text-xs text-amber-700">{tr("{amount} still to pay", { amount: npr(Number(r.amount_npr) - Number(r.paid_npr)) })}</span>}
-                        </Td>
                       </tr>
                     ))}
                   </Table>
