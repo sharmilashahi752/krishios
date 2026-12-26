@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
                   <Td className="num whitespace-nowrap">{area(c.area_ha, unit)}</Td>
                   <Td className="num">{npr(c.revenue)}</Td>
                   <Td className="num">{npr(c.cost)}</Td>
-                  <Td className={cx("num font-medium", c.profit < 0 ? "text-red-600" : "text-brand-700")}>{npr(c.profit)}</Td>
+                  <Td className={cx("num font-medium", c.profit < 0 ? "text-red-700" : "text-brand-700")}>{npr(c.profit)}</Td>
                   <Td className="num">{c.profit_per_ha != null ? npr(c.profit_per_ha) : "–"}</Td>
                   <Td className="num">{pct(c.roi)}</Td>
                   <Td className="num">{c.avg_price != null ? npr(c.avg_price, 1) : "–"}</Td>

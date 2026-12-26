@@ -62,7 +62,7 @@ export function MicButton({ onStart, onText, onError, disabled }: { onStart: () 
       aria-pressed={on}
       aria-label={on ? tr("Stop listening") : tr("Speak")}
       title={on ? tr("Stop listening") : tr("Speak")}
-      className={cx("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition disabled:opacity-50", on ? "animate-pulse bg-red-50 text-red-600" : "text-stone-500 hover:bg-stone-100")}
+      className={cx("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition disabled:opacity-50", on ? "animate-pulse bg-red-50 text-red-700" : "text-stone-500 hover:bg-stone-100")}
     >
       <Icon name="mic" className="h-5 w-5" />
     </button>

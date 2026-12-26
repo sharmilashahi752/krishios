@@ -51,7 +51,7 @@ function ReportInner() {
         title={tr("Plan vs actual")}
         subtitle={tr("How the season really went compared with the plan. Use what you learn here to adjust prices, yields and costs in your next plan.")}
         actions={
-          <Select value={plan} onChange={(e) => router.replace(`/farms/${farm.id}/report${e.target.value ? `?plan=${e.target.value}` : ""}`)} className="w-auto">
+          <Select aria-label={tr("Plan")} value={plan} onChange={(e) => router.replace(`/farms/${farm.id}/report${e.target.value ? `?plan=${e.target.value}` : ""}`)} className="w-auto">
             <option value="">{tr("All crop cycles")}</option>
             {plans?.map((p) => (
               <option key={p.id} value={p.id}>

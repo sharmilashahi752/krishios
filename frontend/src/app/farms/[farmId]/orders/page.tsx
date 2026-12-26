@@ -72,7 +72,7 @@ export default function OrdersPage() {
                   <Td className="num">{kg(s.promised_kg)}</Td>
                   <Td className="num">{kg(s.store_kg)}</Td>
                   <Td className="num">{kg(s.coming_kg)}</Td>
-                  <Td className={`num ${s.short_kg >= 1 ? "font-medium text-red-600" : ""}`}>{s.short_kg >= 1 ? kg(s.short_kg) : "–"}</Td>
+                  <Td className={`num ${s.short_kg >= 1 ? "font-medium text-red-700" : ""}`}>{s.short_kg >= 1 ? kg(s.short_kg) : "–"}</Td>
                 </tr>
               ))}
             </Table>

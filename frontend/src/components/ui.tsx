@@ -19,9 +19,9 @@ export function Button({ variant = "primary", size = "md", icon, className, chil
         "inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
         // Bigger on phones so they are easy to tap.
         size === "sm" ? "h-10 px-3.5 text-[0.8125rem] sm:h-8 sm:px-3" : "h-11 px-4 text-sm sm:h-10",
-        variant === "primary" && "bg-brand-500 text-white shadow-[0_4px_12px_-4px_rgba(22,137,74,0.6)] hover:bg-brand-600",
+        variant === "primary" && "bg-brand-600 text-white shadow-[0_4px_12px_-4px_rgba(22,137,74,0.6)] hover:bg-brand-700",
         variant === "secondary" && "border border-line bg-white text-ink hover:bg-stone-50",
-        variant === "danger" && "bg-red-500 text-white hover:bg-red-600",
+        variant === "danger" && "bg-red-600 text-white hover:bg-red-700",
         variant === "ghost" && "text-stone-600 hover:bg-stone-100 hover:text-ink",
         className,
       )}
@@ -69,7 +69,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Label({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <label className="block text-sm">
+    <label className="block min-w-0 text-sm">
       <span className="mb-1.5 block font-medium text-stone-700">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
@@ -90,7 +90,7 @@ export function Badge({ children, tone = "stone" }: { children: ReactNode; tone?
     stone: "bg-stone-100 text-stone-700",
     green: "bg-brand-50 text-brand-700",
     amber: "bg-amber-50 text-amber-700",
-    red: "bg-red-50 text-red-600",
+    red: "bg-red-50 text-red-700",
     blue: "bg-sky-50 text-sky-700",
   };
   return <span className={cx("inline-flex items-center rounded-md px-2 py-0.5 text-[0.8125rem] font-medium", tones[tone])}>{children}</span>;
@@ -102,7 +102,7 @@ export function Status({ children, tone = "stone" }: { children: ReactNode; tone
     stone: ["bg-stone-400", "text-stone-600"],
     green: ["bg-brand-500", "text-brand-700"],
     amber: ["bg-amber-500", "text-amber-700"],
-    red: ["bg-red-500", "text-red-600"],
+    red: ["bg-red-500", "text-red-700"],
     blue: ["bg-sky-500", "text-sky-700"],
   }[tone];
   return (
@@ -120,7 +120,7 @@ export function Stat({ label, value, sub, tone, icon }: { label: string; value: 
         {icon && <Icon name={icon} className="h-[1.125rem] w-[1.125rem] text-stone-500" />}
         {label}
       </div>
-      <div className={cx("num mt-3 text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-[1.75rem] sm:leading-none", tone === "good" && "text-brand-600", tone === "bad" && "text-red-500")}>{value}</div>
+      <div className={cx("num mt-3 text-[1.375rem] font-semibold leading-tight tracking-tight sm:text-[1.75rem] sm:leading-none", tone === "good" && "text-brand-600", tone === "bad" && "text-red-700")}>{value}</div>
       {sub && <div className="mt-2 text-[0.8125rem] text-stone-500">{sub}</div>}
     </div>
   );
@@ -229,8 +229,10 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
       {options.map((o) => (
         <button
           key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cx("shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition sm:py-1", value === o.value ? "bg-brand-500 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
+          className={cx("shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition sm:py-1", value === o.value ? "bg-brand-600 text-white shadow-sm" : "text-stone-600 hover:text-ink")}
         >
           {o.label}
         </button>

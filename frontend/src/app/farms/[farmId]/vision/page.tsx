@@ -126,7 +126,7 @@ function ResultView({ i, canEdit, gemini, diseases, history, onOpen, onChange }:
               <div className="font-semibold">{tr("Prevent it next time")}</div>
               <p className="text-stone-600">{td(d.prevention)}</p>
             </div>
-            <p className="text-xs text-stone-400">{td(d.source)}</p>
+            <p className="text-xs text-stone-500">{td(d.source)}</p>
           </div>
         )}
 

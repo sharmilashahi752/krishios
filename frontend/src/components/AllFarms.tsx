@@ -27,14 +27,14 @@ export interface FarmRow {
 export function AllFarms({ rows, unit }: { rows: FarmRow[]; unit: string }) {
   if (rows.length < 2 || rows.some((r) => r.profit == null)) return null;
   const sum = (k: "profit" | "revenue" | "owed_to_you" | "you_owe" | "loans_owed") => rows.reduce((s, r) => s + (r[k] ?? 0), 0);
-  const tone = (v: number) => (v < 0 ? "text-red-600" : "");
+  const tone = (v: number) => (v < 0 ? "text-red-700" : "");
   return (
     <Card title={tr("All farms together")} icon="analytics" className="mb-4">
       <Table head={[tr("Farm"), tr("Size"), tr("Growing"), tr("Tasks"), tr("Sales"), tr("Profit"), tr("Profit per {unit}", { unit: tr("hectare") }), tr("Buyers owe you"), tr("You owe")]}>
         {rows.map((r) => (
           <tr key={r.id}>
             <Td>
-              <Link href={`/farms/${r.id}`} className="font-medium text-brand-700 hover:underline">
+              <Link href={`/farms/${r.id}`} className="inline-block py-1 font-medium text-brand-700 hover:underline">
                 {r.name}
               </Link>
             </Td>

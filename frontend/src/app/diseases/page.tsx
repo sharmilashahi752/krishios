@@ -42,8 +42,8 @@ export default function DiseasesPage() {
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Segmented value={crop} onChange={setCrop} options={[{ value: "all", label: tr("All crops") }, ...(crops ?? []).map((c) => ({ value: c.name, label: td(c.name) }))]} />
           <div className="relative ml-auto w-full max-w-xs">
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search symptoms…")} className="pl-9" />
+            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+            <Input aria-label={tr("Search symptoms…")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search symptoms…")} className="pl-9" />
           </div>
         </div>
         {!diseases ? (
@@ -80,7 +80,7 @@ export default function DiseasesPage() {
                     </>
                   )}
                 </div>
-                <div className="mt-auto flex items-center justify-between pt-3 text-[0.6875rem] text-stone-400">
+                <div className="mt-auto flex items-center justify-between pt-3 text-[0.6875rem] text-stone-500">
                   <code>{d.label}</code>
                   {admin && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>

@@ -111,7 +111,7 @@ export function AdvisorCard({ onTaskAdded }: { onTaskAdded?: () => void }) {
                 return (
                   <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm first:pt-0 last:pb-0">
                     <span className={cx("h-2 w-2 shrink-0 rounded-full", DOT[s.level])} />
-                    <Link href={base + s.link} className="min-w-0 flex-1 hover:text-brand-700">
+                    <Link href={base + s.link} className="min-w-0 flex-1 py-1 hover:text-brand-700">
                       {signalText(s.code, s.params)}
                     </Link>
                     {title &&

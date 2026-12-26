@@ -32,10 +32,10 @@ export interface FarmMarket {
 }
 
 export function Change({ price }: { price: CropPrice }) {
-  if (price.change === null || !price.previous) return <span className="text-stone-400">–</span>;
+  if (price.change === null || !price.previous) return <span className="text-stone-500">–</span>;
   const up = price.change > 0;
   return (
-    <span className={cx("num whitespace-nowrap", price.change === 0 ? "text-stone-500" : up ? "text-brand-700" : "text-red-600")}>
+    <span className={cx("num whitespace-nowrap", price.change === 0 ? "text-stone-500" : up ? "text-brand-700" : "text-red-700")}>
       {price.change === 0 ? tr("no change") : `${up ? "▲" : "▼"} ${num(Math.abs(price.change), 1)}`}{" "}
       <span className="text-xs text-stone-500">{tr("since {date}", { date: dayMonth(price.previous.date) })}</span>
     </span>

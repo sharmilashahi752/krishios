@@ -68,13 +68,13 @@ function Slider({ label, value, onChange, min, max, invert }: { label: string; v
     <label className="block">
       <div className="mb-1.5 flex items-center justify-between text-sm">
         <span className="font-medium text-stone-700">{label}</span>
-        <span className={cx("num rounded-md px-2 py-0.5 text-[0.8125rem] font-semibold", good && "bg-brand-50 text-brand-700", bad && "bg-red-50 text-red-600", !good && !bad && "bg-stone-100 text-stone-600")}>
+        <span className={cx("num rounded-md px-2 py-0.5 text-[0.8125rem] font-semibold", good && "bg-brand-50 text-brand-700", bad && "bg-red-50 text-red-700", !good && !bad && "bg-stone-100 text-stone-600")}>
           {value > 0 ? "+" : ""}
           {value}%
         </span>
       </div>
       <input type="range" min={min} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#1fa65c]" />
-      <div className="flex justify-between text-[0.6875rem] text-stone-400">
+      <div className="flex justify-between text-[0.6875rem] text-stone-500">
         <span>{min}%</span>
         <span>0</span>
         <span>+{max}%</span>
@@ -139,7 +139,7 @@ function FinanceInner() {
         title={tr("Investment & risk")}
         subtitle={tr("See how much you invest, how much you could earn, and what happens if prices fall, yields drop or costs rise, before you spend money.")}
         actions={
-          <Select value={planId} onChange={(e) => router.replace(`/farms/${farm.id}/finance?plan=${e.target.value}`)} className="w-auto">
+          <Select aria-label={tr("Plan")} value={planId} onChange={(e) => router.replace(`/farms/${farm.id}/finance?plan=${e.target.value}`)} className="w-auto">
             {usable.map((p) => (
               <option key={p.id} value={p.id}>
                 {planName(p.name)} ({td(p.status)})
@@ -191,7 +191,7 @@ function FinanceInner() {
                   </div>
                   <div className="flex items-end justify-between border-t border-line pt-2">
                     <span className="text-sm font-semibold">{tr("Estimated net return")}</span>
-                    <span className={cx("num text-[1.375rem] font-semibold", sc.profit >= 0 ? "text-brand-600" : "text-red-500")}>{npr(sc.profit)}</span>
+                    <span className={cx("num text-[1.375rem] font-semibold", sc.profit >= 0 ? "text-brand-600" : "text-red-700")}>{npr(sc.profit)}</span>
                   </div>
                   <p className="text-xs text-stone-500">{tr("Scenario analysis, not a prediction of future market prices.")}</p>
                 </div>
@@ -221,7 +221,7 @@ function FinanceInner() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-xl border border-line p-3">
                       <div className="text-xs text-stone-500">{tr("Chance of a loss")}</div>
-                      <div className={cx("num mt-1 text-xl font-semibold", mc.prob_loss > 0.2 ? "text-red-500" : mc.prob_loss > 0.05 ? "text-amber-600" : "text-brand-600")}>{pct(mc.prob_loss, 1)}</div>
+                      <div className={cx("num mt-1 text-xl font-semibold", mc.prob_loss > 0.2 ? "text-red-700" : mc.prob_loss > 0.05 ? "text-amber-700" : "text-brand-600")}>{pct(mc.prob_loss, 1)}</div>
                     </div>
                     <div className="rounded-xl border border-line p-3">
                       <div className="text-xs text-stone-500">{tr("Typical profit (median)")}</div>
@@ -273,7 +273,7 @@ function FinanceInner() {
                       <span>
                         {r.label} <span className="text-stone-500">{r.text}</span>
                       </span>
-                      <span className={cx("num text-lg font-semibold", (r.v ?? 0) < 0.2 ? "text-red-500" : (r.v ?? 0) < 0.35 ? "text-amber-600" : "text-brand-600")}>{pct(r.v)}</span>
+                      <span className={cx("num text-lg font-semibold", (r.v ?? 0) < 0.2 ? "text-red-700" : (r.v ?? 0) < 0.35 ? "text-amber-700" : "text-brand-600")}>{pct(r.v)}</span>
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-stone-100">
                       <div className={cx("h-full rounded-full", (r.v ?? 0) < 0.2 ? "bg-red-400" : (r.v ?? 0) < 0.35 ? "bg-amber-400" : "bg-brand-500")} style={{ width: `${Math.min(100, (r.v ?? 0) * 100)}%` }} />
@@ -345,7 +345,7 @@ function FinanceInner() {
                         <span className="num w-10 text-right text-xs text-stone-500">{pct(c.used_share)}</span>
                       </div>
                     </Td>
-                    <Td className={cx("num", c.remaining < 0 && "text-red-600")}>{npr(c.remaining)}</Td>
+                    <Td className={cx("num", c.remaining < 0 && "text-red-700")}>{npr(c.remaining)}</Td>
                   </tr>
                 ))}
               </Table>

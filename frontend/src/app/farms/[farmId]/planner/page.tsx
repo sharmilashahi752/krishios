@@ -68,6 +68,13 @@ export default function PlannerPage() {
   const { data: market } = useFetch<FarmMarket>(`/farms/${farm.id}/market/`);
   const seasons = usePriceSeasons();
   const unitLabel = unitName(unit);
+  const figureName = {
+    price: tr("Price (Rs/kg)"),
+    yield: tr("Yield (kg/ha)"),
+    cost: tr("Cost (Rs/ha)"),
+    min: tr("Min ({unit})", { unit: unitLabel }),
+    max: tr("Max ({unit})", { unit: unitLabel }),
+  };
   const kalimati = useMemo(() => new Map(market?.crops.flatMap((c) => (c.price ? [[c.crop, c.price] as const] : []))), [market]);
   const { data: ownRows } = useFetch<Own[]>(`/farms/${farm.id}/own-figures/`);
   const own = useMemo(() => new Map(ownRows?.map((o) => [o.crop, o] as const)), [ownRows]);
@@ -325,11 +332,11 @@ export default function PlannerPage() {
                 )}
               </div>
             )}
-            <Table head={[tr("Use"), tr("Crop"), tr("Price (Rs/kg)"), tr("Yield (kg/ha)"), tr("Cost (Rs/ha)"), tr("Min ({unit})", { unit: unitLabel }), tr("Max ({unit})", { unit: unitLabel })]}>
+            <Table head={[tr("Use"), tr("Crop"), ...Object.values(figureName)]}>
               {rows.map((r, i) => (
                 <tr key={r.crop.id}>
                   <Td>
-                    <input type="checkbox" checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} />
+                    <input type="checkbox" aria-label={tr("Use {crop}", { crop: td(r.crop.name) })} checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} />
                   </Td>
                   <Td className="whitespace-nowrap font-medium">
                     {td(r.crop.name)} <span className="font-normal text-stone-500">{getLang() === "ne" ? r.crop.name : r.crop.name_ne}</span>
@@ -338,7 +345,7 @@ export default function PlannerPage() {
                   {(["price", "yield", "cost", "min", "max"] as const).map((k) => (
                     <Td key={k}>
                       <div>
-                        <Input type="number" step="any" min="0" className="min-w-24 px-2 py-1" value={r[k]} onChange={(e) => setRow(i, { [k]: e.target.value })} />
+                        <Input type="number" step="any" min="0" aria-label={`${td(r.crop.name)}: ${figureName[k]}`} className="min-w-24 px-2 py-1" value={r[k]} onChange={(e) => setRow(i, { [k]: e.target.value })} />
                         {(k === "price" || k === "yield" || k === "cost") && <OwnFigure value={own.get(r.crop.id)?.[k]} />}
                         {k === "price" && kalimati.has(r.crop.id) && (
                           <div className="mt-1 whitespace-nowrap text-xs text-stone-500">{tr("Kalimati {price}, {date}", { price: npr(kalimati.get(r.crop.id)!.avg, 1), date: dayMonth(kalimati.get(r.crop.id)!.date) })}</div>

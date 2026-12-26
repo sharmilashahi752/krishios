@@ -10,7 +10,7 @@
   --color-brand-300: #78d8a2;
   --color-brand-400: #3fbf78;
   --color-brand-500: #1fa65c;
-  --color-brand-600: #16894a;
+  --color-brand-600: #147f44; /* readable with white text on it, and as text on the grey page */
   --color-brand-700: #136d3d;
   --color-brand-800: #125734;
   --color-brand-900: #0f472c;
@@ -18,6 +18,8 @@
   --color-canvas: #f6f6f5;
   --color-line: #ebebea;
   --color-ink: #1d1d1f;
+  /* A little darker than the default, so small grey text stays readable outdoors. */
+  --color-stone-500: #716963;
 }
 
 /* Base size for the whole UI: every Tailwind size is in rem, so this one value

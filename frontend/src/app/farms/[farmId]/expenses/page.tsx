@@ -43,7 +43,7 @@ export default function ExpensesPage() {
         columns={[
           { head: tr("Date"), cell: (e) => day(e.date), className: "num whitespace-nowrap" },
           { head: tr("Category"), cell: (e) => td(e.category_label) },
-          { head: tr("Crop"), cell: (e) => td(e.crop_name) ?? <span className="text-stone-400">{tr("Whole farm")}</span> },
+          { head: tr("Crop"), cell: (e) => td(e.crop_name) ?? <span className="text-stone-500">{tr("Whole farm")}</span> },
           { head: tr("Description"), cell: (e) => td(e.description) || "–" },
           { head: tr("Shop or person"), cell: (e) => e.supplier || "–" },
           { head: tr("Amount"), cell: (e) => npr(e.amount_npr), className: "num text-right" },

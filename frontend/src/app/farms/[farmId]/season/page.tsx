@@ -122,7 +122,7 @@ function Season({ id }: { id: number }) {
       </Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={tr("Planned and actual")} icon="report">
-          <Table head={["", tr("Planned"), tr("Actual")]}>
+          <Table stack={false} head={["", tr("Planned"), tr("Actual")]}>
             {rows.map(([name, planned, actual], i) => (
               <tr key={name} className={i === rows.length - 1 ? "font-semibold" : ""}>
                 <Td>{name}</Td>
@@ -137,7 +137,7 @@ function Season({ id }: { id: number }) {
         </Card>
         {f.why_profit_differs && f.profit_difference != null && (
           <Card title={tr("What changed the profit")} icon="analytics">
-            <Table head={[tr("Reason"), tr("Effect on profit")]}>
+            <Table stack={false} head={[tr("Reason"), tr("Effect on profit")]}>
               {PARTS.map((p) => (
                 <tr key={p.key}>
                   <Td>{tr(p.label)}</Td>
@@ -154,7 +154,7 @@ function Season({ id }: { id: number }) {
         )}
         {f.costs.length > 0 && (
           <Card title={tr("Where the money went")} icon="expenses">
-            <Table head={[tr("Cost"), tr("Amount"), tr("Share")]}>
+            <Table stack={false} head={[tr("Cost"), tr("Amount"), tr("Share")]}>
               {f.costs.map((c) => (
                 <tr key={c.what}>
                   <Td>{td(c.what)}</Td>

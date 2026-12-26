@@ -163,7 +163,7 @@ export function AdminBilling() {
               {LIMITS.map((l) => (
                 <Td key={l.key} className="num whitespace-nowrap">
                   <span>
-                    {num(b.usage[l.key].used)} <span className="text-stone-400">/ {b.usage[l.key].limit === null ? "∞" : num(b.usage[l.key].limit)}</span>
+                    {num(b.usage[l.key].used)} <span className="text-stone-500">/ {b.usage[l.key].limit === null ? "∞" : num(b.usage[l.key].limit)}</span>
                   </span>
                 </Td>
               ))}

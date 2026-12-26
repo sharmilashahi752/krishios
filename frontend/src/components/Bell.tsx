@@ -76,7 +76,7 @@ export function Bell() {
         className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink hover:bg-stone-50"
       >
         <Icon name="bell" />
-        {unread > 0 && <span className="num absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[0.6875rem] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="num absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[0.6875rem] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
         <div className="fixed inset-x-3 top-[4.5rem] z-40 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.3)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">

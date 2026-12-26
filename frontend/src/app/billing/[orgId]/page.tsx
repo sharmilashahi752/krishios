@@ -60,7 +60,7 @@ export default function BillingPage() {
                     <div className="mb-1.5 flex justify-between text-sm">
                       <span className="text-stone-600">
                         {tr(l.label)}
-                        {l.monthly && <span className="text-stone-400"> · {tr("this month")}</span>}
+                        {l.monthly && <span className="text-stone-500"> · {tr("this month")}</span>}
                       </span>
                       <span className="num font-medium">
                         {num(used)} / {limitText(limit)}

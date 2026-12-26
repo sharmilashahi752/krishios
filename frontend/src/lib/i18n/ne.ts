@@ -1602,6 +1602,9 @@ export const ne = {
   "Diseases seen on photos": "फोटोमा देखिएका रोग",
   "{n} photos": "{n} फोटो",
   "Share": "हिस्सा",
+  "Use {crop}": "{crop} प्रयोग गर्नुहोस्",
+  "Role of {name}": "{name} को भूमिका",
+  "Your question": "तपाईंको प्रश्न",
 } as const;
 
 export type Key = keyof typeof ne;

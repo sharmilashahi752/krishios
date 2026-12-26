@@ -40,7 +40,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
   if (m.role === "user")
     return (
       <div className="flex justify-end">
-        <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-[0.9375rem] text-white shadow-[0_4px_14px_-6px_rgba(22,137,74,0.6)]">{m.content}</div>
+        <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-[0.9375rem] text-white shadow-[0_4px_14px_-6px_rgba(22,137,74,0.6)]">{m.content}</div>
       </div>
     );
   return (
@@ -90,7 +90,7 @@ function Bubble({ m, onAction }: { m: ChatMessage; onAction: (m: ChatMessage, id
                   [{cite.n}] {cite.title}
                 </div>
                 “{cite.excerpt}…”
-                {cite.source && <div className="mt-1 text-[0.6875rem] text-stone-400">{cite.source}</div>}
+                {cite.source && <div className="mt-1 text-[0.6875rem] text-stone-500">{cite.source}</div>}
               </div>
             )}
           </div>
@@ -186,6 +186,7 @@ export default function CopilotPage() {
 
   return (
     <div className="flex h-[calc(100vh-6.875rem)] min-h-[32.5rem] gap-4">
+      <h1 className="sr-only">{tr("Ask Copilot")}</h1>
       <aside className="hidden w-64 shrink-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:flex">
         <Button icon="plus" className="w-full" onClick={() => setActive(null)}>
           {tr("New chat")}
@@ -208,7 +209,7 @@ export default function CopilotPage() {
                     if (active === c.id) setActive(null);
                     reload();
                   }}
-                  className="mr-1 hidden rounded-lg p-1.5 text-stone-400 hover:bg-white hover:text-red-500 group-hover:block"
+                  className="mr-1 hidden rounded-lg p-1.5 text-stone-500 hover:bg-white hover:text-red-500 group-hover:block"
                   aria-label={tr("Delete chat")}
                 >
                   <Icon name="trash" className="h-3.5 w-3.5" />
@@ -299,9 +300,10 @@ export default function CopilotPage() {
         </div>
 
         <form onSubmit={submit} className="border-t border-line p-3 sm:p-4">
-          {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+          {error && <p className="mb-2 text-sm text-red-700">{error}</p>}
           <div className="flex items-end gap-2 rounded-2xl border border-stone-200 bg-white p-2 transition focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100">
             <textarea
+              aria-label={tr("Your question")}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKey}
@@ -327,7 +329,7 @@ export default function CopilotPage() {
               <UsageLeft org={farm.organization} kind="ai_questions" refresh={messages.length} />
             </div>
           )}
-          <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-400">{tr("Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.")}</p>
+          <p className="mt-1.5 px-1 text-[0.6875rem] text-stone-500">{tr("Copilot can be wrong. Check important advice with an agriculture technician. Nothing is changed in your records unless you press Confirm.")}</p>
         </form>
       </section>
     </div>

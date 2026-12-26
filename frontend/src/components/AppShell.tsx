@@ -135,7 +135,7 @@ function NavLink({ item, href, active, collapsed, onNavigate }: { item: NavItem;
         "group flex items-center gap-3 rounded-xl px-3 py-[0.5625rem] text-[0.9375rem] transition",
         collapsed && "justify-center px-0",
         active
-          ? "bg-brand-500 font-medium text-white shadow-[0_4px_14px_-4px_rgba(22,137,74,0.55)]"
+          ? "bg-brand-600 font-medium text-white shadow-[0_4px_14px_-4px_rgba(22,137,74,0.55)]"
           : "text-stone-700 hover:bg-stone-100 hover:text-ink",
       )}
     >
@@ -238,7 +238,7 @@ function Sidebar({ farm, collapsed, setCollapsed, onNavigate }: { farm?: Farm; c
                     (collapsed ? (
                       <div className="mx-3 mb-1.5 border-t border-line" />
                     ) : (
-                      <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-stone-400">
+                      <div className="flex items-center gap-1.5 px-3 pb-1 pt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-stone-500">
                         {g.icon && <Icon name={g.icon} className="h-3.5 w-3.5" />}
                         {tr(g.title)}
                       </div>
@@ -300,10 +300,10 @@ function Breadcrumb({ farm }: { farm?: Farm }) {
   return (
     <nav className="flex min-w-0 items-center gap-2 text-[0.9375rem]">
       {crumbs.map((c, i) => (
-        <span key={i} className="flex min-w-0 items-center gap-2">
-          {i > 0 && <span className="text-stone-400">/</span>}
+        <span key={i} className={cx("min-w-0 items-center gap-2", c.href ? "hidden sm:flex" : "flex") /* a phone has room for the page only; the back button does the rest */}>
+          {i > 0 && <span className="hidden text-stone-500 sm:inline">/</span>}
           {c.href ? (
-            <Link href={c.href} className="truncate text-stone-500 hover:text-ink">
+            <Link href={c.href} className="truncate py-1 text-stone-500 hover:text-ink">
               {c.label}
             </Link>
           ) : (

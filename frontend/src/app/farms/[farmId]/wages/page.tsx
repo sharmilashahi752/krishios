@@ -100,7 +100,7 @@ function RecordDay({ people, onSaved }: { people: Labourer[]; onSaved: () => voi
                       type="button"
                       aria-pressed={(days[p.id] ?? 0) === d}
                       onClick={() => (setDays({ ...days, [p.id]: d }), setSaved(false))}
-                      className={cx("num h-10 min-w-11 px-3 text-sm sm:h-8", (days[p.id] ?? 0) === d ? "bg-brand-500 font-medium text-white" : "bg-white hover:bg-stone-50")}
+                      className={cx("num h-10 min-w-11 px-3 text-sm sm:h-8", (days[p.id] ?? 0) === d ? "bg-brand-600 font-medium text-white" : "bg-white hover:bg-stone-50")}
                     >
                       {d === 0 ? "–" : num(d, d % 1 ? 1 : 0)}
                     </button>

@@ -41,7 +41,7 @@ export default function CyclesPage() {
           { head: tr("Status"), cell: (c) => <Status tone={tone[c.status as keyof typeof tone]}>{td(c.status)}</Status> },
           { head: tr("Source"), cell: (c) => (c.from_plan ? tr("Plan") : tr("Manual")) },
           ...(canEdit
-            ? [{ head: "", cell: (c: Cycle) => (c.status === "closed" || c.status === "harvesting") && <Link href={`/farms/${farm.id}/season?cycle=${c.id}`} className="whitespace-nowrap text-sm font-medium text-brand-600 hover:text-brand-700">{tr("Season review")}</Link> }]
+            ? [{ head: "", cell: (c: Cycle) => (c.status === "closed" || c.status === "harvesting") && <Link href={`/farms/${farm.id}/season?cycle=${c.id}`} className="inline-block whitespace-nowrap py-1 text-sm font-medium text-brand-600 hover:text-brand-700">{tr("Season review")}</Link> }]
             : []),
         ]}
         fields={[

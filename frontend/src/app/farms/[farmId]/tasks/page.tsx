@@ -43,7 +43,7 @@ export default function TasksPage() {
         title={tr("Tasks")}
         subtitle={canEdit ? tr("Plan the work and assign it to your team.") : tr("Your work on the farm. Mark tasks as you go.")}
         actions={
-          <Select value={filter} onChange={(e) => setFilter(e.target.value)} className="w-auto">
+          <Select aria-label={tr("Tasks")} value={filter} onChange={(e) => setFilter(e.target.value)} className="w-auto">
             <option value="open">{tr("All open tasks")}</option>
             <option value="mine">{tr("Mine and unassigned")}</option>
             <option value="done">{tr("Done")}</option>

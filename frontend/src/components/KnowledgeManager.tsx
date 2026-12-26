@@ -64,7 +64,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
               if (q.trim()) setHits(await api(`/copilot/search/?farm=${searchFarm}&q=${encodeURIComponent(q)}`));
             }}
           >
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("e.g. late blight in potato")} />
+            <Input aria-label={tr("Search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("e.g. late blight in potato")} />
             <Button type="submit" icon="search">
               {tr("Search")}
             </Button>
@@ -122,7 +122,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
                 <Td>{d.shared ? <Badge>{tr("Shared with all farms")}</Badge> : <Badge tone="green">{tr("Private to your business")}</Badge>}</Td>
                 <Td>
                   <Status tone={d.status === "ready" ? "green" : d.status === "failed" ? "red" : "amber"}>{td(d.status)}</Status>
-                  {d.error && <div className="text-xs text-red-600">{td(d.error)}</div>}
+                  {d.error && <div className="text-xs text-red-700">{td(d.error)}</div>}
                   {d.status === "ready" && <div className="text-xs text-stone-500">{d.embedded ? tr("vector + keyword search") : tr("keyword search only")}</div>}
                 </Td>
                 <Td className="num">{d.chunk_count}</Td>
@@ -205,7 +205,7 @@ export function KnowledgeManager({ organization, canManageShared, searchFarm }: 
         <div className="max-h-[60vh] space-y-2 overflow-y-auto">
           {chunks?.items.map((c) => (
             <div key={c.index} className="rounded-xl border border-line p-3 text-sm text-stone-700">
-              <div className="mb-1 text-xs text-stone-400">
+              <div className="mb-1 text-xs text-stone-500">
                 {c.page ? tr("Passage {n} · page {page}", { n: c.index + 1, page: c.page }) : tr("Passage {n}", { n: c.index + 1 })}
               </div>
               {c.text}

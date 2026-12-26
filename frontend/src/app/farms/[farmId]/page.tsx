@@ -101,7 +101,7 @@ export default function FarmOverview() {
               <span className="text-stone-600">
                 {trx("Spent {spent} of {budget} budget", { spent: <span className="num font-semibold text-ink">{npr(s.season.spent)}</span>, budget: npr(s.season.budget) })}
               </span>
-              <span className={cx("num font-medium", s.season.remaining < 0 ? "text-red-600" : "text-brand-700")}>{tr("{amount} left", { amount: npr(s.season.remaining) })}</span>
+              <span className={cx("num font-medium", s.season.remaining < 0 ? "text-red-700" : "text-brand-700")}>{tr("{amount} left", { amount: npr(s.season.remaining) })}</span>
             </div>
             <Progress value={s.season.spent / (s.season.budget || 1)} tone={s.season.spent > s.season.budget ? "red" : s.season.spent > 0.85 * s.season.budget ? "amber" : "green"} />
           </div>
@@ -147,7 +147,7 @@ export default function FarmOverview() {
                     {t.crop && <span className="text-stone-500"> · {td(t.crop)}</span>}
                   </span>
                   {t.assigned_to && <Badge>{t.assigned_to}</Badge>}
-                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-600" : "text-stone-500")}>{t.overdue ? tr("overdue {date}", { date: t.due_date ? day(t.due_date) : "" }) : tr("today")}</span>
+                  <span className={cx("num whitespace-nowrap text-[0.8125rem]", t.overdue ? "text-red-700" : "text-stone-500")}>{t.overdue ? tr("overdue {date}", { date: t.due_date ? day(t.due_date) : "" }) : tr("today")}</span>
                 </li>
               ))}
             </ul>

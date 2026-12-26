@@ -50,7 +50,7 @@ export function SetupGuide({ hasCrops, hasCosts, onAddField }: { hasCrops: boole
       <ol className="divide-y divide-line">
         {steps.map((s, i) => (
           <li key={s.title} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-            <span className={cx("num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold", s.done ? "bg-brand-500 text-white" : "border border-line text-stone-500")}>
+            <span className={cx("num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold", s.done ? "bg-brand-600 text-white" : "border border-line text-stone-500")}>
               {s.done ? <Icon name="check" className="h-4 w-4" /> : i + 1}
             </span>
             <div className="min-w-0 flex-1 text-sm">

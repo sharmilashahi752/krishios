@@ -65,6 +65,7 @@ export default function MembersPage() {
                   <Td>
                     {isOwner && m.user.id !== user?.id ? (
                       <Select
+                        aria-label={tr("Role of {name}", { name: m.user.first_name || m.user.username })}
                         className="w-auto py-1"
                         value={m.role}
                         onChange={async (e) => {

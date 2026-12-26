@@ -82,7 +82,7 @@ export default function FarmsPage() {
                         </span>
                         <span className="h-4 w-px bg-line" />
                         <span className="font-semibold">{area(f.total_area_ha, f.preferred_land_unit)}</span>
-                        <span className="ml-auto truncate text-xs text-stone-400">{f.organization_name}</span>
+                        <span className="ml-auto truncate text-xs text-stone-500">{f.organization_name}</span>
                       </div>
                     </Link>
                   ))}

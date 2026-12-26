@@ -40,7 +40,7 @@ export default function PlansPage() {
                   <Status tone={statusTone[p.status]}>{td(p.status)}</Status>
                 </Td>
                 <Td className="text-right">
-                  <Link href={`/farms/${farm.id}/plans/${p.id}`} className="font-medium text-ink hover:text-brand-600">
+                  <Link href={`/farms/${farm.id}/plans/${p.id}`} className="inline-block py-1 font-medium text-ink hover:text-brand-600">
                     {tr("Open")}
                   </Link>
                 </Td>
