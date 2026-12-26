@@ -292,3 +292,43 @@ test("an error message names the field in plain words, in both languages", async
   await page.getByRole("button", { name: "सेभ गर्नुहोस्" }).click();
   await expect(page.getByText("रकम: यो संख्या धेरै ठूलो भयो।")).toBeVisible();
 });
+
+test("expenses and sales made without internet are sent later, each once", async ({ page, context }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = page.url().replace(/\/?$/, "");
+  const what = `Rope ${Date.now()}`;
+  await page.goto(`${farm}/harvests`);
+  await expect(page.locator("table").nth(1)).toBeVisible();
+  await expect.poll(() => page.evaluate(async (u) => !!(await caches.match(new URL(u).pathname + "/expenses")) && !!(await caches.match(new URL(u).pathname + "/harvests")), farm)).toBe(true);
+  await page.waitForLoadState("networkidle");
+
+  await context.setOffline(true);
+  await page.goto(`${farm}/expenses`);
+  await expect(page.getByText("This list needs internet.")).toBeVisible(); // the amounts are not kept on the phone
+  // Two ropes for the same price on one day are two records.
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Add expense" }).click();
+    await page.getByLabel("Description").fill(what);
+    await page.getByLabel("Amount (Rs)").fill("120");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await page.goto(`${farm}/harvests`);
+  await page.getByRole("button", { name: "Record sale" }).click();
+  await page.getByLabel("Buyer (optional)").fill(what);
+  await page.getByLabel("Quantity (kg)").fill("1");
+  await page.getByLabel("Price you received (Rs/kg)").fill("31");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("3 records are waiting to be sent.")).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(async () => {
+    const again = page.getByRole("button", { name: "Send now" });
+    if (await again.isVisible()) await again.click({ timeout: 1000 }).catch(() => {});
+    await expect(page.getByText(/waiting to be sent/)).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.getByText(what)).toHaveCount(1);
+  await page.goto(`${farm}/expenses`);
+  await expect(page.getByText(what)).toHaveCount(2);
+});

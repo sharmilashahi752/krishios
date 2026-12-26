@@ -366,7 +366,7 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
           </div>
         </header>
         <div className="print:hidden">
-          <OfflineBar farmId={farm?.id} />
+          <OfflineBar farmId={farm?.id} canEdit={!!farm && farm.my_role !== "worker"} />
         </div>
         <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6">{children}</main>
       </div>

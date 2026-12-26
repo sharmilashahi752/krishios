@@ -1,7 +1,7 @@
 // Records made without internet wait on this phone and are sent when it is back.
 import { useSyncExternalStore } from "react";
 
-import { api, ApiError, connection, upload } from "./api";
+import { api, ApiError, connection, forgetUnanswered, once, upload } from "./api";
 import { tr } from "./i18n";
 import { dropPhoto, keepPhoto, keptPhoto } from "./photos";
 
@@ -98,12 +98,16 @@ export async function saveOrWait(method: Waiting["method"], path: string, body: 
   // A change must not overtake an earlier one to the same record.
   if (!ours().some((o) => o.path === path && o.method === "PATCH" && method === "PATCH")) {
     try {
-      return await transmit(w);
+      return await once(path, body, (key) => {
+        w.key = key;
+        return transmit(w);
+      });
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 0)) throw e;
     }
   }
   store([...all(), w]);
+  forgetUnanswered(path, body);
 }
 
 /** The same for a leaf photo. Gives the result, or null when the photo waits on this phone. */

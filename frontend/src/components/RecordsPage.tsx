@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { del, orAlert, patch, postOnce } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { tr } from "@/lib/i18n";
-import { changesTo, onSent, saveOrWait, useWaiting } from "@/lib/offline";
+import { changesTo, onSent, saveOrWait, useOffline, useWaiting } from "@/lib/offline";
 
 import { RecordForm, type FieldSpec } from "./RecordForm";
 import { Alert, Button, Card, Loading, Modal, Table, Td } from "./ui";
@@ -60,6 +60,7 @@ export function RecordsSection<T extends { id: number }>({
 }) {
   const { data: rows, error, reload } = useFetch<T[]>(listPath);
   const waiting = useWaiting();
+  const canWait = useOffline() !== null && !!waitLabel && canAdd;
   const [shown, setShown] = useState(PAGE);
   const data = rows?.map((r) => ({ ...r, ...changesTo(`${apiPath}${r.id}/`, waiting) })) ?? null;
   useEffect(() => onSent(reload), [reload]);
@@ -88,7 +89,7 @@ export function RecordsSection<T extends { id: number }>({
       }
     >
       {!data ? (
-        error ? <Alert>{error}</Alert> : <Loading />
+        error ? <Alert tone={canWait ? "amber" : "red"}>{canWait ? tr("This list needs internet. You can still add a record: it waits on this phone and is sent later.") : error}</Alert> : <Loading />
       ) : first && !canAdd && data.length === 0 ? (
         first
       ) : (

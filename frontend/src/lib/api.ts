@@ -170,20 +170,28 @@ export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: 
 const unanswered = new Map<string, { key: string; at: number }>();
 const SAME_RECORD_MS = 10 * 60_000; // later, the same words are a new record
 
-/** post for a new record. After a lost answer, pressing Save again sends the same number, so the server
- *  saves it once. The answer can then be just "Already saved.", so do not read it. */
-export async function postOnce(path: string, body: unknown): Promise<void> {
+/** Sends a new record with a number. After a lost answer, the same record gets the same number again, so
+ *  the server saves it once. */
+export async function once<T>(path: string, body: unknown, send: (key: string) => Promise<T>): Promise<T> {
   const what = path + JSON.stringify(body);
   const old = unanswered.get(what);
   const key = old && Date.now() - old.at < SAME_RECORD_MS ? old.key : crypto.randomUUID();
   try {
-    await api(path, { method: "POST", body, key });
+    const answer = await send(key);
     unanswered.delete(what);
+    return answer;
   } catch (e) {
     if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) unanswered.set(what, { key, at: Date.now() });
     else unanswered.delete(what);
     throw e;
   }
+}
+/** The record is kept somewhere else now, so the next one with the same words is a new one. */
+export const forgetUnanswered = (path: string, body: unknown) => void unanswered.delete(path + JSON.stringify(body));
+
+/** post for a new record. The answer can be just "Already saved.", so do not read it. */
+export async function postOnce(path: string, body: unknown): Promise<void> {
+  await once(path, body, (key) => api(path, { method: "POST", body, key }));
 }
 export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body });
 export const del = (path: string, body?: unknown) => api(path, { method: "DELETE", body });

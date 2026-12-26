@@ -1268,7 +1268,6 @@ export const ne = {
   // ---- Without internet
   "No internet. You see what was saved on {time}.": "इन्टरनेट छैन। {time} मा सेभ भएको जानकारी देखिँदैछ।",
   "No internet.": "इन्टरनेट छैन।",
-  "You can still add to the daily log, record harvests, mark tasks and take leaf photos.": "तैपनि दैनिक डायरी र टिपाइ थप्न, कामको अवस्था फेर्न र पातको फोटो खिच्न सक्नुहुन्छ।",
   "1 record is waiting to be sent.": "१ रेकर्ड पठाउन बाँकी छ।",
   "{n} records are waiting to be sent.": "{n} रेकर्ड पठाउन बाँकी छन्।",
   "{n} could not be saved.": "{n} सेभ हुन सकेन।",
@@ -1638,6 +1637,10 @@ export const ne = {
   "Add a growing crop": "खेतमा भएको बाली थप्नुहोस्",
   "Ask about your tasks, crops, stock or any farming problem. I show where each answer comes from.": "आफ्ना काम, बाली, मौज्दात वा खेतीको कुनै पनि समस्या सोध्नुहोस्। हरेक जवाफ कहाँबाट आयो म देखाउँछु।",
   "You can also tell me what happened, for example “Picked 50 kg of tomato today” or “Weeded the potato for 3 hours”. I fill in the record and you confirm it.": "के भयो भनेर पनि भन्न सक्नुहुन्छ, जस्तै “आज ५० केजी गोलभेंडा टिपेँ” वा “आलुमा ३ घण्टा गोडमेल गरेँ”। म रेकर्ड भर्छु, तपाईं पक्का गर्नुहोस्।",
+  "You can still record daily work, harvests, sales and expenses, mark tasks and take leaf photos.": "तैपनि दैनिक काम, टिपाइ, बिक्री र खर्च लेख्न, काम पूरा गर्न र पातको फोटो खिच्न सकिन्छ।",
+  "You can still record daily work and harvests, mark tasks and take leaf photos.": "तैपनि दैनिक काम र टिपाइ लेख्न, काम पूरा गर्न र पातको फोटो खिच्न सकिन्छ।",
+  "This list needs internet. You can still add a record: it waits on this phone and is sent later.": "यो सूची इन्टरनेट भएपछि मात्र खुल्छ। नयाँ रेकर्ड भने अहिले पनि थप्न सकिन्छ: यही फोनमा रहन्छ र पछि पठाइन्छ।",
+  "On your phone, so that some pages open without internet: the last lists of tasks, work, harvests and weather, without money, until you sign out. A record that could not be sent yet, with its amounts, waits there until it is sent or you delete it.": "केही पेज इन्टरनेट बिना पनि खुलून् भनेर फोनमा रहने कुरा: काम, डायरी, टिपाइ र मौसमका पछिल्ला सूची, पैसाको विवरण बिना, साइन आउट नगरेसम्म। पठाउन बाँकी रेकर्ड भने रकमसहित त्यहीँ रहन्छ, पठाइएपछि वा तपाईंले मेटेपछि हट्छ।",
 } as const;
 
 export type Key = keyof typeof ne;

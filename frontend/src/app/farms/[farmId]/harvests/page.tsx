@@ -146,6 +146,7 @@ export default function HarvestsPage() {
               { name: "price_npr_per_kg", label: tr("Price you received (Rs/kg)"), type: "number", required: true, hint: tr("Your farm-gate price, not the Kalimati rate.") },
               { name: "paid_npr", label: tr("Received so far (Rs)"), type: "number", hint: tr("Only if the buyer will pay later (udharo). Leave empty if paid in full.") },
             ]}
+            waitLabel={(v) => `${tr("Sales")}, ${day(String(v.date))}: ${options.find((o) => o.value === v.cycle)?.label ?? ""}, ${kg(Number(v.quantity_kg), 1)}, ${npr(Number(v.quantity_kg) * Number(v.price_npr_per_kg))}`}
             newValues={() => ({ date: today(), cycle: options[0]?.value })}
           />
         )}

@@ -9,7 +9,7 @@ import { removeWaiting, sendWaiting, tryAgain, useOffline, useWaiting } from "@/
 const RETRY_MS = 30_000;
 
 /** Says when there is no internet and which records still have to be sent. */
-export function OfflineBar({ farmId }: { farmId?: number }) {
+export function OfflineBar({ farmId, canEdit }: { farmId?: number; canEdit?: boolean }) {
   const waiting = useWaiting();
   const offline = useOffline();
   const [open, setOpen] = useState(false);
@@ -23,7 +23,7 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
       .then((r) => {
         // After an update the new worker, not the one it replaces, must get the pages.
         const worker = r.installing ?? r.waiting ?? r.active;
-        if (farmId) worker?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/vision", "/weather"].map((p) => `/farms/${farmId}${p}`)] });
+        if (farmId) worker?.postMessage({ type: "keep", paths: ["/farms", ...["", "/tasks", "/activities", "/harvests", "/expenses", "/vision", "/weather"].map((p) => `/farms/${farmId}${p}`)] });
       })
       .catch(() => {});
   }, [farmId]);
@@ -45,7 +45,7 @@ export function OfflineBar({ farmId }: { farmId?: number }) {
       {offline !== null && (
         <p>
           {offline ? tr("No internet. You see what was saved on {time}.", { time: dateTime(new Date(offline).toISOString()) }) : tr("No internet.")}{" "}
-          {tr("You can still add to the daily log, record harvests, mark tasks and take leaf photos.")}
+          {canEdit ? tr("You can still record daily work, harvests, sales and expenses, mark tasks and take leaf photos.") : tr("You can still record daily work and harvests, mark tasks and take leaf photos.")}
         </p>
       )}
       {waiting.length > 0 && (

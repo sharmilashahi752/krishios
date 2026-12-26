@@ -80,6 +80,7 @@ export default function ExpensesPage() {
           { name: "amount_npr", label: tr("Amount (Rs)"), type: "number", required: true },
           { name: "paid_npr", label: tr("Paid so far (Rs)"), type: "number", hint: tr("Only if bought on credit (udharo). Leave empty if paid in full.") },
         ]}
+        waitLabel={(v) => [`${tr("Expenses")}, ${day(String(v.date))}`, v.description || v.supplier, npr(Number(v.amount_npr))].filter(Boolean).join(", ")}
         newValues={() => ({ date: today(), category: "seed" })}
         fromForm={(v) => ({ ...v, farm: farm.id })}
       />
