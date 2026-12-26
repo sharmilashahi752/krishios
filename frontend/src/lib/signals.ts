@@ -51,6 +51,10 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("It is time to plan the next season.");
     case "price_up":
       return tr("{crop} is up at Kalimati: {price}/kg, usually {usual}. You have {kg} not sold yet.", { crop, price: npr(p.price), usual: npr(p.usual), kg: kg(p.kg) });
+    case "price_reached":
+      return tr("{crop} reached {price}/kg at Kalimati. You asked to hear at {target}.", { crop, price: npr(p.price, 1), target: npr(p.target, 1) });
+    case "price_below":
+      return tr("{crop} fell to {price}/kg at Kalimati. You asked to hear at {target}.", { crop, price: npr(p.price, 1), target: npr(p.target, 1) });
     case "unsold":
       return tr("{kg} of {crop} is harvested but not recorded as sold.", { kg: kg(p.kg), crop });
     case "low_stock":

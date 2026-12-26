@@ -489,3 +489,21 @@ test("a soil sensor is connected, taught what is dry and wet, and warns", async 
   await page.getByRole("button", { name: /notifications/i }).first().click();
   await expect(page.getByText(/is dry: the sensor reads 25%, and you water below 40%/).first()).toBeVisible();
 });
+
+test("a price alert is added, changed and listed on the market page", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/market"));
+  await page.getByRole("button", { name: "Add price alert" }).click();
+  await page.getByLabel("Crop").selectOption({ index: 1 });
+  await page.getByLabel("Tell me when").selectOption("true");
+  await page.getByLabel("Price in Rs per kg").fill("12");
+  await page.getByRole("button", { name: "Save" }).click();
+  const row = page.getByRole("row", { name: /it falls to Rs 12/ });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByLabel("Tell me when")).toHaveValue("true");
+  await page.getByLabel("Price in Rs per kg").fill("13");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("row", { name: /it falls to Rs 13/ })).toBeVisible();
+});

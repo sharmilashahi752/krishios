@@ -67,3 +67,19 @@ class SeasonReview(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["cycle", "lang"], name="one_review_a_season")]
+
+
+class PriceAlert(models.Model):
+    """Tell this farm when the Kalimati average of a crop reaches a price (prices.py)."""
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="price_alerts")
+    crop = models.ForeignKey("crops.Crop", on_delete=models.CASCADE, related_name="+")
+    below = models.BooleanField(default=False, help_text="Tell when the price falls to this, not when it rises to it")
+    price_npr_per_kg = models.DecimalField(max_digits=8, decimal_places=2)
+
+    class Meta:
+        ordering = ["crop__name", "below"]
+        constraints = [models.UniqueConstraint(fields=["farm", "crop", "below"], name="one_price_alert")]
+
+    def __str__(self):
+        return f"{self.crop} {'below' if self.below else 'above'} Rs {self.price_npr_per_kg}"

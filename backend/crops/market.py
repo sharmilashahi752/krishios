@@ -62,6 +62,13 @@ def refresh() -> int:
                     crop=crop, date=date, market=MARKET, commodity=name,
                     defaults={"min_npr_per_kg": low, "max_npr_per_kg": high, "avg_npr_per_kg": avg})
                 saved += 1
+    if saved:
+        from advisor import prices
+
+        try:
+            prices.tell_all()
+        except Exception:  # the prices are saved; an alert that failed must not undo that
+            log.exception("Price alerts failed")
     return saved
 
 

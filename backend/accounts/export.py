@@ -38,6 +38,7 @@ TABLES = {
     "other income": ("diary.OtherIncome", "farm__organization"),
     "leaf photos": ("vision.Inspection", "farm__organization"),
     "documents": ("copilot.KnowledgeDocument", "organization"),
+    "price alerts": ("advisor.PriceAlert", "farm__organization"),
     "season reviews": ("advisor.SeasonReview", "cycle__farm__organization"),
     "advisor plans": ("advisor.Brief", "farm__organization"),
     "payments": ("billing.Payment", "organization"),

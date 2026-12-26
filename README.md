@@ -54,6 +54,10 @@ dashboard; for a complete history run `python manage.py fetch_market_prices` dai
 planner can fill its prices from today's list, times the share the farmer receives
 (50% to start with, a rough figure to replace with the farm's own).
 
+**Price alerts.** On the Market prices page a farm chooses a crop and a price, to hear when the Kalimati average rises or falls to it
+(`backend/advisor/prices.py`). They are checked when new prices arrive, so on a server `fetch_market_prices` must run daily. Told at
+most once a week.
+
 **Farm advisor and notifications.** The dashboard lists what needs attention on the farm:
 disease found while the weather helps it spread, frost, heavy rain, low stock, overdue
 tasks and loans, buyers who owe money, harvests that are due, and stock that is unsold while

@@ -1754,6 +1754,18 @@ export const ne = {
   "The soil in {field} is dry: the sensor reads {pct}%, and you water below {limit}%.": "{field} को माटो सुक्खा छ: सेन्सरमा {pct}% छ, तपाईं {limit}% भन्दा कममा पानी दिनुहुन्छ।",
   "The sensor “{sensor}” in {field} has sent nothing since {date}. Check its battery and WiFi.": "{field} को सेन्सर “{sensor}” ले {date} देखि केही पठाएको छैन। ब्याट्री र WiFi हेर्नुहोस्।",
   "Water the field {field}": "{field} खेतमा पानी दिने",
+  "{crop} reached {price}/kg at Kalimati. You asked to hear at {target}.": "कालिमाटीमा {crop} को मूल्य {price}/केजी पुग्यो। तपाईंले {target} मा खबर मागेको हो।",
+  "{crop} fell to {price}/kg at Kalimati. You asked to hear at {target}.": "कालिमाटीमा {crop} को मूल्य {price}/केजीमा झर्‍यो। तपाईंले {target} मा खबर मागेको हो।",
+  "Price alerts": "मूल्यको खबर",
+  "Add price alert": "मूल्यको खबर थप्नुहोस्",
+  "Choose a crop and a price. KrishiOS tells you when the Kalimati average reaches it.": "बाली र मूल्य छान्नुहोस्। कालिमाटीको औसत त्यहाँ पुग्दा KrishiOS ले खबर गर्छ।",
+  "Tell me when": "कहिले खबर गर्ने",
+  "it falls to {price}/kg": "{price}/केजीमा झर्दा",
+  "it rises to {price}/kg": "{price}/केजी पुग्दा",
+  "now {price}/kg": "अहिले {price}/केजी",
+  "the price rises to": "मूल्य बढेर यति पुग्दा",
+  "the price falls to": "मूल्य घटेर यति झर्दा",
+  "Price in Rs per kg": "प्रति केजी मूल्य (रु)",
 } as const;
 
 export type Key = keyof typeof ne;

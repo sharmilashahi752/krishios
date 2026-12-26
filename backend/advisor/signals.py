@@ -19,6 +19,8 @@ from planner.models import Plan
 from vision.models import Inspection
 from vision.nearby import nearby, really
 
+from . import prices
+
 LEVELS = ("red", "amber", "green", "blue")
 RECENT_PHOTO_DAYS = 14
 RECHECK_DAYS, FOLLOW_PHOTO_DAYS = 5, 21  # ask for a new photo after 5 days, stop asking after 21
@@ -196,6 +198,7 @@ def collect(farm):
     out += _crops(farm, today)
     out += _orders(farm, today)
     out += _money(farm)
+    out += prices.signals(farm)
     return out
 
 

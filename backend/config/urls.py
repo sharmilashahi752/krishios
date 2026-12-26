@@ -21,7 +21,7 @@ from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot
 from vision.views import DiseaseViewSet, InspectionViewSet, model_status, nearby_diseases
 from weather.views import districts, farm_weather_view
 from accounts.views import platform_stats
-from advisor.views import NotificationViewSet, farm_advisor, farm_brief, push_device, season_review
+from advisor.views import NotificationViewSet, PriceAlertViewSet, farm_advisor, farm_brief, push_device, season_review
 from billing import views as billing
 from config.health import health
 
@@ -54,6 +54,7 @@ router.register("diseases", DiseaseViewSet)
 router.register("inspections", InspectionViewSet)
 router.register("knowledge", KnowledgeDocumentViewSet, basename="knowledge")
 router.register("conversations", ConversationViewSet, basename="conversation")
+router.register("price-alerts", PriceAlertViewSet)
 router.register("notifications", NotificationViewSet, basename="notification")
 
 urlpatterns = [

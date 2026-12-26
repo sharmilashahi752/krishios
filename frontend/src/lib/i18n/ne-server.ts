@@ -294,6 +294,7 @@ export const neServer: Record<string, string> = {
   "Checked crop budget": "बालीको बजेट हेरियो",
   "Checked inventory": "भण्डार हेरियो",
   "Checked sales": "बिक्री हेरियो",
+  "This crop already has such an alert. Change that one.": "यो बालीको यस्तो खबर पहिल्यै छ। त्यसैलाई बदल्नुहोस्।",
   "The reading in wet soil must differ from the one in dry soil.": "भिजेको माटोको नाप सुक्खा माटोको भन्दा फरक हुनुपर्छ।",
   "This crop cycle is on another farm.": "यो बाली चक्र अर्को फार्मको हो।",
   "A valid integer is required.": "पूर्ण संख्या लेख्नुहोस्।",

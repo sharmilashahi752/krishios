@@ -47,6 +47,8 @@ MEANING = {
     "close_cycle": "The crop's end date is long past; if it is finished, set its cycle to Closed in the app.",
     "plan_next": "All growing crops end within 30 days (or nothing grows) and there is no draft plan for the next season.",
     "price_up": "kg is ALREADY HARVESTED and not recorded as sold. Its Kalimati wholesale price is now above its usual recent price.",
+    "price_reached": "The Kalimati wholesale price of this crop rose to the target the farmer chose. It is not what this farm will be paid.",
+    "price_below": "The Kalimati wholesale price of this crop fell to the limit the farmer chose.",
     "unsold": "kg is ALREADY HARVESTED and not recorded as sold: sell it, or record it if it was sold, eaten or spoiled.",
     "low_stock": "This item in the store is at or below its low-stock level.",
     "loan_overdue": "A loan is past its due date.", "loan_due": "A loan is due soon.",

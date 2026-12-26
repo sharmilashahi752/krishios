@@ -52,6 +52,8 @@ TEXTS = {
     "close_cycle": ("A crop season has ended", "एउटा बाली सिजन सकियो"),
     "plan_next": ("It is time to plan the next season", "अर्को सिजनको योजना बनाउने समय भयो"),
     "price_up": ("The price of a crop you have not sold is up", "तपाईंले बेच्न बाँकी बालीको मूल्य बढेको छ"),
+    "price_reached": ("A market price reached the level you chose", "बजार मूल्य तपाईंले रोजेको तहमा पुग्यो"),
+    "price_below": ("A market price fell to the level you chose", "बजार मूल्य तपाईंले रोजेको तहमा झर्‍यो"),
     "unsold": ("A harvest is not recorded as sold yet", "टिपेको बाली बेचेको भनेर लेखिएको छैन"),
     "low_stock": ("Something in your stock is running low", "भण्डारको कुनै सामान सकिन लागेको छ"),
     "loan_overdue": ("A loan is past its date", "एउटा ऋण तिर्ने मिति नाघ्यो"),

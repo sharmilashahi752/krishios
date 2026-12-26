@@ -4,12 +4,21 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 
 import { axis, C, grid, tooltip } from "@/components/charts";
 import { Change, type FarmMarket } from "@/components/Market";
+import { RecordsSection } from "@/components/RecordsPage";
 import { PriceSeasonsCard } from "@/components/PriceSeasons";
 import { Alert, Badge, Card, Loading, PageHeader, Segmented, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
 import { dayMonth, npr, shortDate } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
 import { td, tr } from "@/lib/i18n";
+
+interface PriceAlert {
+  id: number;
+  crop: number;
+  crop_name: string;
+  below: boolean;
+  price_npr_per_kg: string;
+}
 
 export default function MarketPage() {
   const { farm, canEdit } = useFarm();
@@ -101,6 +110,30 @@ export default function MarketPage() {
                 )}
               </div>
             </Card>
+          )}
+          {canEdit && (
+            <div>
+            <RecordsSection<PriceAlert>
+              title={tr("Price alerts")}
+              listPath={`/price-alerts/?farm=${farm.id}`}
+              apiPath="/price-alerts/"
+              canAdd
+              addLabel={tr("Add price alert")}
+              columns={[
+                { head: tr("Crop"), cell: (a) => td(a.crop_name), className: "font-medium" },
+                { head: tr("Tell me when"), cell: (a) => (a.below ? tr("it falls to {price}/kg", { price: npr(a.price_npr_per_kg, 1) }) : tr("it rises to {price}/kg", { price: npr(a.price_npr_per_kg, 1) })), className: "num" },
+              ]}
+              fields={[
+                { name: "crop", label: tr("Crop"), type: "select", required: true, options: data.crops.map((r) => ({ value: r.crop, label: r.price ? `${td(r.name)} (${tr("now {price}/kg", { price: npr(r.price.avg, 1) })})` : td(r.name) })) },
+                { name: "below", label: tr("Tell me when"), type: "select", required: true, options: [{ value: "false", label: tr("the price rises to") }, { value: "true", label: tr("the price falls to") }] },
+                { name: "price_npr_per_kg", label: tr("Price in Rs per kg"), type: "number", required: true },
+              ]}
+              newValues={() => ({ crop: data.crops[0]?.crop, below: "false" })}
+              toForm={(a) => ({ ...a, below: String(a.below) })}
+              fromForm={(v) => ({ ...v, farm: farm.id, below: v.below === "true" })}
+            />
+            <p className="mt-2 text-xs text-stone-500">{tr("Choose a crop and a price. KrishiOS tells you when the Kalimati average reaches it.")}</p>
+            </div>
           )}
           <PriceSeasonsCard />
           <p className="text-xs text-stone-500">
