@@ -104,6 +104,25 @@ def test_a_dry_field_is_told_at_once_and_a_wet_one_needs_no_water(one, monkeypat
     assert water() == ["water", "sensor_silent"]  # an old reading is not trusted
 
 
+def test_each_dry_spell_is_told_once(one):
+    def told():
+        return Notification.objects.filter(code="soil_dry").values("key").distinct().count()
+
+    one["put"](moisture_pct=20)
+    one["a"].patch(f"/api/sensors/{one['id']}/", {"water_below_pct": 35}, format="json")
+    one["put"](moisture_pct=20)
+    assert told() == 1  # it was dry already when the limit was set
+    for pct in (36, 34, 37, 33):  # wobbles around the limit
+        one["put"](moisture_pct=pct)
+    assert told() == 1
+    one["put"](moisture_pct=70)  # watered
+    later(one["id"], days=2)
+    from unittest import mock
+    with mock.patch.object(sensors.timezone, "now", return_value=timezone.now() + dt.timedelta(hours=1)):
+        one["put"](moisture_pct=30)
+    assert told() == 2  # dry again in the same week
+
+
 def test_one_dry_sensor_makes_the_field_dry_and_the_weather_page_knows(one):
     f = Sensor.objects.get(id=one["id"]).field_id
     now = timezone.now()

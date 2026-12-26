@@ -25,6 +25,7 @@ FRESH = dt.timedelta(hours=24)  # an older reading says nothing about the soil t
 KEEP_EVERY = dt.timedelta(minutes=5)  # a board that sends more often only changes its newest reading
 KEEP = dt.timedelta(days=400)
 CHART_DAYS = 7
+WET_AGAIN = 3  # percent above the limit before a dry spell counts as over, so a value that wobbles does not tell again
 MAX_SENSORS = 50  # for one farm
 
 
@@ -69,7 +70,7 @@ def receive(request):
     if pct is None:
         pct = percent(sensor, raw)
     now = timezone.now()
-    was_dry = is_dry(sensor, now)
+    known_dry = sensor.dry_since
     with transaction.atomic():
         newest = sensor.readings.first()
         if pct is not None or temperature is not None:
@@ -79,8 +80,12 @@ def receive(request):
             else:
                 sensor.readings.create(at=now, **values)
         sensor.last_raw, sensor.last_pct, sensor.last_temperature_c, sensor.last_at = raw, pct, temperature, now
-        sensor.save(update_fields=["last_raw", "last_pct", "last_temperature_c", "last_at"])
-    if is_dry(sensor, now) and not was_dry:
+        if is_dry(sensor, now):
+            sensor.dry_since = sensor.dry_since or now
+        elif pct is not None and sensor.water_below_pct is not None and pct >= min(sensor.water_below_pct + WET_AGAIN, 100):
+            sensor.dry_since = None
+        sensor.save(update_fields=["last_raw", "last_pct", "last_temperature_c", "last_at", "dry_since"])
+    if is_dry(sensor, now) and not known_dry:
         from advisor.notify import send_signals
 
         send_signals(sensor.field.farm, list(signals(sensor.field.farm)))
@@ -119,7 +124,7 @@ def signals(farm):
     for s in of_farm(farm):
         if is_dry(s, now):
             cycle = CropCycle.objects.filter(field=s.field_id, status="growing").select_related("crop").first()
-            yield _signal("soil_dry", "amber", "/sensors", str(s.id), task={**_due(today), **({"cycle": cycle.id} if cycle else {})},
+            yield _signal("soil_dry", "amber", "/sensors", f"{s.id}-{s.dry_since:%Y%m%d%H%M}" if s.dry_since else str(s.id), task={**_due(today), **({"cycle": cycle.id} if cycle else {})},
                           field=s.field.name, pct=round(s.last_pct), limit=round(s.water_below_pct), crop=cycle.crop.name if cycle else "")
         elif s.last_at and FRESH <= now - s.last_at < dt.timedelta(days=30):
             yield _signal("sensor_silent", "blue", "/sensors", str(s.id), sensor=s.name, field=s.field.name, date=timezone.localdate(s.last_at))

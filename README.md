@@ -404,7 +404,7 @@ cd backend
 pytest
 ```
 
-327 tests: the optimizer against hand-solved problems and 20 random problems;
+345 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -427,7 +427,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 64 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 66 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;
@@ -439,6 +439,7 @@ is guided, tries a plan, pays and is approved; an owner downloads the records an
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `auth/password/`, `auth/reset-password/`, `auth/two-step/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
+- `price-alerts/`
 - `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `read-notebook/`, `import/<expenses, harvests or sales>/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `sensors/` (+ `key/`, `readings/`), `sensor-reading/` (for the boards), `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)

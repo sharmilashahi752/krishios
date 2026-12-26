@@ -92,6 +92,7 @@ class Sensor(models.Model):
     last_raw = models.FloatField(null=True, editable=False)
     last_pct = models.FloatField(null=True, editable=False)
     last_temperature_c = models.FloatField(null=True, editable=False)
+    dry_since = models.DateTimeField(null=True, blank=True, editable=False, help_text="Start of this dry spell; each spell is told")
     last_at = models.DateTimeField(null=True, editable=False)
 
     class Meta:
