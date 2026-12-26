@@ -1,9 +1,10 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
+import { FirstCycle } from "@/components/NextStep";
 import { Suspense } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { Alert, Card, cx, Loading, PageHeader, Select, Stat, Table, Td } from "@/components/ui";
+import { Card, cx, Loading, PageHeader, Select, Stat, Table, Td } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
 import { area, byMonth, day, kg, monthLabel, npr, nprShort, num, planName } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -64,7 +65,9 @@ function ReportInner() {
       {!r ? (
         <Loading />
       ) : r.cycles.length === 0 ? (
-        <Alert tone="blue">{tr("No crop cycles yet. Approve a plan to start tracking.")}</Alert>
+        <Card>
+          <FirstCycle />
+        </Card>
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

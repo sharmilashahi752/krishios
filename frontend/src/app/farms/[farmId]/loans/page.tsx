@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { NextStep } from "@/components/NextStep";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Badge, PageHeader, Stat } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
@@ -134,6 +135,7 @@ export default function LoansPage() {
           listPath={`/loan-repayments/?loan__farm=${farm.id}&v=${v}`}
           apiPath="/loan-repayments/"
           canAdd={canEdit && loanOptions.length > 0}
+          first={loans?.length === 0 && <NextStep text={tr("Add a loan above first. Then write down each repayment here.")} />}
           addLabel={tr("Record repayment")}
           onChange={bump}
           columns={[

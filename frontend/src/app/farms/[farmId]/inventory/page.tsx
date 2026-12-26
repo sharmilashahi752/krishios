@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { NextStep } from "@/components/NextStep";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Badge, PageHeader } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
@@ -89,6 +90,7 @@ export default function InventoryPage() {
           listPath={`/stock-movements/?item__farm=${farm.id}`}
           apiPath="/stock-movements/"
           canAdd={canEdit && (items?.length ?? 0) > 0}
+          first={items?.length === 0 && <NextStep text={tr("Add an item to the store above first. Then write down here what comes in and what goes out.")} />}
           addLabel={tr("Record stock in/out")}
           columns={[
             { head: tr("Date"), cell: (m) => day(m.date), className: "num whitespace-nowrap" },

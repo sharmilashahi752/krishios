@@ -251,3 +251,27 @@ test("an expense whose answer got lost is saved once when Save is pressed again"
   expect(sent).toBe(2);
   await expect(page.getByRole("row", { name: new RegExp(what) })).toHaveCount(1);
 });
+
+test("a new farm says what to do first where nothing can be recorded yet", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill("Nita");
+  await page.getByLabel("Farm business name").fill("Nita Tarkari");
+  await page.getByLabel("Username").fill(`nita${Date.now()}`);
+  await page.getByLabel("Password").fill("Str0ngpass!x");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "New farm" }).click();
+  await page.getByLabel("Farm name").fill("Nita farm");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Nita farm").first().click();
+  await expect(page.getByText("Namaste, Nita")).toBeVisible();
+  const farm = page.url().replace(/\/$/, "");
+  for (const [path, text] of [["season", /belong to a crop/], ["report", /belong to a crop/], ["rotation", /field by field/], ["fertilizer", /belongs to a field/], ["inventory", /Add an item to the store/], ["loans", /Add a loan above/]] as const) {
+    await page.goto(`${farm}/${path}`);
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+  await page.goto(`${farm}/harvests`);
+  await expect(page.getByText(/belong to a crop/)).toHaveCount(2); // harvests and sales
+  await page.getByRole("button", { name: "Add a growing crop" }).first().click();
+  await page.getByRole("button", { name: "Add crop cycle" }).click();
+  await expect(page.getByRole("dialog").getByText("Crop", { exact: true })).toBeVisible();
+});

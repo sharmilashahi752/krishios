@@ -2,6 +2,7 @@
 // From a dose of N, P and K to kilograms and bags for one field.
 import { useState } from "react";
 
+import { FirstField } from "@/components/NextStep";
 import type { FieldSpec } from "@/components/RecordForm";
 import { RecordsSection } from "@/components/RecordsPage";
 import { SoilPhoto } from "@/components/SoilPhoto";
@@ -160,6 +161,7 @@ export default function FertilizerPage() {
           listPath={`/soil-tests/?field__farm=${farm.id}`}
           apiPath="/soil-tests/"
           canAdd={canEdit && Boolean(fields?.length)}
+          first={fields?.length === 0 && <FirstField text={tr("A soil test belongs to a field. Add your fields first.")} />}
           addLabel={tr("Add soil test")}
           onChange={reload}
           columns={[

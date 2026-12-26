@@ -35,6 +35,7 @@ export function RecordsSection<T extends { id: number }>({
   footer,
   onChange,
   waitLabel,
+  first,
 }: {
   title?: string;
   listPath: string;
@@ -52,6 +53,8 @@ export function RecordsSection<T extends { id: number }>({
   actions?: ReactNode;
   footer?: (rows: T[]) => ReactNode;
   onChange?: () => void;
+  /** What to do first, while nothing can be recorded here yet. */
+  first?: ReactNode;
   /** Lets a new record wait on the phone when there is no internet, under this name. */
   waitLabel?: (v: Record<string, unknown>) => string;
 }) {
@@ -86,6 +89,8 @@ export function RecordsSection<T extends { id: number }>({
     >
       {!data ? (
         error ? <Alert>{error}</Alert> : <Loading />
+      ) : first && !canAdd && data.length === 0 ? (
+        first
       ) : (
         <>
           <Table head={[...columns.map((c) => c.head), ""]} empty={data.length === 0}>

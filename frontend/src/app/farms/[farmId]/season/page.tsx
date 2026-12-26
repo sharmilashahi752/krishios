@@ -1,6 +1,7 @@
 "use client";
 // One crop season looked back at: planned and actual, what changed the profit, and an AI review of it.
 import { useRouter, useSearchParams } from "next/navigation";
+import { FirstCycle } from "@/components/NextStep";
 import { Suspense, useState } from "react";
 
 import { AiText, type AiWritten } from "@/components/Advisor";
@@ -206,7 +207,7 @@ function Inner() {
           )
         }
       />
-      {id ? <Season key={id} id={id} /> : <Alert tone="blue">{tr("There is no crop cycle on this farm yet.")}</Alert>}
+      {id ? <Season key={id} id={id} /> : <Card><FirstCycle /></Card>}
     </>
   );
 }

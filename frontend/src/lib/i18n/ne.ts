@@ -608,7 +608,6 @@ export const ne = {
   "How the season really went compared with the plan. Use what you learn here to adjust prices, yields and costs in your next plan.":
     "योजनाको तुलनामा सिजन वास्तवमा कस्तो भयो। यहाँ सिकेको कुराले अर्को योजनाको मूल्य, उत्पादन र लागत मिलाउनुहोस्।",
   "All crop cycles": "सबै बाली चक्र",
-  "No crop cycles yet. Approve a plan to start tracking.": "अहिलेसम्म बाली चक्र छैन। हिसाब राख्न सुरु गर्न योजना स्वीकृत गर्नुहोस्।",
   "Actual profit so far": "अहिलेसम्मको वास्तविक नाफा",
   Difference: "फरक",
   "planned {n} kg": "योजना {n} केजी",
@@ -1572,7 +1571,6 @@ export const ne = {
   "{buyer} should have had {kg} of {crop} on {date}. Deliver it, or close the order.": "{buyer} लाई {date} मा {crop} {kg} पुर्‍याउनुपर्थ्यो। पुर्‍याउनुहोस् वा अर्डर बन्द गर्नुहोस्।",
   "Season review": "सिजनको समीक्षा",
   "Look back at one crop: what you planned, what happened, and why the profit was different.": "एउटा बालीलाई फर्केर हेर्नुहोस्: के योजना थियो, के भयो, र नाफा किन फरक पर्‍यो।",
-  "There is no crop cycle on this farm yet.": "यो फार्ममा अझै बाली चक्र छैन।",
   "Harvested more or less than planned": "योजनाभन्दा बढी वा कम उब्जनी",
   "Harvested but not recorded as sold": "टिपिएको तर बिक्री नलेखिएको",
   "Better or worse price": "राम्रो वा कम मूल्य",
@@ -1632,6 +1630,12 @@ export const ne = {
   "Your own finished seasons: {n}": "तपाईंका सकिएका सिजन: {n}",
   "Only the plan": "योजना मात्र",
   "An estimate, not a promise. It adds what your past seasons gave after this day of the crop to what you have picked. It does not know this season's weather or disease. The range appears after two finished seasons of a crop.": "यो अनुमान हो, पक्का होइन। टिपिसकेकोमा अघिल्ला सिजनले बालीको यो दिनपछि दिएको परिमाण जोडिन्छ। यस सिजनको मौसम र रोग यसलाई थाहा हुँदैन। एउटै बालीका दुई सिजन सकिएपछि दायरा देखिन्छ।",
+  "Add an item to the store above first. Then write down here what comes in and what goes out.": "पहिले माथि भण्डारमा सामान थप्नुहोस्। त्यसपछि के आयो र के गयो यहाँ लेख्नुहोस्।",
+  "Add a loan above first. Then write down each repayment here.": "पहिले माथि ऋण थप्नुहोस्। त्यसपछि तिरेको रकम यहाँ लेख्नुहोस्।",
+  "A soil test belongs to a field. Add your fields first.": "माटो परीक्षण कुनै खेतको हुन्छ। पहिले आफ्नो खेत थप्नुहोस्।",
+  "No crop is recorded on this farm yet. Ask the owner or manager to add one.": "यो फार्ममा अझै कुनै बाली राखिएको छैन। मालिक वा व्यवस्थापकलाई थप्न भन्नुहोस्।",
+  "Harvests, sales and reviews belong to a crop. Make a crop plan, or add the crop that is already growing.": "फसल, बिक्री र समीक्षा कुनै बालीका हुन्छन्। बाली योजना बनाउनुहोस्, वा अहिले खेतमा भएको बाली थप्नुहोस्।",
+  "Add a growing crop": "खेतमा भएको बाली थप्नुहोस्",
 } as const;
 
 export type Key = keyof typeof ne;

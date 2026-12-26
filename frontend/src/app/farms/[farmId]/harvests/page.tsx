@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+import { FirstCycle } from "@/components/NextStep";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
 import { HarvestForecast } from "@/components/HarvestForecast";
@@ -74,6 +75,7 @@ export default function HarvestsPage() {
           listPath={`/harvests/?cycle__farm=${farm.id}`}
           apiPath="/harvests/"
           canAdd={options.length > 0}
+          first={<FirstCycle />}
           canEdit={(h) => canEdit || h.recorded_by === user?.id}
           addLabel={tr("Record harvest")}
           columns={[
@@ -103,6 +105,7 @@ export default function HarvestsPage() {
             listPath={`/sales/?cycle__farm=${farm.id}`}
             apiPath="/sales/"
             canAdd={options.length > 0}
+            first={<FirstCycle />}
             addLabel={tr("Record sale")}
             columns={[
               { head: tr("Date"), cell: (s) => day(s.date), className: "num whitespace-nowrap" },

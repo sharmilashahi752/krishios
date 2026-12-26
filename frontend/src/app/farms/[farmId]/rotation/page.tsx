@@ -2,6 +2,7 @@
 // Several seasons planned together, so that crops of one family do not follow each other on a field.
 import { useState } from "react";
 
+import { FirstField } from "@/components/NextStep";
 import { usePriceSeasons } from "@/components/PriceSeasons";
 import { Alert, Button, Card, Input, Label, PageHeader, Segmented, Stat, Table, Td, TextLink } from "@/components/ui";
 import { post } from "@/lib/api";
@@ -75,7 +76,9 @@ export default function RotationPage() {
       />
       <div className="space-y-6">
         {farm.fields.length === 0 ? (
-          <Alert tone="amber">{tr("Add your fields first. Rotation is planned field by field.")}</Alert>
+          <Card>
+            <FirstField text={tr("Add your fields first. Rotation is planned field by field.")} />
+          </Card>
         ) : (
           <Card title={tr("What to plan")}>
             <div className="grid gap-4 md:grid-cols-2">
