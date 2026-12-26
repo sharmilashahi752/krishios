@@ -1,5 +1,4 @@
 import logging
-from decimal import Decimal
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -17,11 +16,11 @@ from config.throttles import AIThrottle
 from diary.models import CropCycle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
-from farms.serializers import OrgOwnedPrimaryKeyField
 
 from . import brief, push, season, signals
 from .models import Brief, Notification, PriceAlert, PushDevice, SeasonReview
 from .notify import sync
+from .price_alerts import PriceAlertSerializer
 
 log = logging.getLogger(__name__)
 
@@ -188,18 +187,6 @@ def push_device(request):
     PushDevice.objects.filter(user=request.user).exclude(id__in=list(keep)).delete()
     sent = push.send(d, push.message(d, "hello")) if v["hello"] else None
     return Response({"sent": sent})
-
-
-class PriceAlertSerializer(serializers.ModelSerializer):
-    farm = OrgOwnedPrimaryKeyField(queryset=Farm.objects.all(), org_lookup="organization_id")
-    crop_name = serializers.CharField(source="crop.name", read_only=True)
-
-    class Meta:
-        model = PriceAlert
-        fields = ["id", "farm", "crop", "crop_name", "below", "price_npr_per_kg"]
-        extra_kwargs = {"price_npr_per_kg": {"min_value": Decimal("1")}, "below": {"required": True}}
-        validators = [serializers.UniqueTogetherValidator(
-            queryset=PriceAlert.objects.all(), fields=["farm", "crop", "below"], message="This crop already has such an alert. Change that one.")]
 
 
 class PriceAlertViewSet(OrgScopedViewSet):

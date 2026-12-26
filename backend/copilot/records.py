@@ -10,6 +10,9 @@ from rest_framework.exceptions import ValidationError
 
 from accounts.models import Membership
 from accounts.permissions import EDITORS, audit, require_role
+from advisor.models import PriceAlert
+from advisor.price_alerts import PriceAlertSerializer
+from crops.models import Crop
 from diary.models import CropCycle, Expense
 from diary.serializers import (
     ActivitySerializer, ExpenseSerializer, HarvestSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
@@ -24,6 +27,7 @@ KINDS = {
     "sale": (SaleSerializer, EDITORS, True),
     "activity": (ActivitySerializer, ALL, True),
     "stock": (StockMovementSerializer, EDITORS, False),
+    "price_alert": (PriceAlertSerializer, EDITORS, False),
 }
 
 
@@ -87,6 +91,13 @@ def _serializer(kind, farm, data, request):
     cls = KINDS[kind][0]
     if kind in ("task", "expense", "activity"):
         data = {**data, "farm": farm.id}
+    if kind == "price_alert":
+        crop = Crop.objects.filter(active=True, name__iexact=str(data["crop"]).strip()).first()
+        if not crop:
+            raise Refused(f"KrishiOS has no prices for {data['crop']}. Crops: {', '.join(Crop.objects.filter(active=True).values_list('name', flat=True))}.")
+        # A new price for the same crop replaces the old alert.
+        old = PriceAlert.objects.filter(farm=farm, crop=crop, below=data["below"]).first()
+        return cls(old, data={**data, "farm": farm.id, "crop": crop.id}, context={"request": request})
     return cls(data=data, context={"request": request})
 
 
@@ -128,7 +139,7 @@ def save(act, request, farm):
     _, roles, recorded = KINDS[kind]
     require_role(request.user, farm.organization_id, roles)
     data = dict(act["data"])
-    if "cycle" not in data and data.get("crop"):  # proposals made before cycles were stored with them
+    if kind != "price_alert" and "cycle" not in data and data.get("crop"):  # proposals made before cycles were stored with them
         c = CropCycle.objects.filter(farm=farm, crop__name__iexact=data["crop"]).exclude(status="closed").first()
         data["cycle"] = c.id if c else None
     if kind == "expense":

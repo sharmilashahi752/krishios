@@ -1766,6 +1766,7 @@ export const ne = {
   "the price rises to": "मूल्य बढेर यति पुग्दा",
   "the price falls to": "मूल्य घटेर यति झर्दा",
   "Price in Rs per kg": "प्रति केजी मूल्य (रु)",
+  "Price alert": "मूल्यको खबर",
 } as const;
 
 export type Key = keyof typeof ne;

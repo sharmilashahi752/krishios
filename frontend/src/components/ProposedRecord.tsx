@@ -25,6 +25,7 @@ const KINDS: Record<ProposedAction["type"], { icon: IconName; title: (d: Data) =
   harvest: { icon: "harvest", title: () => tr("Harvest") },
   sale: { icon: "harvest", title: () => tr("Sale") },
   activity: { icon: "diary", title: () => tr("Daily work") },
+  price_alert: { icon: "bell", title: () => tr("Price alert") },
   stock: { icon: "inventory", title: (d) => (d.kind === "in" ? tr("Stock in (bought or produced)") : tr("Stock out (used or sold)")) },
 };
 
@@ -40,6 +41,7 @@ function rows(a: ProposedAction): [string, string][] {
     ["Quantity", d.quantity_kg != null ? tr("{n} kg", { n: num(Number(d.quantity_kg), 1) }) : d.quantity != null && `${num(Number(d.quantity), 1)} ${td(String(d.unit ?? ""))}`],
     ["Grade", d.grade as string],
     ["Labour hours", d.labour_hours ? num(Number(d.labour_hours), 1) : null],
+    ["Tell me when", a.type === "price_alert" && (d.below ? tr("the price falls to") : tr("the price rises to"))],
     ["Price per kg", d.price_npr_per_kg != null && npr(d.price_npr_per_kg as string, 2)],
     ["Price per unit", d.unit_cost_npr != null && npr(d.unit_cost_npr as string, 2)],
     ["Total", total > 0 && npr(total, 2)],

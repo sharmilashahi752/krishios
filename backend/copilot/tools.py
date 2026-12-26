@@ -322,6 +322,12 @@ class FarmTools:
                 "date": date or records.today(), **self._cycle(crop, cycle_id)}
         return self._propose("activity", data, f"Record daily work “{description[:150]}”")
 
+    def propose_price_alert(self, crop: str, when: str, price_npr_per_kg: float):
+        if when not in ("rises", "falls"):
+            return {"error": "when must be rises or falls."}
+        data = {"crop": crop.strip()[:60], "below": when == "falls", "price_npr_per_kg": records.money(price_npr_per_kg, "price_npr_per_kg")}
+        return self._propose("price_alert", data, f"Tell me when {data['crop']} {when} to Rs {data['price_npr_per_kg']} per kg at Kalimati")
+
     def propose_stock(self, item: str, kind: str, quantity: float, quantity_unit: str, total_cost_npr: float | None = None, crop: str = "",
                       date: str = "", cycle_id: int = 0):
         if kind not in ("in", "out"):
@@ -361,7 +367,8 @@ class FarmTools:
 
 
 RECORDS = {"propose_task": "task", "propose_expense": "expense", "propose_harvest": "harvest", "propose_sale": "sale",
-           "propose_daily_work": "activity", "propose_stock": "stock"}
+           "propose_daily_work": "activity", "propose_stock": "stock",
+           "propose_price_alert": "price_alert"}
 
 S = lambda **p: {"type": "object", "properties": p}  # noqa: E731
 STR = {"type": "string"}
@@ -409,6 +416,9 @@ DECLARATIONS = [
      "total_cost_npr is what the whole purchase cost; with it the purchase is also saved as an expense, so do not call propose_expense for the same purchase.",
      "parameters": {**S(item=STR, kind={"type": "string", "enum": ["in", "out"]}, quantity=NUM, quantity_unit=STR, total_cost_npr=NUM, crop=STR, date=STR, cycle_id=INT),
                     "required": ["item", "kind", "quantity", "quantity_unit", "date"]}},
+    {"name": "propose_price_alert", "description": "Fill in a price alert: KrishiOS then tells the farmer when the Kalimati average price per kg of a crop rises to (when=rises) or falls to (when=falls) a price. "
+     "Only when the farmer asks to be told or warned about a market price. If they gave no price, ask for it.",
+     "parameters": {**S(crop=STR, when={"type": "string", "enum": ["rises", "falls"]}, price_npr_per_kg=NUM), "required": ["crop", "when", "price_npr_per_kg"]}},
 ]
 TOOL_NAMES = {d["name"] for d in DECLARATIONS}
 TOOL_LABELS = {
@@ -418,5 +428,5 @@ TOOL_LABELS = {
     "disease_checks": "Checked disease photos", "weather": "Checked weather", "market_prices": "Checked market prices", "best_selling_months": "Checked past market prices", "search_knowledge": "Searched knowledge base",
     "propose_task": "Proposed a task", "propose_expense": "Proposed an expense",
     "propose_harvest": "Filled in a harvest", "propose_sale": "Filled in a sale", "propose_daily_work": "Filled in daily work",
-    "propose_stock": "Filled in a stock movement",
+    "propose_stock": "Filled in a stock movement", "propose_price_alert": "Filled in a price alert",
 }
