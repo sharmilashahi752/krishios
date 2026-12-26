@@ -127,6 +127,12 @@ class FarmTools:
         return {"items": [{"name": i.name, "category": i.category, "quantity": round(i.quantity, 2), "unit": i.unit,
                            "low": i.low_stock_level > 0 and i.quantity <= i.low_stock_level} for i in items]}
 
+    def harvest_forecast(self):
+        from diary.forecast import forecast
+
+        return {"crops": forecast(self.farm), "note": "forecast_kg is the whole season, still_kg what may still come: an estimate from the farm's own "
+                "finished seasons (seasons = how many; 0 means only the plan). It does not know this season's weather or disease."}
+
     def sales(self, crop: str = ""):
         if not self.can_see_money:
             return MONEY_DENIED
@@ -312,6 +318,7 @@ DECLARATIONS = [
     {"name": "check_crop_affordability", "description": "Whether a crop can be grown with the remaining budget and free land. area_ha optional.",
      "parameters": {**S(crop=STR, area_ha=NUM), "required": ["crop"]}},
     {"name": "inventory", "description": "Stock of seeds, fertilizer, pesticide, tools and produce, with low-stock flags.", "parameters": S()},
+    {"name": "harvest_forecast", "description": "How many kg each growing crop has given and may still give this season, from the farm's own past seasons.", "parameters": S()},
     {"name": "sales", "description": "Recorded sales: kg, revenue, buyers and prices; open orders of buyers, and whether the crop will be enough for them. Optional crop.", "parameters": S(crop=STR)},
     {"name": "disease_checks", "description": "Recent Krishi Vision leaf photo results on this farm.", "parameters": S()},
     {"name": "weather", "description": "Seven-day forecast for the farm's district (rain, temperature, wind) warnings for its crops and tasks, and how much irrigation each growing crop needs (FAO-56). Covers the district headquarters, not the exact field.", "parameters": S()},

@@ -18,7 +18,7 @@ from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
 
-from . import bill, orders, safety, wages
+from . import bill, forecast, orders, safety, wages
 from .models import (
     Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, Order, OtherIncome, Sale, StockMovement, Task,
     WorkDay,
@@ -323,6 +323,13 @@ def record_work(request, farm_id):
         for d in days:
             audit(request.user, farm.organization_id, "create", d, str(d))
     return Response(WorkDaySerializer(days, many=True).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+def harvest_forecast(request, farm_id):
+    """Kilograms only, so workers may see it."""
+    farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
+    return Response(forecast.forecast(farm))
 
 
 @api_view(["GET"])

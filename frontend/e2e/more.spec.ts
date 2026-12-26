@@ -207,3 +207,20 @@ test("a photo of a soil report fills in the form for the person to check", async
   await expect(box).toHaveCount(0);
   await expect(page.getByRole("row", { name: /6.4 \(near neutral\)/ })).toBeVisible();
 });
+
+test("the harvest page says how much may still come, also to a worker", async ({ page }) => {
+  await login(page, "ram");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/harvests"));
+  const rows = page.locator("section", { hasText: "What may still come" }).getByRole("row");
+  await expect(rows.nth(1)).toBeVisible();
+  const before = await rows.nth(1).getByRole("cell").nth(1).innerText();
+  await page.getByRole("button", { name: "Record harvest" }).click();
+  const box = page.getByRole("dialog");
+  const crop = (await rows.nth(1).getByRole("cell").first().innerText()).split(" · ")[0];
+  const option = await box.getByRole("combobox").locator("option", { hasText: crop }).first().getAttribute("value");
+  await box.getByRole("combobox").selectOption(option!);
+  await box.getByLabel("Quantity (kg)").fill("7");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(rows.nth(1).getByRole("cell").nth(1)).not.toHaveText(before); // counted at once
+});

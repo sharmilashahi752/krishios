@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
+import { HarvestForecast } from "@/components/HarvestForecast";
 import { BuyerPageModal } from "@/components/BuyerPage";
 import { Alert, Button, PageHeader } from "@/components/ui";
 import { downloadCsv } from "@/lib/csv";
@@ -52,6 +53,7 @@ export default function HarvestsPage() {
   const { user } = useAuth();
   const { options } = useCycleOptions(farm.id);
   const [v, setV] = useState(0);
+  const [picked, setPicked] = useState(0);
   const [shown, setShown] = useState<number | null>(null);
   const { data: waits } = useFetch<Wait[]>(`/farms/${farm.id}/waiting-days/`);
 
@@ -64,7 +66,9 @@ export default function HarvestsPage() {
             {tr("Do not pick the {crop} before {date}: {item} was used on {used}.", { crop: td(w.crop), date: day(w.until), item: w.item, used: day(w.used) })}
           </Alert>
         ))}
+        <HarvestForecast key={`forecast${picked}`} farm={farm.id} />
         <RecordsSection<Harvest>
+          onChange={() => setPicked((x) => x + 1)}
           key={`harvests${v}`}
           title={tr("Harvests")}
           listPath={`/harvests/?cycle__farm=${farm.id}`}

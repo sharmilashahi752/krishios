@@ -1622,6 +1622,16 @@ export const ne = {
   "The report gives potash as K. It was changed to K₂O (times 1.2).": "रिपोर्टमा पोटास K मा छ। यसलाई K₂O मा बदलियो (1.2 ले गुणा)।",
   "The report does not say if phosphorus is P or P₂O₅. It was copied as it is. Ask the laboratory.": "फस्फोरस P हो कि P₂O₅ रिपोर्टमा लेखिएको छैन। जस्ताको तस्तै उतारियो। प्रयोगशालामा सोध्नुहोस्।",
   "The report does not say if potash is K or K₂O. It was copied as it is. Ask the laboratory.": "पोटास K हो कि K₂O रिपोर्टमा लेखिएको छैन। जस्ताको तस्तै उतारियो। प्रयोगशालामा सोध्नुहोस्।",
+  "What may still come": "अझै कति आउन सक्छ",
+  "{crop}: in your past seasons picking had started by this day. Look at the crop, or record what was picked.": "{crop}: अघिल्ला सिजनमा यो दिनसम्म टिप्न सुरु भइसकेको थियो। बाली हेर्नुहोस्, वा टिपेको रेकर्ड गर्नुहोस्।",
+  "Picked so far": "अहिलेसम्म टिपेको",
+  "May still come": "अझै आउन सक्ने",
+  "Whole season": "पूरै सिजन",
+  "Based on": "आधार",
+  "{low} to {high}": "{low} देखि {high}",
+  "Your own finished seasons: {n}": "तपाईंका सकिएका सिजन: {n}",
+  "Only the plan": "योजना मात्र",
+  "An estimate, not a promise. It adds what your past seasons gave after this day of the crop to what you have picked. It does not know this season's weather or disease. The range appears after two finished seasons of a crop.": "यो अनुमान हो, पक्का होइन। टिपिसकेकोमा अघिल्ला सिजनले बालीको यो दिनपछि दिएको परिमाण जोडिन्छ। यस सिजनको मौसम र रोग यसलाई थाहा हुँदैन। एउटै बालीका दुई सिजन सकिएपछि दायरा देखिन्छ।",
 } as const;
 
 export type Key = keyof typeof ne;
