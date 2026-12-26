@@ -233,10 +233,10 @@ test("an expense whose answer got lost is saved once when Save is pressed again"
   await page.route("**/api/expenses/", async (r) => {
     if (r.request().method() !== "POST") return r.continue();
     if (sent++) return r.continue();
-    // Saved by the server, but the answer never reaches the page. Made outside the browser, so with the test server's own port.
+    // Saved by the server, but on the way back something answers with an error. Made outside the browser, so with the test server's own port.
     const saved = await r.fetch({ url: r.request().url().replace("localhost:8000", `127.0.0.1:${process.env.E2E_API_PORT ?? "8000"}`) });
     expect(saved.status()).toBe(201);
-    return r.abort();
+    return r.fulfill({ status: 504, headers: { "access-control-allow-origin": "*" }, body: "" });
   });
   const what = `Lost answer ${Date.now()}`;
   await page.getByRole("button", { name: "Add expense" }).click();
@@ -245,7 +245,7 @@ test("an expense whose answer got lost is saved once when Save is pressed again"
   await box.getByLabel("Description").fill(what);
   await box.getByLabel(/^Amount/).fill("321");
   await box.getByRole("button", { name: "Save" }).click();
-  await expect(box.getByText(/could not reach the server/)).toBeVisible();
+  await expect(box.getByText("Request failed (504)")).toBeVisible();
   await box.getByRole("button", { name: "Save" }).click();
   await expect(box).toHaveCount(0);
   expect(sent).toBe(2);
