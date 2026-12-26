@@ -562,7 +562,7 @@ test("field records made without internet are sent later, once", async ({ page, 
   await page.getByRole("button", { name: "Send now" }).click();
   await expect(async () => {
     const again = page.getByRole("button", { name: "Send now" });
-    if (await again.isVisible()) await again.click();
+    if (await again.isVisible()) await again.click({ timeout: 1000 }).catch(() => {}); // it goes away by itself when all is sent
     await expect(page.getByText(/waiting to be sent/)).toHaveCount(0, { timeout: 2000 });
   }).toPass({ timeout: 30_000 });
   expect(lost).toBe(2);
