@@ -1636,6 +1636,8 @@ export const ne = {
   "No crop is recorded on this farm yet. Ask the owner or manager to add one.": "यो फार्ममा अझै कुनै बाली राखिएको छैन। मालिक वा व्यवस्थापकलाई थप्न भन्नुहोस्।",
   "Harvests, sales and reviews belong to a crop. Make a crop plan, or add the crop that is already growing.": "फसल, बिक्री र समीक्षा कुनै बालीका हुन्छन्। बाली योजना बनाउनुहोस्, वा अहिले खेतमा भएको बाली थप्नुहोस्।",
   "Add a growing crop": "खेतमा भएको बाली थप्नुहोस्",
+  "Ask about your tasks, crops, stock or any farming problem. I show where each answer comes from.": "आफ्ना काम, बाली, मौज्दात वा खेतीको कुनै पनि समस्या सोध्नुहोस्। हरेक जवाफ कहाँबाट आयो म देखाउँछु।",
+  "You can also tell me what happened, for example “Picked 50 kg of tomato today” or “Weeded the potato for 3 hours”. I fill in the record and you confirm it.": "के भयो भनेर पनि भन्न सक्नुहुन्छ, जस्तै “आज ५० केजी गोलभेंडा टिपेँ” वा “आलुमा ३ घण्टा गोडमेल गरेँ”। म रेकर्ड भर्छु, तपाईं पक्का गर्नुहोस्।",
 } as const;
 
 export type Key = keyof typeof ne;

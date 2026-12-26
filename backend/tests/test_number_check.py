@@ -78,3 +78,13 @@ def test_plants_and_land_are_worked_out_in_code(two):  # noqa: F811
 def test_every_tool_has_a_label():
     from copilot.tools import TOOL_LABELS, TOOL_NAMES
     assert TOOL_NAMES == set(TOOL_LABELS)
+
+
+def test_a_worker_hears_at_once_that_sales_are_not_theirs(two):  # noqa: F811
+    from copilot import records
+    from copilot.tools import RECORDS, TOOL_NAMES
+    _, mine, _, _ = two
+    t = FarmTools(get_user_model().objects.get(username="sita"), Farm.objects.get(id=mine["farms"]), "worker")
+    r = t.run("propose_sale", {"quantity_kg": 40, "price_npr_per_kg": 60, "crop": "No such crop"})
+    assert "Only owners and managers" in r["error"]  # not "no running crop cycle"
+    assert {n for n in TOOL_NAMES if n.startswith("propose_")} == set(RECORDS) and set(RECORDS.values()) == set(records.KINDS)

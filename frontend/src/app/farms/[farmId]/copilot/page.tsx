@@ -270,8 +270,8 @@ export default function CopilotPage() {
                 <Icon name="sparkle" className="h-7 w-7" />
               </span>
               <h2 className="text-xl font-semibold">{tr("How can I help on {farm}?", { farm: farm.name })}</h2>
-              <p className="mt-1 text-sm text-stone-500">{tr("Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.")}</p>
-              <p className="mt-2 text-sm text-stone-500">{tr("You can also tell me what happened, for example “Sold 40 kg of tomato to Ram at Rs 60”. I fill in the record and you confirm it.")}</p>
+              <p className="mt-1 text-sm text-stone-500">{canEdit ? tr("Ask about your tasks, spending, crops, stock or any farming problem. I show where each answer comes from.") : tr("Ask about your tasks, crops, stock or any farming problem. I show where each answer comes from.")}</p>
+              <p className="mt-2 text-sm text-stone-500">{canEdit ? tr("You can also tell me what happened, for example “Sold 40 kg of tomato to Ram at Rs 60”. I fill in the record and you confirm it.") : tr("You can also tell me what happened, for example “Picked 50 kg of tomato today” or “Weeded the potato for 3 hours”. I fill in the record and you confirm it.")}</p>
               <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
                 {(canEdit ? SUGGESTIONS_EDITOR : SUGGESTIONS_WORKER).map((s) => (
                   <button key={s} onClick={() => send(tr(s))} className="rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-stone-700 transition hover:border-brand-300 hover:bg-brand-50/40">

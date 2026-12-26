@@ -42,6 +42,11 @@ def money(v, name):
     return f"{number(v, name):.2f}"
 
 
+def check_role(kind, role):
+    if role not in KINDS[kind][1]:
+        raise Refused("Only owners and managers can record this. Ask the farm owner or manager.")
+
+
 def find_cycle(farm, crop, cycle_id=None, required=False):
     """The crop cycle a record belongs to. Two running cycles of one crop: ask, never guess."""
     if not crop and not cycle_id:
@@ -104,8 +109,7 @@ def _waiting(kind, data, actions):
 
 
 def propose(kind, user, role, farm, data, summary, actions):
-    if role not in KINDS[kind][1]:
-        raise Refused("Only owners and managers can record this. Ask the farm owner or manager.")
+    check_role(kind, role)
     s = _serializer(kind, farm, data, SimpleNamespace(user=user))
     if not s.is_valid():
         # Too much sold or used may be fine once the harvest in the same answer is confirmed. Checked again in save().

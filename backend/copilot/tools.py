@@ -330,6 +330,8 @@ class FarmTools:
         if args.get("crop"):  # in a Nepali chat the model may send the Nepali name
             args["crop"] = Crop.objects.filter(name_ne=args["crop"].strip()).values_list("name", flat=True).first() or args["crop"]
         try:
+            if name in RECORDS:  # first of all, so that nobody is asked for details of a record they may not make
+                records.check_role(RECORDS[name], self.role)
             result = fn(**args)
         except records.Refused as e:
             result = {"error": str(e)}
@@ -342,6 +344,9 @@ class FarmTools:
         self.calls.append(call)
         return result
 
+
+RECORDS = {"propose_task": "task", "propose_expense": "expense", "propose_harvest": "harvest", "propose_sale": "sale",
+           "propose_daily_work": "activity", "propose_stock": "stock"}
 
 S = lambda **p: {"type": "object", "properties": p}  # noqa: E731
 STR = {"type": "string"}
