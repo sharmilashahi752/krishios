@@ -54,6 +54,7 @@ const FARM_GROUPS: NavGroup[] = [
     items: [
       { href: "/finance", label: "Investment & risk", icon: "wallet", editorsOnly: true },
       { href: "/expenses", label: "Expenses", icon: "expenses", editorsOnly: true },
+      { href: "/wages", label: "Workers and wages", icon: "people", editorsOnly: true },
       { href: "/money", label: "Money owed", icon: "wallet", editorsOnly: true },
       { href: "/loans", label: "Loans and subsidies", icon: "finance", editorsOnly: true },
     ],
@@ -67,6 +68,7 @@ const FARM_GROUPS: NavGroup[] = [
       { href: "/activities", label: "Daily log", icon: "diary" },
       { href: "/inventory", label: "Inventory", icon: "inventory" },
       { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
+      { href: "/fertilizer", label: "Fertiliser calculator", icon: "crop" },
     ],
   },
   { title: "Krishi Vision", icon: "vision", items: [{ href: "/vision", label: "Disease check", icon: "camera" }] },

@@ -112,6 +112,36 @@ class Expense(models.Model):
         return f"{self.date} {self.get_category_display()} NPR {self.amount_npr}"
 
 
+class Labourer(models.Model):
+    """Someone who works on the farm for a daily wage. Not a KrishiOS account."""
+
+    farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="labourers")
+    name = models.CharField(max_length=80)
+    day_wage_npr = models.DecimalField(max_digits=8, decimal_places=2)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-active", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class WorkDay(models.Model):
+    """What a labourer worked on one date. The wage and the crop are on its expense (wages.py)."""
+
+    labourer = models.ForeignKey(Labourer, on_delete=models.CASCADE, related_name="work_days")
+    date = models.DateField()
+    days = models.FloatField()
+    expense = models.OneToOneField(Expense, on_delete=models.CASCADE, related_name="work_day")
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date} {self.labourer}: {self.days:g} days"
+
+
 class InventoryItem(models.Model):
     class Category(models.TextChoices):
         SEED = "seed", "Seed"

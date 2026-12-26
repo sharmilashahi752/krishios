@@ -12,9 +12,11 @@ from farms.serializers import OrgOwnedPrimaryKeyField
 
 from accounts.models import Membership
 from accounts.permissions import org_ids_for
+from . import wages
 from .loans import loan_status, overpaid
 from .models import (
-    Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task,
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, OtherIncome, Sale, StockMovement,
+    Task, WorkDay,
 )
 
 User = get_user_model()
@@ -458,3 +460,70 @@ class OtherIncomeSerializer(HappenedMixin, serializers.ModelSerializer):
         read_only_fields = ["recorded_by"]
 
     validate_amount_npr = staticmethod(_positive)
+
+
+class LabourerSerializer(serializers.ModelSerializer):
+    farm = FarmField()
+    owed_npr = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Labourer
+        fields = ["id", "farm", "name", "day_wage_npr", "active", "owed_npr"]
+
+    def get_owed_npr(self, obj):
+        return round(wages.owed(obj), 2)
+
+    def validate_day_wage_npr(self, v):
+        if v <= 0:
+            raise serializers.ValidationError("Amount must be more than zero.")
+        return v
+
+    def validate(self, attrs):
+        farm = attrs.get("farm") or self.instance.farm
+        same = Labourer.objects.filter(farm=farm, name__iexact=attrs.get("name", getattr(self.instance, "name", "")))
+        if same.exclude(pk=getattr(self.instance, "pk", None)).exists():
+            raise serializers.ValidationError({"name": "You already have a worker with this name."})
+        return attrs
+
+    def update(self, instance, validated):
+        old = instance.name
+        obj = super().update(instance, validated)
+        if obj.name != old:  # otherwise "money owed" lists one person twice
+            Expense.objects.filter(work_day__labourer=obj, supplier=old).update(supplier=obj.name)
+        return obj
+
+
+class WorkDaySerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="labourer.name", read_only=True)
+    crop_name = serializers.CharField(source="expense.cycle.crop.name", read_only=True, default=None)
+    amount_npr = serializers.FloatField(source="expense.amount_npr", read_only=True)
+    due_npr = serializers.FloatField(source="expense.due_npr", read_only=True)
+
+    class Meta:
+        model = WorkDay
+        fields = ["id", "name", "date", "days", "crop_name", "amount_npr", "due_npr"]
+
+
+class WorkSerializer(HappenedMixin, serializers.Serializer):
+    """Several people on one date, as on the form."""
+
+    class Row(serializers.Serializer):
+        labourer = serializers.IntegerField()
+        days = serializers.FloatField(min_value=0.25, max_value=wages.MAX_DAYS)
+
+    date = serializers.DateField()
+    cycle = serializers.IntegerField(required=False, allow_null=True)
+    paid = serializers.BooleanField(default=False)
+    rows = Row(many=True, allow_empty=False)
+
+    def validate(self, attrs):
+        farm = self.context["farm"]
+        people = {p.id: p for p in farm.labourers.filter(id__in=[r["labourer"] for r in attrs["rows"]])}
+        if len(people) != len(attrs["rows"]):
+            raise serializers.ValidationError({"rows": "Choose each worker of this farm once."})
+        attrs["rows"] = [(people[r["labourer"]], r["days"]) for r in attrs["rows"]]
+        if attrs.get("cycle"):
+            attrs["cycle"] = farm.cycles.filter(id=attrs["cycle"]).first()
+            if attrs["cycle"] is None:
+                raise serializers.ValidationError({"cycle": "This belongs to a different farm."})
+        return attrs

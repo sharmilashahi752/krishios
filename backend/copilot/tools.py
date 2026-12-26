@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts.permissions import EDITORS
 from crops.models import Crop
+from diary import safety
 from diary.models import CropCycle, Expense, InventoryItem, Sale, Task
 from diary.reports import farm_summary
 
@@ -36,6 +37,8 @@ class FarmTools:
             farm=f.name, location=", ".join(x for x in (f.municipality, f.district) if x),
             total_area_ha=round(f.total_area_ha, 4), land_unit=f.preferred_land_unit,
             fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type} for x in f.fields.all()],
+            do_not_harvest_before=[{"crop": w["crop"], "date": str(w["until"]), "because": f"{w['item']} was used on {w['used']}"}
+                                   for w in safety.still_waiting(f)],
             active_crops=[{"crop": c.crop.name, "area_ha": c.area_ha, "status": c.status, "started": str(c.start_date),
                            "expected_end": str(c.expected_end_date) if c.expected_end_date else None}
                           for c in CropCycle.objects.filter(farm=f).exclude(status="closed").select_related("crop")],
@@ -138,8 +141,9 @@ class FarmTools:
 
     def disease_checks(self):
         from vision.models import Inspection
+        from vision.nearby import DAYS, nearby
 
-        return {"inspections": [
+        return {f"other_farms_in_the_district_last_{DAYS}_days": nearby(self.farm), "inspections": [
             {"date": i.created_at.date().isoformat(), "crop": i.crop.name if i.crop else None,
              "result": i.disease.name if i.disease else (i.predicted_label or i.status), "status": i.status,
              "confidence": round(i.confidence, 3) if i.confidence is not None else None}

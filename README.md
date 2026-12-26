@@ -74,6 +74,15 @@ many other joined farms in their district photographed a crop disease in the las
 (`backend/vision/nearby.py`). It never says which farm, who, or shows a photo, and who does not share sees nothing.
 The advisor warns farms that grow the crop. 14 days and two farms are our own choices.
 
+**Workers and wages.** Owners and managers list the people who work for a daily wage and tick who worked on which day and
+crop (half days too). Each day is also a labour expense on credit, so crop profit, the reports and "Money owed" count it
+without a second set of books. A payment fills the oldest days first and can never be more than what is owed; a new wage
+does not change days already recorded (`backend/diary/wages.py`). KrishiOS only records payments, it sends no money.
+
+**Fertiliser calculator.** Turns a dose of N, P₂O₅ and K₂O from a soil test or technician into kilograms and 50 kg bags of
+DAP, urea and potash for a field (`frontend/src/lib/fertilizer.ts`). It suggests no dose, because we found no official
+Nepali figures for all five crops.
+
 **Waiting days and the page for buyers.** A pesticide in the inventory can hold the waiting days from its label. When it
 is used on a crop, KrishiOS says until when not to pick it (`backend/diary/safety.py`). For any harvest an owner or
 manager can make a public page with a QR code: farm, district, crop, dates and the pesticides used, with "waited long
@@ -325,7 +334,7 @@ cd backend
 pytest
 ```
 
-251 tests: the optimizer against hand-solved problems and 20 random problems;
+256 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -348,7 +357,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 42 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 45 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

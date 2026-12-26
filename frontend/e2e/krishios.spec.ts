@@ -875,3 +875,49 @@ test("a pesticide starts the waiting days, and a buyer reads the harvest page wi
   await buyer.goto(link);
   await expect(buyer.getByText("This page does not exist any more. Ask the seller.")).toBeVisible();
 });
+
+test("daily workers: a day of work is owed, then paid, and is in the expenses", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  const farm = page.url().replace(/\/?$/, "");
+  await page.goto(`${farm}/wages`);
+  await page.getByRole("button", { name: "Add worker" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByLabel("Name").fill("Ram Tharu");
+  await box.getByLabel(/Wage for a day/).fill("800");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+  await page.getByRole("group", { name: "Days worked by Ram Tharu" }).getByRole("button", { name: "1.5" }).click();
+  await page.getByLabel("Worked on").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Save, Rs 1,200" }).click();
+  await expect(page.getByText("Saved. It is also in your expenses as labour.")).toBeVisible();
+  const row = page.getByRole("row", { name: /Ram Tharu.*Rs 800/ });
+  await expect(row).toContainText("Rs 1,200");
+  await row.getByRole("button", { name: "Pay" }).click();
+  await box.getByLabel("Amount paid (Rs)").fill("500");
+  await box.getByRole("button", { name: "Record payment" }).click();
+  await expect(row).toContainText("Rs 700");
+  await page.goto(`${farm}/money`);
+  await expect(page.getByText("Ram Tharu")).toBeVisible();
+  await page.goto(`${farm}/expenses`);
+  await expect(page.getByRole("row", { name: /Ram Tharu/ })).toContainText("Rs 1,200");
+});
+
+test("the fertiliser calculator turns a dose into bags for the field", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await login(page, "ram"); // workers use it too
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/fertilizer"));
+  await page.getByLabel(/^Field/).selectOption("other");
+  await page.getByLabel(/^Size/).fill("10");
+  await page.getByLabel("The dose is for one").selectOption({ label: "kattha" });
+  await page.getByLabel("Nitrogen (N), kg").fill("10");
+  await page.getByLabel(/^Phosphorus/).fill("9.2");
+  await page.getByLabel(/^Potash/).fill("6");
+  const unit = await page.getByLabel(/^Size/).evaluate((e) => e.closest("label")!.textContent);
+  expect(unit).toContain("kattha");
+  await expect(page.getByText("200 kg", { exact: true })).toBeVisible(); // DAP: 92 / 0.46
+  await expect(page.getByText("139 kg", { exact: true })).toBeVisible(); // urea: (100 - 36) / 0.46
+  await expect(page.getByText("100 kg", { exact: true })).toBeVisible(); // potash: 60 / 0.6
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});

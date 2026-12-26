@@ -29,6 +29,7 @@ export function RecordsSection<T extends { id: number }>({
   fromForm = (v) => v,
   canAdd,
   canEdit = () => canAdd,
+  canDelete = false,
   addLabel = tr("Add"),
   actions,
   footer,
@@ -45,6 +46,8 @@ export function RecordsSection<T extends { id: number }>({
   fromForm?: (v: Record<string, unknown>) => Record<string, unknown>;
   canAdd: boolean;
   canEdit?: (row: T) => boolean;
+  /** A delete button in each row, for records that cannot be edited. */
+  canDelete?: boolean;
   addLabel?: string;
   actions?: ReactNode;
   footer?: (rows: T[]) => ReactNode;
@@ -62,6 +65,13 @@ export function RecordsSection<T extends { id: number }>({
     setEditing(null);
     reload();
     onChange?.();
+  };
+  const remove = async (id: number) => {
+    if (!confirm(tr("Delete this record?"))) return;
+    await orAlert(async () => {
+      await del(`${apiPath}${id}/`);
+      done();
+    });
   };
 
   return (
@@ -87,6 +97,11 @@ export function RecordsSection<T extends { id: number }>({
                   </Td>
                 ))}
                 <Td className="text-right">
+                  {canDelete && (
+                    <Button size="sm" variant="ghost" onClick={() => remove(row.id)}>
+                      {tr("Delete")}
+                    </Button>
+                  )}
                   {canEdit(row) && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>
                       {tr("Edit")}
@@ -121,13 +136,7 @@ export function RecordsSection<T extends { id: number }>({
                 variant="danger"
                 size="sm"
                 className="mt-2"
-                onClick={async () => {
-                  if (!confirm(tr("Delete this record?"))) return;
-                  await orAlert(async () => {
-                    await del(`${apiPath}${editing.id}/`);
-                    done();
-                  });
-                }}
+                onClick={() => remove(editing.id)}
               >
                 {tr("Delete")}
               </Button>

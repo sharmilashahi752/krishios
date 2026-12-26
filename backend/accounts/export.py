@@ -23,6 +23,8 @@ TABLES = {
     "tasks": ("diary.Task", "farm__organization"),
     "daily log": ("diary.Activity", "farm__organization"),
     "expenses": ("diary.Expense", "farm__organization"),
+    "daily workers": ("diary.Labourer", "farm__organization"),
+    "work days": ("diary.WorkDay", "labourer__farm__organization"),
     "inventory": ("diary.InventoryItem", "farm__organization"),
     "stock movements": ("diary.StockMovement", "item__farm__organization"),
     "harvests": ("diary.Harvest", "cycle__farm__organization"),

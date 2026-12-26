@@ -1,8 +1,10 @@
 import secrets
 
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework import serializers, status
 from rest_framework.decorators import action, api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
@@ -14,12 +16,14 @@ from config.throttles import PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
 
-from . import safety
-from .models import Activity, CropCycle, Expense, Harvest, InventoryItem, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task
+from . import safety, wages
+from .models import (
+    Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task, WorkDay,
+)
 from .serializers import (
     ActivitySerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
-    LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
-    check_sold, stock_after,
+    LabourerSerializer, LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
+    WorkDaySerializer, WorkSerializer, check_sold, stock_after,
 )
 
 ALL = EDITORS | {WORKER}
@@ -196,6 +200,61 @@ class OtherIncomeViewSet(RecordedByMixin, OrgScopedViewSet):
     serializer_class = OtherIncomeSerializer
     filterset_fields = ["farm", "kind"]
     read_roles = EDITORS
+
+
+class LabourerViewSet(OrgScopedViewSet):
+    queryset = Labourer.objects.prefetch_related("work_days__expense")
+    serializer_class = LabourerSerializer
+    filterset_fields = ["farm"]
+    read_roles = EDITORS
+
+    def perform_destroy(self, instance):
+        if instance.work_days.exists():
+            raise ValidationError("This person has recorded work. Switch them off instead, so that the costs stay.")
+        super().perform_destroy(instance)
+
+    @action(detail=True, methods=["post"])
+    def pay(self, request, pk=None):
+        person = self.get_object()
+        org = self.org_id_of(person)
+        require_role(request.user, org, EDITORS)
+        amount = serializers.DecimalField(max_digits=10, decimal_places=2).run_validation(request.data.get("amount_npr"))
+        with transaction.atomic():
+            wages.pay(person, amount)
+            audit(request.user, org, "update", person, f"Paid Rs {amount:,.2f} to {person.name}")
+        return Response(self.get_serializer(self.get_queryset().get(pk=person.pk)).data)
+
+
+class WorkDayViewSet(OrgScopedViewSet):
+    """Made with farms/<id>/work/, for several people at once."""
+
+    queryset = WorkDay.objects.select_related("labourer__farm", "expense__cycle__crop")
+    serializer_class = WorkDaySerializer
+    filterset_fields = ["labourer", "labourer__farm"]
+    org_lookup = "labourer__farm__organization_id"
+    read_roles = EDITORS
+    http_method_names = ["get", "delete", "head", "options"]
+
+    def perform_destroy(self, instance):
+        if instance.expense.paid_npr:
+            raise ValidationError("Part of this day is already paid, so it cannot be deleted.")
+        expense = instance.expense
+        super().perform_destroy(instance)
+        expense.delete()
+
+
+@api_view(["POST"])
+def record_work(request, farm_id):
+    farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
+    require_role(request.user, farm.organization_id, EDITORS)
+    s = WorkSerializer(data=request.data, context={"farm": farm})
+    s.is_valid(raise_exception=True)
+    v = s.validated_data
+    with transaction.atomic():
+        days = wages.record(farm, request.user, v["date"], v.get("cycle"), v["rows"], v["paid"])
+        for d in days:
+            audit(request.user, farm.organization_id, "create", d, str(d))
+    return Response(WorkDaySerializer(days, many=True).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET"])
