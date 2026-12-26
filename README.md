@@ -122,6 +122,13 @@ kept, and one reading uses one AI question. On 30 made-up bills (`ml/make_test_b
 Nepali and handwriting-like fonts, some tilted, dark or blurred) every number was right on 29, and the one with a wrong
 number was flagged because its lines did not add up. Real handwriting is harder and has not been measured.
 
+**Photo of a notebook page (khata).** Gemini copies the lines (`backend/diary/notebook.py`); the code completes a date without a
+year from the page, gives a line without a date the one above it, and leaves out money received and lines that are already saved
+until the person ticks them. On 20 made-up pages (`ml/make_test_notebooks.cjs`, drawn by a computer in handwriting-like fonts and
+Nepali print, half of them tilted, dark or blurred) all 112 amounts were right and 105 of 112 dates; the wrong dates were on two tilted pages
+where a line had no date, and one of those came without a warning. The date rules were improved on these same pages, and real
+handwriting is harder and has not been measured.
+
 **Farm statement and all farms together.** `/statement` prints income, costs, interest and loans between two dates, by
 default the Nepali fiscal year, for a bank or cooperative (`backend/diary/statement.py`). A business with two or more farms
 sees them side by side under My farms.
@@ -416,7 +423,7 @@ is guided, tries a plan, pays and is approved; an owner downloads the records an
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `auth/password/`, `auth/reset-password/`, `auth/two-step/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
-- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
+- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `read-notebook/`, `import/<expenses, harvests or sales>/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`
@@ -424,7 +431,7 @@ All under `/api/`, JWT auth (`POST /api/auth/token/`).
 - `knowledge/` (+ `chunks/`, `reindex/`), `conversations/` (+ `ask/`, `actions/<msg>/<id>/`), `copilot/status/`, `copilot/search/`
 - `plans/rotation/` (several seasons together), `farms/<id>/own-figures/`, `farms/<id>/advisor/`, `farms/<id>/brief/`, `notifications/` (+ `read/`)
 - `billing/tiers/` (public), `billing/<business>/` (+ `payments/`), `organizations/<id>/export/`, `health/`
-- `admin/stats/`, `admin/reset-code/`, `admin/billing/` (+ `payments/`, `tiers/`, `settings/`, `organizations/`) (platform admins)
+- `admin/stats/`, `admin/reset-code/`, `admin/growth/`, `admin/billing/` (+ `payments/`, `tiers/`, `settings/`, `organizations/`) (platform admins)
 
 ## Project layout
 

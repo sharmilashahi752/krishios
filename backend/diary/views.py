@@ -18,7 +18,7 @@ from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet, once
 
-from . import bill, forecast, orders, safety, wages
+from . import bill, forecast, notebook, orders, safety, wages
 from .models import (
     Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, Order, OtherIncome, Sale, StockMovement, Task,
     WorkDay,
@@ -302,6 +302,15 @@ def read_bill(request, farm_id):
     """Reads a photo of a bill. Saves nothing: the person checks the lines first, then save_bill."""
     farm = _editors_farm(request, farm_id)
     return Response(photo_reader.from_request(request, farm.organization_id, lambda photo: bill.known(farm, bill.read(photo))))
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+@throttle_classes([AIThrottle])
+def read_notebook(request, farm_id):
+    """Reads a photo of a notebook page. Saves nothing: the checked lines come back through import_records."""
+    farm = _editors_farm(request, farm_id)
+    return Response(photo_reader.from_request(request, farm.organization_id, lambda photo: notebook.known(farm, notebook.read(photo))))
 
 
 @api_view(["POST"])

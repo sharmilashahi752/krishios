@@ -11,7 +11,7 @@ from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, fa
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
     LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
-    LabourerViewSet, OrderViewSet, WorkDayViewSet, harvest_forecast, import_records, order_stock, public_harvest, read_bill, record_work, save_bill, waiting_days,
+    LabourerViewSet, OrderViewSet, WorkDayViewSet, harvest_forecast, import_records, order_stock, public_harvest, read_bill, read_notebook, record_work, save_bill, waiting_days,
 )
 from farms.views import FarmViewSet, FieldViewSet, SoilTestViewSet, land_units, read_soil_report
 from planner.views import PlanViewSet
@@ -74,6 +74,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/work/", record_work),
     path("api/farms/<int:farm_id>/order-stock/", order_stock),
     path("api/farms/<int:farm_id>/read-bill/", read_bill),
+    path("api/farms/<int:farm_id>/read-notebook/", read_notebook),
     path("api/farms/<int:farm_id>/read-soil-report/", read_soil_report),
     path("api/farms/<int:farm_id>/save-bill/", save_bill),
     path("api/farms/<int:farm_id>/import/<str:kind>/", import_records),
@@ -93,6 +94,7 @@ urlpatterns = [
     path("api/billing/<int:org_id>/payments/", billing.send_payment),
     path("api/billing/<int:org_id>/payments/<int:payment_id>/", billing.cancel_payment),
     path("api/admin/billing/", billing.admin_billing),
+    path("api/admin/growth/", billing.admin_growth),
     path("api/admin/billing/settings/", billing.admin_settings),
     path("api/admin/billing/tiers/<int:tier_id>/", billing.admin_tier),
     path("api/admin/billing/payments/<int:payment_id>/", billing.admin_review_payment),

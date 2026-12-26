@@ -1,0 +1,1202 @@
+{
+ "page_00_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_00_2.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_01_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   }
+  ],
+  "total": 8940.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_01_1.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   }
+  ],
+  "total": 8940.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_02_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "युरिया २ बोरा",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "डीएपी १ बोरा",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "ज्यामी ३ जना गोलभेंडा",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "गोलभेंडाको बीउ",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "पम्पको डिजेल",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   }
+  ],
+  "total": 8940.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_02_2.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-11-19",
+    "what": "युरिया २ बोरा",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-19",
+    "what": "डीएपी १ बोरा",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-11-21",
+    "what": "ज्यामी ३ जना गोलभेंडा",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-11-25",
+    "what": "गोलभेंडाको बीउ",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-11-28",
+    "what": "पम्पको डिजेल",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   }
+  ],
+  "total": 8940.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_03_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-10-19",
+    "what": "Cabbage sold 40 kg",
+    "amount": 1600.0,
+    "crop": "cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "Mancozeb medicine",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Tractor hire",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Cauliflower sold 25 kg",
+    "amount": 1375.0,
+    "crop": "cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_03_1.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": null,
+    "what": "Cabbage sold 40 kg",
+    "amount": 1600.0,
+    "crop": "cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-19",
+    "what": "Mancozeb medicine",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "Tractor hire",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Cauliflower sold 25 kg",
+    "amount": 1375.0,
+    "crop": "cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "page_04_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-10-19",
+    "what": "बन्दा बेचेको ४० केजी",
+    "amount": 1600.0,
+    "crop": "cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "म्यान्कोजेब औषधि",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "ट्याक्टर भाडा",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "काउली बेचेको २५ केजी",
+    "amount": 1375.0,
+    "crop": "cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_04_2.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-10-19",
+    "what": "बन्दा बेचेको ४० केजी",
+    "amount": 1600.0,
+    "crop": "cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "म्यान्कोजेब औषधि",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "ट्याक्टर भाडा",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "काउली बेचेको २५ केजी",
+    "amount": 1375.0,
+    "crop": "cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_05_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-10-19",
+    "what": "Cabbage sold 40 kg",
+    "amount": 1600.0,
+    "crop": "cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "Mancozeb medicine",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Tractor hire",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Cauliflower sold 25 kg",
+    "amount": 1375.0,
+    "crop": "cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_05_1.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-10-19",
+    "what": "Cabbage sold 40 kg",
+    "amount": 1600.0,
+    "crop": "Cabbage",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-10-21",
+    "what": "Mancozeb medicine",
+    "amount": 920.0,
+    "crop": "",
+    "direction": "out",
+    "category": "pesticide",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Tractor hire",
+    "amount": 3500.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-23",
+    "what": "Cauliflower sold 25 kg",
+    "amount": 1375.0,
+    "crop": "Cauliflower",
+    "direction": "in",
+    "category": "other",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_06_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-09-27",
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-09-29",
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-10-06",
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-10-07",
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-10-14",
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-16",
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 23010.0,
+  "dates_were_bs": true,
+  "warnings": []
+ },
+ "page_06_2.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-09-27",
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-09-29",
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-10-06",
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-10-07",
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-10-14",
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-16",
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 23010.0,
+  "dates_were_bs": true,
+  "warnings": []
+ },
+ "page_07_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-09-27",
+    "what": "आलुको बीउ ५० केजी",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-09-29",
+    "what": "कम्पोस्ट १ ट्रीली",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-10-06",
+    "what": "आलु रोप्ने ज्यामी",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-10-07",
+    "what": "थोपा सिँचाइ पाइप",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-10-14",
+    "what": "डोरी र बोरा",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-16",
+    "what": "बजार ढुवानी",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 23010.0,
+  "dates_were_bs": true,
+  "warnings": []
+ },
+ "page_07_1.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-09-27",
+    "what": "आलुको बीउ ५० केजी",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-09-29",
+    "what": "कम्पोस्ट १ ट्रली",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-09-29",
+    "what": "आलु रोप्ने ज्यामी",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-10-06",
+    "what": "थोपा सिँचाइ पाइप",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-10-07",
+    "what": "डोरी र बोरा",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-10-14",
+    "what": "बजार ढुवानी",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 23010.0,
+  "dates_were_bs": true,
+  "warnings": []
+ },
+ "page_08_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": null,
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": false,
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "page_08_2.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": null,
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": null,
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 0.0,
+  "dates_were_bs": false,
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "page_09_0.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-08-17",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-17",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-08-23",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-08-25",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-08-27",
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-08-29",
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-31",
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-09-02",
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-09-04",
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "other",
+    "hard": false
+   },
+   {
+    "date": "2026-09-06",
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 31950.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ },
+ "page_09_1.jpg": {
+  "is_notebook": true,
+  "lines": [
+   {
+    "date": "2026-08-17",
+    "what": "Urea 2 bags",
+    "amount": 1900.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-17",
+    "what": "DAP 1 bag",
+    "amount": 2650.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-21",
+    "what": "Labour 3 people tomato",
+    "amount": 2400.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-08-23",
+    "what": "Tomato seed",
+    "amount": 840.0,
+    "crop": "tomato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-08-25",
+    "what": "Diesel for pump",
+    "amount": 1150.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-08-27",
+    "what": "Potato seed 50 kg",
+    "amount": 3750.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "seed",
+    "hard": false
+   },
+   {
+    "date": "2026-08-29",
+    "what": "Compost 1 trolley",
+    "amount": 4200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "fertilizer",
+    "hard": false
+   },
+   {
+    "date": "2026-08-31",
+    "what": "Labour potato planting",
+    "amount": 5600.0,
+    "crop": "potato",
+    "direction": "out",
+    "category": "labour",
+    "hard": false
+   },
+   {
+    "date": "2026-09-02",
+    "what": "Drip pipe",
+    "amount": 7800.0,
+    "crop": "",
+    "direction": "out",
+    "category": "irrigation",
+    "hard": false
+   },
+   {
+    "date": "2026-09-04",
+    "what": "Rope and sacks",
+    "amount": 460.0,
+    "crop": "",
+    "direction": "out",
+    "category": "equipment",
+    "hard": false
+   },
+   {
+    "date": "2026-09-06",
+    "what": "Transport to market",
+    "amount": 1200.0,
+    "crop": "",
+    "direction": "out",
+    "category": "transport",
+    "hard": false
+   }
+  ],
+  "total": 31950.0,
+  "dates_were_bs": true,
+  "warnings": [
+   "date_from_above"
+  ]
+ }
+}

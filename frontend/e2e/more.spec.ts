@@ -396,3 +396,31 @@ test("harvests and then sales are brought in from Excel", async ({ page }) => {
   await expect(box).toHaveCount(0);
   await expect(page.getByText(buyer)).toHaveCount(1);
 });
+
+test("a photo of a notebook page fills in expenses, and money received is left out", async ({ page }) => {
+  const base = { category: "other", crop: "", direction: "out", hard: false, saved_before: false };
+  const lines = [
+    { ...base, date: "2026-11-19", what: "Urea 2 bags", amount: 1900, category: "fertilizer", crop: "Potato" },
+    { ...base, date: "2026-11-19", what: "Cabbage sold", amount: 1600, direction: "in" },
+    { ...base, date: null, what: "Rope", amount: 460, hard: true },
+  ];
+  await page.route("**/read-notebook/", (r) => r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { is_notebook: true, lines, total: 2360, dates_were_bs: true, warnings: ["no_date"] } }));
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/expenses"));
+  await page.getByRole("button", { name: "Photo of a notebook" }).click();
+  const box = page.getByRole("dialog");
+  await expect(box.getByText(/goes to Google Gemini/)).toBeVisible();
+  await page.getByLabel("Photo of a notebook").setInputFiles("public/icon-512.png");
+  await expect(box.getByText(/looks like money you received/)).toBeVisible();
+  await expect(box.getByLabel("Save line 2")).not.toBeChecked();
+  await expect(box.getByLabel("Crop, line 1")).not.toHaveValue(""); // the potato of this farm
+  const save = box.getByRole("button", { name: "Save 2 expenses" });
+  await expect(save).toBeDisabled(); // the rope has no date
+  await box.getByRole("group", { name: "Date, line 3" }).locator("input").first().fill("2026-11-20");
+  const item = `Rope ${Date.now()}`;
+  await box.getByLabel("Item, line 3").fill(item);
+  await save.click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole("row", { name: item })).toContainText("460");
+});

@@ -98,6 +98,12 @@ function iso(y: number, m: number, d: number) {
 const NAMES: Record<string, string> = { ...neServer, ...ne };
 const same = (typed: string, name: string) => typed.toLowerCase() === name.toLowerCase() || typed === NAMES[name];
 
+/** The newest cycle of this crop that had started by the date; for a cost also the only cycle, because seed is bought before planting. */
+export function cycleOn(crops: Crop[], crop: string, date: string, cost: boolean) {
+  const cycles = crops.filter((c) => same(crop, c.crop_name)).sort((a, b) => b.start_date.localeCompare(a.start_date));
+  return cycles.find((x) => x.start_date <= date) ?? (cost && cycles.length === 1 ? cycles[0] : undefined);
+}
+
 /** Null when the file lacks a column that this kind of record needs. */
 export function readRecords(kind: Kind, text: string, crops: Crop[], today: string): { rows: Row[]; notes: Note[] } | null {
   const table = cells(text);
@@ -149,8 +155,7 @@ export function readRecords(kind: Kind, text: string, crops: Crop[], today: stri
 
     const crop = text("crop");
     if (crop && !same(crop, "Whole farm")) {
-      const cycles = crops.filter((c) => same(crop, c.crop_name)).sort((a, b) => b.start_date.localeCompare(a.start_date));
-      const c = cycles.find((x) => x.start_date <= date) ?? (kind === "expenses" && cycles.length === 1 ? cycles[0] : undefined); // seed is bought before planting
+      const c = cycleOn(crops, crop, date, kind === "expenses");
       if (c) row.cycle = c.id;
       else if (kind === "expenses") notes.add("new_crop");
       else return { ...row, problem: "no_cycle" };

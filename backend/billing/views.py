@@ -1,6 +1,7 @@
 import datetime as dt
 
 from django.db import transaction
+from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -8,16 +9,17 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from accounts.models import Organization
+from accounts.models import AuditLog, Organization
 from accounts.permissions import EDITORS, OWNER, WORKER, audit, org_ids_for, require_role
 from advisor.notify import notify
 
 from . import services
-from .models import Payment, PlanTier, PlatformSettings, Subscription
+from .models import Payment, PlanTier, PlatformSettings, Subscription, Usage
 from .serializers import PaymentSerializer, PlanTierSerializer, PlatformSettingsSerializer
 
 
 SHOWN = 100  # businesses on the admin page at once
+QUIET_DAYS = 14
 
 
 def _org(request, org_id, roles):
@@ -128,6 +130,38 @@ def admin_billing(request):
         "tiers": PlanTierSerializer(PlanTier.objects.all(), many=True).data,
         "settings": PlatformSettingsSerializer(PlatformSettings.get()).data,
     })
+
+
+@api_view(["GET"])
+def admin_growth(request):
+    """How KrishiOS itself is doing: who joins, who pays, who went quiet. No farm records."""
+    _staff(request)
+    today = timezone.localdate()
+    months = [today.replace(day=1)]
+    while len(months) < 12:
+        months.append((months[-1] - dt.timedelta(days=1)).replace(day=1))
+    rows = {m: {"month": m, "joined": 0, "of_them_paid": 0, "received_npr": 0} for m in months}
+    paid = set(Payment.objects.filter(status=Payment.Status.APPROVED, organization__isnull=False).values_list("organization_id", flat=True))
+    tried = bought = 0
+    for org_id, created in Organization.objects.values_list("id", "created_at"):
+        joined = timezone.localdate(created)
+        if row := rows.get(joined.replace(day=1)):
+            row["joined"] += 1
+            row["of_them_paid"] += org_id in paid
+        if joined <= today - dt.timedelta(days=services.TRIAL_DAYS):  # the free trial is over
+            tried += 1
+            bought += org_id in paid
+    for when, amount in Payment.objects.filter(status=Payment.Status.APPROVED, reviewed_at__isnull=False).values_list("reviewed_at", "amount_npr"):
+        if row := rows.get(timezone.localdate(when).replace(day=1)):
+            row["received_npr"] += amount
+    active = set(AuditLog.objects.filter(user__is_staff=False, created_at__gte=timezone.now() - dt.timedelta(days=QUIET_DAYS)).values_list("organization_id", flat=True))
+    paying = Subscription.objects.filter(source=Subscription.Source.PAID, ends_on__gte=today).select_related("organization")
+    quiet = sorted((s for s in paying if s.organization_id not in active), key=lambda s: s.ends_on)
+    used = dict(Usage.objects.filter(month=months[0]).order_by().values_list("kind").annotate(n=Sum("count")))
+    return Response({
+        "months": list(rows.values()), "trials_over": tried, "trials_paid": bought, "quiet_days": QUIET_DAYS,
+        "active": len(active), "quiet": [{"id": s.organization_id, "name": s.organization.name, "ends_on": s.ends_on} for s in quiet[:20]],
+        "ai_questions": used.get("ai_questions", 0), "leaf_photos": used.get("leaf_photos", 0)})
 
 
 @api_view(["POST"])

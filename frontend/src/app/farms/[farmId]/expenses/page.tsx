@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { BillPhoto } from "@/components/BillPhoto";
 import { ImportRecords } from "@/components/ImportRecords";
+import { NotebookPhoto } from "@/components/NotebookPhoto";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
 import { Button, PageHeader } from "@/components/ui";
@@ -40,6 +41,7 @@ export default function ExpensesPage() {
           canEdit && (
             <>
               <BillPhoto farm={farm.id} cycles={options} onSaved={() => setSaved(saved + 1)} />
+              {ready && <NotebookPhoto farm={farm.id} cycles={cycles} options={options} onSaved={() => setSaved(saved + 1)} />}
               {ready && <ImportRecords kind="expenses" farm={farm.id} cycles={cycles} onSaved={() => setSaved(saved + 1)} />}
             </>
           )

@@ -319,3 +319,29 @@ def test_admin_finds_businesses_by_name_and_by_when_the_plan_ends(crops, admin, 
     monkeypatch.setattr(views, "SHOWN", 2)
     d = admin.get("/api/admin/billing/").data
     assert len(d["businesses"]) == 2 and d["found"] == 6  # the page says that there are more
+
+
+def test_growth_counts_who_joined_paid_and_went_quiet(admin, farm_setup):  # noqa: F811
+    from accounts.models import AuditLog
+    now, today = timezone.now(), timezone.localdate()
+    tier = PlanTier.objects.get(code="grower")
+
+    def business(name, days_ago, pays):
+        o = Organization.objects.create(name=name)
+        Organization.objects.filter(id=o.id).update(created_at=now - dt.timedelta(days=days_ago))
+        if pays:
+            Payment.objects.create(organization=o, organization_name=name, tier=tier, period="month", amount_npr=499, method="cash", reference="x", status="approved", reviewed_at=now)
+            Subscription.objects.update_or_create(organization=o, defaults={"tier": tier, "source": "paid", "ends_on": today + dt.timedelta(days=5)})
+        return o
+    before = admin.get("/api/admin/growth/").data
+    busy, quiet = business("Busy", 45, True), business("Quiet", 45, True)
+    business("Left", 45, False), business("New", 0, False), business("Old", 800, False)
+    AuditLog.objects.create(organization=busy, user=get_user_model().objects.filter(is_staff=False).first(), action="create", model="Expense", object_id="1")
+    AuditLog.objects.create(organization=quiet, user=get_user_model().objects.get(username="boss"), action="approve", model="Payment", object_id="1")
+    d = admin.get("/api/admin/growth/").data
+    assert len(d["months"]) == 12 and len({m["month"] for m in d["months"]}) == 12 and d["months"][0]["month"] == today.replace(day=1)
+    assert (d["trials_over"] - before["trials_over"], d["trials_paid"] - before["trials_paid"]) == (4, 2)
+    assert d["months"][0]["received_npr"] - before["months"][0]["received_npr"] == 998
+    assert sum(m["joined"] for m in d["months"]) - sum(m["joined"] for m in before["months"]) == 4  # "Old" joined earlier
+    assert [q["name"] for q in d["quiet"]] == ["Quiet"]
+    assert farm_setup["owner"].get("/api/admin/growth/").status_code == 403

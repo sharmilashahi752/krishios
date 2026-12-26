@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { AdminBilling } from "@/components/AdminBilling";
+import { AdminGrowth } from "@/components/AdminGrowth";
 import { AdminProblems } from "@/components/AdminProblems";
 import { AppShell } from "@/components/AppShell";
 import { KnowledgeManager } from "@/components/KnowledgeManager";
@@ -107,6 +108,7 @@ export default function AdminPanel() {
 
             <AdminProblems />
             <AdminBilling />
+            <AdminGrowth />
             <ResetPasswordCard />
 
             <div>
