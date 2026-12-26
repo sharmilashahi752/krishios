@@ -225,7 +225,7 @@ You need **Python 3.11+** and **Node.js 20+**.
 cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -c constraints.txt   # the versions it was tested with
 python manage.py migrate
 python manage.py seed_demo        # demo farm, two seasons of records, disease library, knowledge base
 python manage.py runserver        # http://localhost:8000
