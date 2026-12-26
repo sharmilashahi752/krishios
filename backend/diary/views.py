@@ -16,7 +16,7 @@ from advisor.notify import tell_assigned
 from copilot import photo_reader
 from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
-from farms.scoping import OrgScopedViewSet
+from farms.scoping import OrgScopedViewSet, once
 
 from . import bill, forecast, orders, safety, wages
 from .models import (
@@ -220,6 +220,7 @@ class OrderViewSet(RecordedByMixin, OrgScopedViewSet):
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["post"])
+    @once
     @transaction.atomic
     def deliver(self, request, pk=None):
         """{cycle, date, quantity_kg, price_npr_per_kg, paid_npr}: a sale to this buyer, checked like any other sale."""
@@ -255,6 +256,7 @@ class LabourerViewSet(OrgScopedViewSet):
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["post"])
+    @once
     def pay(self, request, pk=None):
         person = self.get_object()
         org = self.org_id_of(person)
@@ -300,6 +302,7 @@ def read_bill(request, farm_id):
 
 
 @api_view(["POST"])
+@once
 def save_bill(request, farm_id):
     farm = _editors_farm(request, farm_id)
     s = BillSerializer(data=request.data, context={"farm": farm})
@@ -313,6 +316,7 @@ def save_bill(request, farm_id):
 
 
 @api_view(["POST"])
+@once
 def record_work(request, farm_id):
     farm = _editors_farm(request, farm_id)
     s = WorkSerializer(data=request.data, context={"farm": farm})

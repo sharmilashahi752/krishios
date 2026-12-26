@@ -1,7 +1,10 @@
 """Base viewset for records that belong to a farm (and so to an organization)."""
+import functools
+
 from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
+from rest_framework.request import Request
 from rest_framework.response import Response
 
 from accounts.models import Membership, SentOnce
@@ -15,6 +18,39 @@ def _farm_id(parent):
 
 class AlreadySent(Exception):
     pass
+
+
+def _key(request):
+    key = request.headers.get("Idempotency-Key", "")
+    if len(key) > 64:
+        raise ValidationError("The Idempotency-Key is too long.")
+    return key
+
+
+def _mark(user, key):
+    """Use up the record's number, inside the transaction that saves the record."""
+    if key and not SentOnce.objects.get_or_create(user=user, key=key)[1]:
+        raise AlreadySent
+
+
+def once(view):
+    """For a view that saves records but is not a plain create: the same number is saved once. Put it under
+    @api_view or @action."""
+
+    @functools.wraps(view)
+    def run(*args, **kwargs):
+        request = next(a for a in args if isinstance(a, Request))
+        key = _key(request)
+        if not key:
+            return view(*args, **kwargs)
+        try:
+            with transaction.atomic():  # a refused record gives its number back
+                _mark(request.user, key)
+                return view(*args, **kwargs)
+        except AlreadySent:
+            return Response({"detail": "Already saved."})
+
+    return run
 
 
 class OrgScopedViewSet(viewsets.ModelViewSet):
@@ -60,9 +96,7 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
 
     # --- writes --------------------------------------------------------
     def create(self, request, *args, **kwargs):
-        key = request.headers.get("Idempotency-Key", "")
-        if len(key) > 64:
-            raise ValidationError("The Idempotency-Key is too long.")
+        key = _key(request)
         if not key:
             return super().create(request, *args, **kwargs)
         if SentOnce.objects.filter(user=request.user, key=key).exists():
@@ -78,10 +112,7 @@ class OrgScopedViewSet(viewsets.ModelViewSet):
             return Response({"detail": "Already saved."})
 
     def mark_sent(self):
-        """Use up the record's number, inside the transaction that saves the record."""
-        key = self.request.headers.get("Idempotency-Key", "")
-        if key and not SentOnce.objects.get_or_create(user=self.request.user, key=key)[1]:
-            raise AlreadySent
+        _mark(self.request.user, _key(self.request))
 
     @transaction.atomic
     def perform_create(self, serializer):

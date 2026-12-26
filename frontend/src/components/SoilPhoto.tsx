@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { ErrorNote } from "@/components/Billing";
 import { RecordForm, type FieldSpec } from "@/components/RecordForm";
 import { Alert, Button, Modal, Segmented } from "@/components/ui";
-import { post, upload } from "@/lib/api";
+import { postOnce, upload } from "@/lib/api";
 import { tr, type Key } from "@/lib/i18n";
 
 interface Sample {
@@ -108,7 +108,7 @@ export function SoilPhoto({ farm, fields, field, onSaved }: { farm: number; fiel
                 key={`${photo}${n}`}
                 fields={fields}
                 initial={{ field, dose_per: "ha", lab: found.lab, date: found.date ?? "", ...sample.values }}
-                onSubmit={(v) => post("/soil-tests/", v)}
+                onSubmit={(v) => postOnce("/soil-tests/", v)}
                 onDone={() => (close(), onSaved())}
               />
             </>

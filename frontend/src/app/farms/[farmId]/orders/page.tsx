@@ -5,7 +5,7 @@ import { useState } from "react";
 import { RecordForm } from "@/components/RecordForm";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Alert, Badge, Button, Card, Modal, PageHeader, Table, Td } from "@/components/ui";
-import { post } from "@/lib/api";
+import { postOnce } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { day, kg, npr, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -130,7 +130,7 @@ export default function OrdersPage() {
               { name: "paid_npr", label: tr("Received so far (Rs)"), type: "number", hint: tr("Only if the buyer will pay later (udharo). Leave empty if paid in full.") },
             ]}
             initial={{ cycle: (from.find((c) => c.status !== "closed") ?? from[0]).id, date: today(), quantity_kg: Math.round(delivering.left_kg * 100) / 100, price_npr_per_kg: delivering.price_npr_per_kg ?? "" }}
-            onSubmit={(x) => post(`/orders/${delivering.id}/deliver/`, x)}
+            onSubmit={(x) => postOnce(`/orders/${delivering.id}/deliver/`, x)}
             onDone={() => (setDelivering(null), bump())}
           />
         )}

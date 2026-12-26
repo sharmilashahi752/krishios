@@ -224,3 +224,30 @@ test("the harvest page says how much may still come, also to a worker", async ({
   await box.getByRole("button", { name: "Save" }).click();
   await expect(rows.nth(1).getByRole("cell").nth(1)).not.toHaveText(before); // counted at once
 });
+
+test("an expense whose answer got lost is saved once when Save is pressed again", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/expenses"));
+  let sent = 0;
+  await page.route("**/api/expenses/", async (r) => {
+    if (r.request().method() !== "POST") return r.continue();
+    if (sent++) return r.continue();
+    // Saved by the server, but the answer never reaches the page. Made outside the browser, so with the test server's own port.
+    const saved = await r.fetch({ url: r.request().url().replace("localhost:8000", `127.0.0.1:${process.env.E2E_API_PORT ?? "8000"}`) });
+    expect(saved.status()).toBe(201);
+    return r.abort();
+  });
+  const what = `Lost answer ${Date.now()}`;
+  await page.getByRole("button", { name: "Add expense" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByLabel("Category").selectOption("other");
+  await box.getByLabel("Description").fill(what);
+  await box.getByLabel(/^Amount/).fill("321");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box.getByText(/could not reach the server/)).toBeVisible();
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+  expect(sent).toBe(2);
+  await expect(page.getByRole("row", { name: new RegExp(what) })).toHaveCount(1);
+});

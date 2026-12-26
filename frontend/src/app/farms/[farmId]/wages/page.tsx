@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DateInput } from "@/components/DateInput";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Alert, Badge, Button, Card, cx, Input, Label, Modal, PageHeader, Select, Stat } from "@/components/ui";
-import { post } from "@/lib/api";
+import { postOnce } from "@/lib/api";
 import { useFarm } from "@/lib/farm";
 import { day, npr, num, today } from "@/lib/format";
 import { useFetch } from "@/lib/hooks";
@@ -55,7 +55,7 @@ function RecordDay({ people, onSaved }: { people: Labourer[]; onSaved: () => voi
     setBusy(true);
     setError(null);
     try {
-      await post(`/farms/${farm.id}/work/`, { date, cycle: cycle ? Number(cycle) : null, paid, rows });
+      await postOnce(`/farms/${farm.id}/work/`, { date, cycle: cycle ? Number(cycle) : null, paid, rows });
       setDays({});
       setSaved(true);
       onSaved();
@@ -137,7 +137,7 @@ function Pay({ person, onDone, onClose }: { person: Labourer; onDone: () => void
           setBusy(true);
           setError(null);
           try {
-            await post(`/labourers/${person.id}/pay/`, { amount_npr: amount });
+            await postOnce(`/labourers/${person.id}/pay/`, { amount_npr: amount });
             onDone();
           } catch (err) {
             setError((err as Error).message);

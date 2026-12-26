@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { ErrorNote } from "@/components/Billing";
 import { DateInput } from "@/components/DateInput";
 import { Alert, Button, Input, Label, Modal, Select } from "@/components/ui";
-import { post, upload } from "@/lib/api";
+import { postOnce, upload } from "@/lib/api";
 import { CATEGORIES } from "@/lib/expenses";
 import { npr } from "@/lib/format";
 import { tr, type Key } from "@/lib/i18n";
@@ -85,7 +85,7 @@ export function BillPhoto({ farm, cycles, onSaved }: { farm: number; cycles: { v
     setBusy(true);
     setError(null);
     try {
-      await post(`/farms/${farm}/save-bill/`, { date, supplier: shop, cycle: cycle ? Number(cycle) : null, paid_npr: paid === "" ? null : paid, rows: lines });
+      await postOnce(`/farms/${farm}/save-bill/`, { date, supplier: shop, cycle: cycle ? Number(cycle) : null, paid_npr: paid === "" ? null : paid, rows: lines });
       close();
       onSaved();
     } catch (e) {

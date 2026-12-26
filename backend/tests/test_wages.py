@@ -86,3 +86,27 @@ def test_a_worker_login_sees_no_wages(two):  # noqa: F811
                               organization=Farm.objects.get(id=mine["farms"]).organization)
     assert w.get("/api/labourers/").data == [] and w.get("/api/work-days/").data == []
     assert w.post(f"/api/farms/{mine['farms']}/work/", {"date": DAY, "rows": []}, format="json").status_code == 403
+
+
+def test_the_same_number_pays_and_saves_once(two):  # noqa: F811
+    """The answer got lost and the person pressed Save again."""
+    a, mine, _, _ = two
+    r, farm = ram(a, mine), mine["farms"]
+    day = {"date": DAY, "rows": [{"labourer": r, "days": 1}]}
+    bill = {"date": DAY, "supplier": "Agrovet", "rows": [{"description": "Urea", "category": "fertilizer", "amount_npr": "500"}]}
+    n = Expense.objects.count()
+
+    def twice(url, body, key):
+        first, again = (a.post(url, body, format="json", HTTP_IDEMPOTENCY_KEY=key) for _ in range(2))
+        assert first.status_code in (200, 201) and again.data == {"detail": "Already saved."}
+
+    twice(f"/api/farms/{farm}/work/", day, "w1")
+    twice(f"/api/farms/{farm}/save-bill/", bill, "b1")
+    assert Expense.objects.count() == n + 2
+    pay = f"/api/labourers/{r}/pay/"
+    # A refused payment does not use up its number.
+    assert a.post(pay, {"amount_npr": "900"}, format="json", HTTP_IDEMPOTENCY_KEY="p1").status_code == 400
+    twice(pay, {"amount_npr": "300"}, "p1")
+    assert owed(a, r) == 500
+    assert a.post(pay, {"amount_npr": "300"}, format="json", HTTP_IDEMPOTENCY_KEY="p2").status_code == 200 and owed(a, r) == 200  # a real second payment
+    assert a.post(pay, {"amount_npr": "1"}, format="json", HTTP_IDEMPOTENCY_KEY="x" * 65).status_code == 400

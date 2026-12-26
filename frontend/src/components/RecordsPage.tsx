@@ -2,7 +2,7 @@
 // List + add/edit/delete for one kind of farm record.
 import { useEffect, useState, type ReactNode } from "react";
 
-import { del, orAlert, patch, post } from "@/lib/api";
+import { del, orAlert, patch, postOnce } from "@/lib/api";
 import { useFetch } from "@/lib/hooks";
 import { tr } from "@/lib/i18n";
 import { changesTo, onSent, saveOrWait, useWaiting } from "@/lib/offline";
@@ -128,7 +128,7 @@ export function RecordsSection<T extends { id: number }>({
             <RecordForm
               fields={fields}
               initial={editing === "new" ? newValues() : (toForm ?? ((r) => r as unknown as Record<string, unknown>))(editing)}
-              onSubmit={(v) => (editing === "new" ? (waitLabel ? saveOrWait("POST", apiPath, fromForm(v), waitLabel(v)) : post(apiPath, fromForm(v))) : patch(`${apiPath}${editing.id}/`, fromForm(v)))}
+              onSubmit={(v) => (editing === "new" ? (waitLabel ? saveOrWait("POST", apiPath, fromForm(v), waitLabel(v)) : postOnce(apiPath, fromForm(v))) : patch(`${apiPath}${editing.id}/`, fromForm(v)))}
               onDone={done}
             />
             {editing !== "new" && (
