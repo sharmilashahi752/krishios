@@ -35,6 +35,14 @@ def test_a_date_as_it_is_written(text, ymd):
     assert notebook.written_date(text) == ymd
 
 
+def test_day_first_is_seen_from_the_whole_page():
+    def dates(*texts):
+        return [str(x["date"]) for x in notebook.tidy(page(*[{**line(), "date": t} for t in texts], year=2083))["lines"]]
+    assert dates("8/3", "8/25") == ["2026-11-19", "2026-12-11"]
+    assert dates("3/8", "25/8", "Mangsir 3") == ["2026-11-19", "2026-12-11", "2026-11-19"]
+    assert dates("25/8", "8/25", "8/3") == ["2026-12-11", "2026-12-11", "None"]
+
+
 def test_sums_and_directions():
     rows = [line(2083, 8, 3, 900), line(amount=300, direction="in"), line(amount=100)]
     for total, fits in ((1300, True), (1000, True), (300, True), (700, True), (1250, False), (0, True)):

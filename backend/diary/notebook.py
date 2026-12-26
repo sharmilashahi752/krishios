@@ -76,6 +76,11 @@ def tidy(r):
     """What the form shows, from what the model copied."""
     lines, last, year, bs, warnings = [], None, _year(r.get("page_year")), False, set()
     today = timezone.localdate()
+    # "25/8" shows that this page writes the day first, so its "8/3" is the 8th of the third month.
+    short = [(w[1], w[2]) for x in r.get("lines", []) if (w := written_date(x["date"])) and not w[0] and not re.search(r"[^\W\d_]", x["date"])]
+    day_first = any(a > 12 for a, _ in short)
+    if day_first and any(b > 12 for _, b in short):  # both ways on one page: the short dates are asked for
+        short, day_first = [], None
     for x in r.get("lines", [])[:MAX_LINES]:
         amount = _amount(x["amount"])
         if amount <= 0:
@@ -83,6 +88,8 @@ def tidy(r):
         date, own = last, written_date(x["date"])
         if own:
             y, m, d = _year(own[0]), *own[1:]
+            if not y and not re.search(r"[^\W\d_]", x["date"]):
+                m, d = (0, 0) if day_first is None and m <= 12 and d <= 12 else (d, m) if day_first or m > 12 else (m, d)
             date, was_bs = bill_date(y or year, m, d)
             if date and not (today.year - 10 <= date.year and date <= today):
                 date = None
