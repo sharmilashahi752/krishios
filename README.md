@@ -94,6 +94,11 @@ or `python manage.py two_step_off <username>` on the server, helps someone who l
 hectare is left empty and said to be so. Measured with the backup Gemini model on 25 photos drawn from 10 made-up reports: 24
 completely right, 206 of 207 numbers right, and the one misread digit came without a warning. Real reports were not measured.
 
+**Numbers in Copilot's answers.** Totals, profit, land units and plant counts are worked out in code and given to the model. Every
+number of 32 or more in its answer is then looked up in the records, the guides and the question (`backend/copilot/number_check.py`).
+If one is missing there, the model is asked once more; if it stays, the answer says which number to check. Smaller numbers, and a
+right number put beside the wrong name, are not caught.
+
 **Harvest forecast.** For each growing crop: what was picked, plus what the farm's own finished seasons gave after this day of
 the crop (`backend/diary/forecast.py`). Without a finished season it shows the plan and says so. The orders page and Copilot use
 the same figure. It is simple arithmetic, not a trained model, and its accuracy has not been measured on real farms.
