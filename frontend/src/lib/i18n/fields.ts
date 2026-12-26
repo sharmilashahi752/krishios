@@ -73,6 +73,8 @@ export const FIELD_NAMES: Record<string, [string, string]> = {
   unit_cost_npr: ["Cost per unit", "प्रति एकाइ लागत"],
   username: ["Username", "प्रयोगकर्ता नाम"],
   waiting_days: ["Waiting days", "पर्खने दिन"],
+  water_below_pct: ["Water below (%)", "यतिभन्दा कम भए पानी दिने (%)"],
+  wet_raw: ["Wet reading", "भिजेको नाप"],
   water_m3: ["Water available", "उपलब्ध पानी"],
   yield_kg_per_ha: ["Yield per hectare", "प्रति हेक्टर उत्पादन"],
 };

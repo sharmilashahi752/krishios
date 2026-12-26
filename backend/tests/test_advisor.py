@@ -197,9 +197,10 @@ def test_every_signal_is_explained_to_the_ai():
     import inspect
     import re
 
+    from farms import sensors
     from weather import services as weather
 
-    codes = set(re.findall(r'_signal\("(\w+)"', inspect.getsource(signals)))
+    codes = set(re.findall(r'_signal\("(\w+)"', inspect.getsource(signals) + inspect.getsource(sensors)))
     codes |= set(re.findall(r'add\("(?:red|amber)", "(\w+)"', inspect.getsource(weather)))
     assert len(codes) >= 17 and codes == set(brief.MEANING)
 

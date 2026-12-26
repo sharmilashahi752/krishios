@@ -174,5 +174,8 @@ def farm_weather(farm) -> dict:
     crops = {c.crop.name for c in cycles}
     tasks = list(Task.objects.filter(farm=farm, due_date__gte=f["days"][0]["date"], due_date__lte=f["days"][-1]["date"])
                  .exclude(status=Task.Status.DONE).order_by("due_date", "id"))
+    from farms.sensors import soil_of_fields
+
+    soil, field_of = soil_of_fields(farm), {c.id: c.field_id for c in cycles}
     return {"status": "ok", **where, **f, "advice": advice(f["days"], crops, tasks),
-            "irrigation": water_need(f["days"], cycles)}
+            "irrigation": [{**r, "soil": soil.get(field_of[r["cycle"]])} for r in water_need(f["days"], cycles)]}

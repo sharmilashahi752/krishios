@@ -46,6 +46,7 @@ def business(username):
     ids["labourers"] = send(c, "/api/labourers/", farm=farm, name="Hired", day_wage_npr="800")["id"]
     ids["work-days"] = send(c, f"/api/farms/{farm}/work/", date=DAY, rows=[{"labourer": ids["labourers"], "days": 1}])[0]["id"]
     ids["soil-tests"] = send(c, "/api/soil-tests/", field=ids["fields"], date=DAY, ph=6.1)["id"]
+    ids["sensors"] = send(c, "/api/sensors/", field=ids["fields"], name="Middle")["id"]
     ids["orders"] = send(c, "/api/orders/", farm=farm, crop=Crop.objects.first().id, buyer="Shop", quantity_kg=10, deliver_on=DAY)["id"]
     ids["inventory"] = send(c, "/api/inventory/", farm=farm, name="Urea", unit="kg", category="fertilizer")["id"]
     ids["stock-movements"] = send(c, "/api/stock-movements/", item=ids["inventory"], date=DAY, kind="in", quantity=5)["id"]

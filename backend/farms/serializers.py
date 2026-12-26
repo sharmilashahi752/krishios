@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from accounts.permissions import org_ids_for
 
-from .models import LAND_UNITS_HA, Farm, Field, SoilTest
+from .models import LAND_UNITS_HA, Farm, Field, Sensor, SoilTest
 
 
 class OrgOwnedPrimaryKeyField(serializers.PrimaryKeyRelatedField):
@@ -62,6 +62,23 @@ class SoilTestSerializer(serializers.ModelSerializer):
         return attrs
 
     NUMBERS = ("ph", "organic_matter_pct", "nitrogen_pct", "phosphorus_kg_ha", "potash_kg_ha", "dose_n_kg", "dose_p_kg", "dose_k_kg")
+
+
+class SensorSerializer(serializers.ModelSerializer):
+    field = OrgOwnedPrimaryKeyField(queryset=Field.objects.all(), org_lookup="farm__organization_id")
+    field_name = serializers.CharField(source="field.name", read_only=True)
+
+    class Meta:
+        model = Sensor
+        fields = ["id", "field", "field_name", "name", "dry_raw", "wet_raw", "water_below_pct", "last_raw", "last_pct", "last_temperature_c", "last_at"]
+        read_only_fields = ["last_raw", "last_pct", "last_temperature_c", "last_at"]
+        extra_kwargs = {"water_below_pct": {"min_value": 1, "max_value": 99}}
+
+    def validate(self, attrs):
+        dry, wet = (attrs.get(k, getattr(self.instance, k, None)) for k in ("dry_raw", "wet_raw"))
+        if dry is not None and dry == wet:
+            raise serializers.ValidationError({"wet_raw": "The reading in wet soil must differ from the one in dry soil."})
+        return attrs
 
 
 class FarmSerializer(serializers.ModelSerializer):

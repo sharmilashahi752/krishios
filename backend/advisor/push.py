@@ -45,6 +45,8 @@ TEXTS = {
     "disease_found": ("A leaf photo shows a possible disease", "पातको फोटोमा रोग देखिएको हुन सक्छ"),
     "nearby_disease": ("Farms in your district found a crop disease", "तपाईंको जिल्लाका खेतमा बालीको रोग देखियो"),
     "recheck_photo": ("Time to take a new leaf photo", "पातको नयाँ फोटो खिच्ने समय भयो"),
+    "soil_dry": ("The soil in a field is dry", "एउटा खेतको माटो सुक्खा छ"),
+    "sensor_silent": ("A soil sensor stopped sending", "एउटा माटो सेन्सरले पठाउन छोड्यो"),
     "harvest_due": ("A crop should be ready to harvest", "बाली टिप्ने बेला भएको हुनुपर्छ"),
     "harvest_wait": ("Wait before you pick a sprayed crop", "औषधि छरेको बाली टिप्न पर्खनुहोस्"),
     "close_cycle": ("A crop season has ended", "एउटा बाली सिजन सकियो"),

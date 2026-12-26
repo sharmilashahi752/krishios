@@ -149,6 +149,7 @@ REST_FRAMEWORK = {
         "signup": os.environ.get("THROTTLE_SIGNUP", "20/hour"),
         "report": "10/min",
         "public": "60/min",
+        "sensor": "300/min",  # many farms can share one address of the phone company
         "ai": os.environ.get("THROTTLE_AI", "20/min"),
     },
     # How many proxies stand in front of Django; without it a caller could invent their address.

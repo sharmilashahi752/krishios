@@ -40,6 +40,8 @@ MEANING = {
     "heat": "Very hot days that can harm these crops.", "task_in_rain": "This task is due on a rainy day.",
     "water": "Water the growing crop's roots will need over these days after rain; if the field is still wet or the crop is "
              "finished, it needs less. Furrow irrigation must supply about 1.7 times as much. Check the soil first.",
+    "soil_dry": "The farm's own soil sensor in this field reads below the limit the farmer chose (percent between the farmer's dry and wet reading): water it now.",
+    "sensor_silent": "This soil sensor stopped sending on this date; its battery or connection may need a look.",
     "harvest_due": "The crop's expected end date is near or past and no harvest is recorded.",
     "harvest_wait": "This pesticide was used on the crop; do not harvest it before this date (waiting days from the label).",
     "close_cycle": "The crop's end date is long past; if it is finished, set its cycle to Closed in the app.",

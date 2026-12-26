@@ -5,13 +5,14 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
-from accounts.permissions import EDITORS, OWNER, require_role, role_in
+from accounts.permissions import EDITORS, OWNER, audit, require_role, role_in
 from billing.services import check_room
 from config.throttles import AIThrottle
 
-from .models import LAND_UNITS_HA, Farm, Field, SoilTest
+from . import sensors
+from .models import LAND_UNITS_HA, Farm, Field, Sensor, SoilTest
 from .scoping import OrgScopedViewSet
-from .serializers import FarmSerializer, FieldSerializer, SoilTestSerializer
+from .serializers import FarmSerializer, FieldSerializer, SensorSerializer, SoilTestSerializer
 
 
 class FarmViewSet(OrgScopedViewSet):
@@ -117,6 +118,40 @@ class SoilTestViewSet(OrgScopedViewSet):
     serializer_class = SoilTestSerializer
     org_lookup = "field__farm__organization_id"
     filterset_fields = ["field", "field__farm"]
+
+
+class SensorViewSet(OrgScopedViewSet):
+    queryset = Sensor.objects.select_related("field__farm")
+    serializer_class = SensorSerializer
+    org_lookup = "field__farm__organization_id"
+    filterset_fields = ["field", "field__farm"]
+
+    def perform_create(self, serializer):
+        if Sensor.objects.filter(field__farm=serializer.validated_data["field"].farm_id).count() >= sensors.MAX_SENSORS:
+            raise ValidationError({"detail": f"A farm can have {sensors.MAX_SENSORS} sensors."})
+        super().perform_create(serializer)
+
+    def perform_update(self, serializer):
+        """New dry and wet readings also count for the last value, so the page is right at once."""
+        with transaction.atomic():
+            super().perform_update(serializer)
+            s = serializer.instance
+            if s.last_raw is not None and {"dry_raw", "wet_raw"} & set(serializer.validated_data):
+                s.last_pct = sensors.percent(s, s.last_raw)
+                s.save(update_fields=["last_pct"])
+
+    @action(detail=True, methods=["post"])
+    def key(self, request, pk=None):
+        """Makes a new key and shows it once. The old key stops working."""
+        s = self.get_object()
+        require_role(request.user, self.org_id_of(s), EDITORS)
+        key = sensors.new_key(s)
+        audit(request.user, self.org_id_of(s), "update", s, f"New key for the sensor {s}")
+        return Response({"key": key})
+
+    @action(detail=True, methods=["get"])
+    def readings(self, request, pk=None):
+        return Response(sensors.chart(self.get_object()))
 
 
 @api_view(["GET"])

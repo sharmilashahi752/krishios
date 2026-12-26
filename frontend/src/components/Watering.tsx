@@ -49,6 +49,11 @@ export function WateringCard({ rows }: { rows: WaterNeed[] }) {
             <Td className="whitespace-nowrap font-medium">
               {td(r.crop)}
               <div className="text-xs font-normal text-stone-500">{r.field ? `${r.field} · ` : ""}{area(r.area_ha, unit)}</div>
+              {r.soil && (
+                <div className={r.soil.state === "dry" ? "text-xs font-medium text-amber-700" : "text-xs font-medium text-brand-700"}>
+                  {r.soil.state === "dry" ? tr("Sensor: {pct}%, too dry. Water now.", { pct: num(r.soil.pct) }) : tr("Sensor: {pct}%, still moist. Wait.", { pct: num(r.soil.pct) })}
+                </div>
+              )}
             </Td>
           );
           if (r.stage === null || r.stage === "nursery")

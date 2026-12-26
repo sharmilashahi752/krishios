@@ -19,6 +19,10 @@ class PublicThrottle(AnonRateThrottle):
     scope = "public"
 
 
+class SensorThrottle(AnonRateThrottle):
+    scope = "sensor"
+
+
 class AIThrottle(UserRateThrottle):
     scope = "ai"
 

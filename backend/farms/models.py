@@ -78,3 +78,38 @@ class SoilTest(models.Model):
 
     def __str__(self):
         return f"{self.date} {self.field.name}: soil test"
+
+
+class Sensor(models.Model):
+    """A soil moisture sensor in a field (sensors.py). The last values are kept here too, so no page has to search the readings."""
+
+    field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="sensors")
+    name = models.CharField(max_length=60)
+    key_hash = models.CharField(max_length=64, unique=True, null=True, editable=False)
+    dry_raw = models.FloatField(null=True, blank=True, help_text="What the board reads in dry soil")
+    wet_raw = models.FloatField(null=True, blank=True, help_text="What the board reads just after watering")
+    water_below_pct = models.FloatField(null=True, blank=True, help_text="The farmer's own limit")
+    last_raw = models.FloatField(null=True, editable=False)
+    last_pct = models.FloatField(null=True, editable=False)
+    last_temperature_c = models.FloatField(null=True, editable=False)
+    last_at = models.DateTimeField(null=True, editable=False)
+
+    class Meta:
+        ordering = ["field__name", "name", "id"]
+
+    def __str__(self):
+        return f"{self.name} ({self.field.name})"
+
+
+class SensorReading(models.Model):
+    sensor = models.ForeignKey(Sensor, on_delete=models.CASCADE, related_name="readings")
+    at = models.DateTimeField()
+    moisture_pct = models.FloatField(null=True)
+    temperature_c = models.FloatField(null=True)
+
+    class Meta:
+        ordering = ["-at"]
+        indexes = [models.Index(fields=["sensor", "-at"])]
+
+    def __str__(self):
+        return f"{self.at:%Y-%m-%d %H:%M}"

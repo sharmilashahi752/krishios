@@ -70,6 +70,7 @@ const FARM_GROUPS: NavGroup[] = [
       { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
       { href: "/orders", label: "Orders", icon: "tasks", editorsOnly: true },
       { href: "/fertilizer", label: "Soil and fertiliser", icon: "crop" },
+      { href: "/sensors", label: "Soil sensors", icon: "sprout" },
     ],
   },
   { title: "Krishi Vision", icon: "vision", items: [{ href: "/vision", label: "Disease check", icon: "camera" }] },

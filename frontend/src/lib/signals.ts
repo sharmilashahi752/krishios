@@ -37,6 +37,10 @@ export function signalText(code: string, params: Record<string, unknown>): strin
       return tr("The newest {crop} photo ({date}) looks healthy after {disease}. Look at the rest of the field too.", { crop, disease: td(p.disease), date });
     case "water":
       return tr("{crop} needs about {mm} mm of water in the next {n} days ({m3} m³ on your field). Check the soil first.", { crop, mm: num(p.mm), m3: num(p.m3), n: p.days });
+    case "soil_dry":
+      return tr("The soil in {field} is dry: the sensor reads {pct}%, and you water below {limit}%.", { field: p.field, pct: num(p.pct), limit: num(p.limit) });
+    case "sensor_silent":
+      return tr("The sensor “{sensor}” in {field} has sent nothing since {date}. Check its battery and WiFi.", { sensor: p.sensor, field: p.field, date });
     case "harvest_due":
       return tr("{crop} should be ready around {date}, but no harvest is recorded yet.", { crop, date });
     case "harvest_wait":
@@ -105,6 +109,8 @@ export function taskTitle(s: Signal): string | null {
       return tr("Take a new photo of the {crop}", { crop: td(p.crop) });
     case "water":
       return tr("Water the {crop}", { crop: td(p.crop) });
+    case "soil_dry":
+      return tr("Water the field {field}", { field: p.field });
     case "harvest_due":
       return tr("Harvest the {crop}", { crop: td(p.crop) });
     case "low_stock":

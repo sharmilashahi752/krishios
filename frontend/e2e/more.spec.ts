@@ -453,3 +453,39 @@ test("on a small phone every button is fully on the screen, in both languages", 
     }
   }
 });
+
+test("a soil sensor is connected, taught what is dry and wet, and warns", async ({ page, request }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/sensors"));
+  await page.getByRole("button", { name: "Add sensor" }).click();
+  const name = `Probe ${Date.now()}`;
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel(/^Water below/).fill("40");
+  await page.getByRole("button", { name: "Save" }).click();
+  const card = page.locator("section", { hasText: name });
+  await expect(card.getByText(/Nothing received yet/)).toBeVisible();
+  await card.getByRole("button", { name: "Connect the board" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByRole("button", { name: "Make a key" }).click();
+  const program = await box.getByLabel("Program for the board").innerText();
+  const key = program.match(/KEY = "(.+?)"/)![1], url = program.match(/URL = "(.+?)"/)![1].replace(":8000", `:${process.env.E2E_API_PORT ?? 8000}`);
+  await page.keyboard.press("Escape");
+  const send = async (raw: number) => {
+    const r = await request.post(url, { headers: { "X-Sensor-Key": key }, data: { raw } });
+    expect(r.status()).toBe(200);
+    await page.reload();
+  };
+  expect((await request.post(url, { headers: { "X-Sensor-Key": "wrong" }, data: { raw: 1 } })).status()).toBe(401);
+  await send(2900);
+  await card.getByRole("button", { name: "Dry now" }).click();
+  await send(1300);
+  await card.getByRole("button", { name: "Wet now" }).click();
+  await expect(card.getByText("100%")).toBeVisible();
+  await expect(card.getByText("Moist enough")).toBeVisible();
+  await send(2500);
+  await expect(card.getByText("25%")).toBeVisible();
+  await expect(card.getByText("Too dry: water this field")).toBeVisible();
+  await page.getByRole("button", { name: /notifications/i }).first().click();
+  await expect(page.getByText(/is dry: the sensor reads 25%, and you water below 40%/).first()).toBeVisible();
+});

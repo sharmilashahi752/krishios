@@ -84,6 +84,13 @@ without a verdict. The calculator turns a dose of N, P₂O₅ and K₂O from a s
 DAP, urea and potash for a field (`frontend/src/lib/fertilizer.ts`). The dose of the newest soil test fills it in with
 one press. It suggests no dose itself, because we found no official Nepali figures for all five crops.
 
+**Soil moisture sensors.** A small board in the field (for example an ESP32 with a capacitive sensor) posts its reading to
+`sensor-reading/` with its own secret key; only a hash of the key is kept (`backend/farms/sensors.py`). The farmer marks one reading as dry
+and one as just watered, and the percentage lies between them; it is not a laboratory's water content. The limit for watering is the
+farmer's own. Below it the farm is told at once, and with a fresh reading the sensor is trusted over the weather estimate. Readings
+are kept for 400 days, at most one each five minutes. The program for the board (`frontend/src/lib/sensorSketch.ts`) has not been run on a
+real board yet; the tests play the part of the board. The program does not check the website's certificate.
+
 **Two-step sign-in.** Anyone can switch it on under My account: after the password, a six-digit code from an authenticator
 app (RFC 6238, `backend/accounts/two_step.py`). The key is stored encrypted, a code never works twice, eight recovery codes
 help when the phone is lost, a password reset does not go around it, and `/admin/` asks for the code too. A platform admin,
@@ -428,7 +435,7 @@ is guided, tries a plan, pays and is approved; an owner downloads the records an
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `auth/password/`, `auth/reset-password/`, `auth/two-step/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
-- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `read-notebook/`, `import/<expenses, harvests or sales>/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
+- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `read-notebook/`, `import/<expenses, harvests or sales>/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `sensors/` (+ `key/`, `readings/`), `sensor-reading/` (for the boards), `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`

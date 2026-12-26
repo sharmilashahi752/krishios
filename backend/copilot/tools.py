@@ -12,6 +12,7 @@ from crops.models import Crop
 from diary import orders, safety
 from diary.models import CropCycle, Expense, InventoryItem, Sale, Task
 from diary.reports import farm_summary
+from farms import sensors
 from farms.models import LAND_UNITS_HA
 
 from . import records
@@ -37,7 +38,7 @@ class FarmTools:
         data.update(
             farm=f.name, location=", ".join(x for x in (f.municipality, f.district) if x),
             total_area_ha=round(f.total_area_ha, 4), total_area_in={u: round(f.total_area_ha / ha, 2) for u, ha in LAND_UNITS_HA.items() if u != "ha"}, land_unit=f.preferred_land_unit,
-            fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type, **self._soil(x)} for x in f.fields.prefetch_related("soil_tests")],
+            fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type, **self._soil(x)} for x in f.fields.prefetch_related("soil_tests", "sensors")],
             do_not_harvest_before=[{"crop": w["crop"], "date": str(w["until"]), "because": f"{w['item']} was used on {w['used']}"}
                                    for w in safety.still_waiting(f)],
             active_crops=[{"crop": c.crop.name, "area_ha": c.area_ha, "status": c.status, "started": str(c.start_date),
@@ -191,6 +192,18 @@ class FarmTools:
 
     @staticmethod
     def _soil(field):
+        return {**FarmTools._soil_test(field), **FarmTools._sensors(field)}
+
+    @staticmethod
+    def _sensors(field):
+        rows = [{"sensor": s.name, "moisture_pct": None if s.last_pct is None else round(s.last_pct, 1), "farmer_waters_below_pct": s.water_below_pct,
+                 "measured": timezone.localtime(s.last_at).strftime("%Y-%m-%d %H:%M"), "too_old_to_use": not sensors.is_fresh(s),
+                 "too_dry": sensors.is_dry(s)} for s in field.sensors.all() if s.last_at]
+        return {"soil_sensors": rows, "about_moisture_pct": "Percent between the farmer's own dry (0) and just watered (100) reading. "
+                "Without farmer_waters_below_pct nobody has said what is too dry."} if rows else {}
+
+    @staticmethod
+    def _soil_test(field):
         t = next(iter(field.soil_tests.all()), None)
         if t is None:
             return {}
@@ -356,7 +369,7 @@ NUM = {"type": "number"}
 INT = {"type": "integer"}
 
 DECLARATIONS = [
-    {"name": "farm_overview", "description": "Farm profile: location, fields, land, active crop cycles, task counts, low stock.", "parameters": S()},
+    {"name": "farm_overview", "description": "Farm profile: location, fields with their newest soil test and soil moisture sensors (use it for \"is my field dry\"), land, active crop cycles, task counts, low stock.", "parameters": S()},
     {"name": "list_tasks", "description": "Farm tasks. when: today, tomorrow, this_week, overdue, mine, open or done.",
      "parameters": S(when={"type": "string", "enum": ["today", "tomorrow", "this_week", "overdue", "mine", "open", "done"]})},
     {"name": "expenses", "description": "Money spent (NPR), by category and by crop. Optional crop name and last N days.",

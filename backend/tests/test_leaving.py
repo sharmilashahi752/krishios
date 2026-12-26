@@ -13,6 +13,8 @@ from billing.models import Payment
 from diary.models import Expense, Task
 from vision.models import Inspection
 
+from farms.models import SensorReading
+from django.utils import timezone
 from .test_ai_modules import tmp_media  # noqa: F401
 from .test_api import PW, crops, login  # noqa: F401
 from .test_tenants import send, two  # noqa: F401
@@ -41,6 +43,7 @@ def test_every_kind_of_farm_record_is_in_the_download_or_left_out_on_purpose():
 def test_download_holds_all_own_records_and_nothing_of_another_business(two):  # noqa: F811
     a, mine, b, theirs = two
     Expense.objects.filter(farm=mine["farms"]).update(supplier="=HYPERLINK(1)")
+    SensorReading.objects.create(sensor_id=mine["sensors"], at=timezone.now(), moisture_pct=40)
     z, t = download(a, mine["organizations"])
     for name in set(TABLES) - {"advisor plans", "season reviews", "payments"}:
         assert t[name], f"{name} is empty"

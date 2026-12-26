@@ -30,6 +30,8 @@ export interface WaterNeed {
   rain_mm?: number;
   net_mm?: number;
   net_m3?: number;
+  /** From a sensor in this field, if there is one with a fresh reading and a limit. */
+  soil?: { state: "dry" | "wet"; pct: number; limit: number } | null;
 }
 
 type Level = "red" | "amber" | "blue" | "green";

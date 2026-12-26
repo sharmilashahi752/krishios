@@ -13,6 +13,7 @@ from diary import orders, safety
 from diary.loans import finance_summary
 from diary.models import CropCycle, Harvest, Sale, Task
 from diary.reports import farm_summary, money_owed
+from farms import sensors
 from planner.finance import budget_tracking
 from planner.models import Plan
 from vision.models import Inspection
@@ -54,7 +55,8 @@ def _weather(farm, today, sick):
                 continue
         if a["level"] in ("red", "amber"):
             yield _signal(a["code"], a["level"], "/weather", a.get("task", ""), **p)
-    dry = [i for i in w["irrigation"] if (i.get("net_mm") or 0) >= WATER_MM]
+    # A sensor in the field knows better than the weather whether the soil is still wet, and "soil_dry" says when it is not.
+    dry = [i for i in w["irrigation"] if (i.get("net_mm") or 0) >= WATER_MM and not i["soil"]]
     for i in dry:
         yield _signal("water", "blue", "/weather", str(i["cycle"]), task={**_due(today), "cycle": i["cycle"]},
                       crop=i["crop"], mm=i["net_mm"], m3=i["net_m3"], days=i["days"])
@@ -190,6 +192,7 @@ def collect(farm):
     for i in farm_summary(farm)["low_stock"]:
         out.append(_signal("low_stock", "amber", "/inventory", str(i["id"]), task=_due(today, 2),
                            item=i["name"], quantity=round(i["quantity"], 1), unit=i["unit"]))
+    out += sensors.signals(farm)
     out += _crops(farm, today)
     out += _orders(farm, today)
     out += _money(farm)

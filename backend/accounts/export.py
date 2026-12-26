@@ -18,6 +18,8 @@ TABLES = {
     "farms": ("farms.Farm", "organization"),
     "fields": ("farms.Field", "farm__organization"),
     "soil tests": ("farms.SoilTest", "field__farm__organization"),
+    "soil sensors": ("farms.Sensor", "field__farm__organization"),
+    "soil sensor readings": ("farms.SensorReading", "sensor__field__farm__organization"),
     "crop plans": ("planner.Plan", "farm__organization"),
     "crop plan items": ("planner.PlanItem", "plan__farm__organization"),
     "crop cycles": ("diary.CropCycle", "farm__organization"),
@@ -53,7 +55,7 @@ def cell(value):
 
 
 def rows(model, path, org):
-    fields = model._meta.concrete_fields
+    fields = [f for f in model._meta.concrete_fields if f.name != "key_hash"]
     links = [f.name for f in fields if isinstance(f, ForeignKey)]
     yield [f.name for f in fields]
     for obj in model.objects.filter(**{path: org}).select_related(*links).order_by("pk").iterator():
