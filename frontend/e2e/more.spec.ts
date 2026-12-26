@@ -507,3 +507,46 @@ test("a price alert is added, changed and listed on the market page", async ({ p
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("row", { name: /it falls to Rs 13/ })).toBeVisible();
 });
+
+test("a field is measured by walking its corners, and the position never leaves the phone", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  const go = (e: number, n: number, accuracy = 3) =>
+    context.setGeolocation({ latitude: 28.2 + n / 111195, longitude: 81.69 + e / (111195 * Math.cos((28.2 * Math.PI) / 180)), accuracy });
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(r.url() + (r.postData() ?? "")));
+  await go(0, 0);
+  await login(page, "sita");
+  await openFarm(page);
+  await page.getByRole("button", { name: "Add field" }).first().click();
+  await page.getByLabel("Field name").fill("Walked");
+  await page.getByRole("button", { name: "Measure by walking" }).click();
+  await expect(page.getByText("0 corners marked")).toBeVisible();
+  const corner = page.getByRole("button", { name: "Mark this corner" });
+  // The test browser reports a place once, so it is told again while the farmer stands there.
+  const mark = async (e: number, n: number, acc = 3) => {
+    await go(e, n, acc);
+    await corner.click();
+    await page.waitForTimeout(500);
+    await go(e + 0.01, n, acc);
+    await expect(corner).toBeEnabled({ timeout: 15000 });
+  };
+  await mark(0, 0);
+  await mark(100, 0);
+  await mark(50, 50, 60);
+  await expect(page.getByText(/this corner was not marked/)).toBeVisible();
+  await mark(100, 50);
+  // Closing the window by mistake loses nothing.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Add field" }).first().click();
+  await page.getByLabel("Field name").fill("Walked");
+  await page.getByRole("button", { name: "Measure by walking" }).click();
+  await mark(0, 50);
+  await expect(page.getByText(/4 corners marked/)).toBeVisible();
+  await page.screenshot({ path: process.env.SHOT ?? "test-results/walk.png" });
+  await page.getByRole("button", { name: "Use this area" }).click();
+  const value = Number(await page.getByLabel(/^Area/).inputValue());
+  expect([0.5, 0.5 / 0.050872, 0.5 / 0.0338632, 0.5 / 0.677263].some((x) => Math.abs(value - x) / x < 0.01)).toBe(true);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("cell", { name: "Walked" })).toBeVisible();
+  expect(sent.filter((s) => s.includes("28.2") || s.includes("81.69"))).toEqual([]);
+});

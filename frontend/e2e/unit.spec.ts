@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { average, measure } from "../src/lib/geo";
 import { qrCode } from "../src/lib/qr";
 import { fertilizer } from "../src/lib/fertilizer";
 import { readRecords } from "../src/lib/importRecords";
@@ -84,4 +85,35 @@ test("harvest and sale files are read in kg and Rs per kg", () => {
   expect(t.rows[0]).toMatchObject({ due: 0, values: { price_npr_per_kg: "33.33", paid_npr: null } });
   expect(t.notes).toEqual(["price_from_total"]);
   expect(readRecords("sales", "Date,Crop,Quantity,Price (Rs/quintal)\n2026-10-02,Tomato,50,4000", crops, today)!.rows[0].values.price_npr_per_kg).toBe("40.00");
+});
+
+test("a field walked with GPS gets the right area, an honest error and a warning when the border crosses", () => {
+  // Kohalpur, 28.2 degrees north. One degree north is 111.195 km; east it is that times cos(28.2).
+  const at = (e: number, n: number, acc = 4) => ({ lat: 28.2 + n / 111195, lon: 81.69 + e / (111195 * Math.cos((28.2 * Math.PI) / 180)), acc });
+  const field = [at(0, 0), at(100, 0), at(100, 50), at(0, 50)];
+  const m = measure(field);
+  expect(m.ha).toBeCloseTo(0.5, 3);
+  expect(m.aroundM).toBeCloseTo(300, 0);
+  expect(measure([...field].reverse()).ha).toBeCloseTo(0.5, 3);
+  expect(m.crossed).toBe(false);
+  expect(measure([field[0], field[2], field[1], field[3]]).crossed).toBe(true);
+  expect(measure([]).ha).toBe(0);
+  expect(measure(field.slice(0, 2)).ha).toBe(0);
+  // Walk it 4,000 times with that much random error: about 95% must lie within the error that is shown.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const normal = () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+  let inside = 0;
+  for (let i = 0; i < 4000; i++) {
+    const s = 4 / 2.45;
+    const walk = measure([[0, 0], [100, 0], [100, 50], [0, 50]].map(([e, n]) => at(e + s * normal(), n + s * normal())));
+    inside += Math.abs(walk.ha - 0.5) <= m.errorHa ? 1 : 0;
+  }
+  expect(inside / 4000).toBeGreaterThan(0.93);
+  expect(inside / 4000).toBeLessThan(0.97);
+  // The exact reading counts more than the rough one, and the error is not made smaller than it is.
+  const a = average([at(0, 0, 3), at(30, 0, 30)])!;
+  expect(a.acc).toBe(3);
+  expect(measure([at(0, 0), a, at(0, 0)]).aroundM).toBeLessThan(1);
+  expect(average([])).toBeNull();
 });

@@ -23,6 +23,7 @@ const PARTS: { title: Key; points: Key[] }[] = [
       "Disease warnings, only if the owner joins: when leaf photos show a disease, other joined businesses in the district see how many farms found it. Never which farm, who, or the photo.",
       "A harvest page for buyers, only if an owner or manager makes it: anyone with its link or QR code sees the farm name, district, crop, dates and pesticides used. No money, amounts or names of people. It can be closed at any time.",
       "On your phone, so that some pages open without internet: the last lists of tasks, work, harvests and weather, without money, until you sign out. A record that could not be sent yet, with its amounts, waits there until it is sent or you delete it.",
+      "Your position, only if you press “Measure by walking”: it stays on your phone and is forgotten when you close the page. Only the area of the field is saved.",
       "We do not sell your data or show advertisements.",
     ],
   },

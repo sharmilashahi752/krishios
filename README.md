@@ -88,6 +88,11 @@ without a verdict. The calculator turns a dose of N, P₂O₅ and K₂O from a s
 DAP, urea and potash for a field (`frontend/src/lib/fertilizer.ts`). The dose of the newest soil test fills it in with
 one press. It suggests no dose itself, because we found no official Nepali figures for all five crops.
 
+**Measuring a field.** In the form of a field, "Measure by walking" works out the area from the phone's GPS at each corner
+(`frontend/src/lib/geo.ts`). It shows between which two areas the true one probably lies, says when a field is too small for GPS, and
+refuses a corner the phone is not sure of within 25 m. The positions stay on the phone; only the area is saved. Tested with made-up
+positions; not walked on a real field yet. Phones give a position only to an https website.
+
 **Soil moisture sensors.** A small board in the field (for example an ESP32 with a capacitive sensor) posts its reading to
 `sensor-reading/` with its own secret key; only a hash of the key is kept (`backend/farms/sensors.py`). The farmer marks one reading as dry
 and one as just watered, and the percentage lies between them; it is not a laboratory's water content. The limit for watering is the
@@ -404,7 +409,7 @@ cd backend
 pytest
 ```
 
-345 tests: the optimizer against hand-solved problems and 20 random problems;
+346 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -427,7 +432,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 66 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 68 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

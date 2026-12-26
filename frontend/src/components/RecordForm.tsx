@@ -1,7 +1,7 @@
 "use client";
 // A small form builder so every diary page can declare its fields instead of
 // repeating the same input code.
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 
 import { ErrorNote } from "./Billing";
 import { DateInput } from "./DateInput";
@@ -17,6 +17,8 @@ export type FieldSpec = {
   step?: string;
   hint?: string;
   placeholder?: string;
+  /** Something below the input that can fill it in. */
+  tool?: (fill: (v: unknown) => void) => ReactNode;
 };
 
 export function RecordForm({
@@ -72,7 +74,8 @@ export function RecordForm({
             </label>
           );
         return (
-          <Label key={f.name} label={f.required ? f.label : tr("{label} (optional)", { label: f.label })} hint={f.hint}>
+          <Fragment key={f.name}>
+          <Label label={f.required ? f.label : tr("{label} (optional)", { label: f.label })} hint={f.hint}>
             {f.type === "select" ? (
               <Select value={(v as string) ?? ""} required={f.required} onChange={(e) => set(f.name, e.target.value)}>
                 {!f.required && <option value="">—</option>}
@@ -98,6 +101,8 @@ export function RecordForm({
               />
             )}
           </Label>
+          {f.tool?.((x) => set(f.name, x))}
+          </Fragment>
         );
       })}
       {error != null && <ErrorNote error={error} />}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { MeasureField } from "@/components/MeasureField";
 import { AdvisorCard } from "@/components/Advisor";
 import { RecordForm } from "@/components/RecordForm";
 import { Icon, type IconName } from "@/components/Icon";
@@ -258,7 +259,7 @@ export default function FarmOverview() {
             <RecordForm
               fields={[
                 { name: "name", label: tr("Field name"), required: true },
-                { name: "area", label: tr("Area ({unit})", { unit: unitLabel }), type: "number", required: true },
+                { name: "area", label: tr("Area ({unit})", { unit: unitLabel }), type: "number", required: true, tool: (fill) => <MeasureField unit={unit} onUse={(ha) => fill(Number(fromHa(ha, unit).toFixed(unit === "ha" ? 4 : 2)))} /> },
                 { name: "irrigated", label: tr("This field has irrigation"), type: "checkbox" },
                 { name: "soil_type", label: tr("Soil type"), placeholder: tr("e.g. sandy loam") },
               ]}
