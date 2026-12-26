@@ -35,8 +35,11 @@ def send_signals(farm, base):
     from .signals import for_member
 
     for m in farm.organization.memberships.select_related("user"):
-        for s in for_member(farm, base, m.user, m.role):
-            if s["level"] in BELL_LEVELS:
+        signals = [s for s in for_member(farm, base, m.user, m.role) if s["level"] in BELL_LEVELS]
+        # Most were told before, so ask once instead of once for each signal.
+        told = set(Notification.objects.filter(user=m.user, key__in=[signal_key(farm, s)[:160] for s in signals]).values_list("key", flat=True))
+        for s in signals:
+            if signal_key(farm, s)[:160] not in told:
                 notify([m.user], s["code"], key=signal_key(farm, s), params=s["params"], level=s["level"],
                        link=f"/farms/{farm.id}{s['link']}", farm=farm, editors_only=s["money"])
 

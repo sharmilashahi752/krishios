@@ -6,12 +6,12 @@ orders them (brief.py). Each signal has a `code` and `params`; the app writes th
 reader's language. `money` marks the ones workers never get."""
 import datetime as dt
 
-from django.db.models import Q, Sum
+from django.db.models import Q
 from django.utils import timezone
 
 from diary import orders, safety
 from diary.loans import finance_summary
-from diary.models import CropCycle, Task
+from diary.models import CropCycle, Harvest, Sale, Task
 from diary.reports import farm_summary, money_owed
 from planner.finance import budget_tracking
 from planner.models import Plan
@@ -112,9 +112,9 @@ def _crops(farm, today):
     waiting = {w["cycle"]: w for w in safety.still_waiting(farm)}
     for w in waiting.values():
         yield _signal("harvest_wait", "amber", "/harvests", str(w["cycle"]), crop=w["crop"], item=w["item"], date=w["until"])
+    picked, sold = orders.kg_by_cycle(Harvest, cycles), orders.kg_by_cycle(Sale, cycles)
     for c in cycles:
-        c.harvested = float(c.harvests.aggregate(s=Sum("quantity_kg"))["s"] or 0)
-        c.sold = float(c.sales.aggregate(s=Sum("quantity_kg"))["s"] or 0)
+        c.harvested, c.sold = picked.get(c.id, 0), sold.get(c.id, 0)
         end = c.expected_end_date
         if c.id not in waiting and end and not c.harvested and end <= today + dt.timedelta(days=HARVEST_SOON_DAYS):
             yield _signal("harvest_due", "amber", "/harvests", str(c.id), task={**_due(today), "cycle": c.id},

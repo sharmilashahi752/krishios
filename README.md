@@ -348,7 +348,11 @@ when `pg_dump` is installed (`PG_BIN` names its folder), with PostgreSQL.
 
 ## Tests
 
-All server tests also passed on PostgreSQL 16 on 2026-12-23 (without pgvector). With 300 made-up businesses in it, a farm
+All server tests also passed on PostgreSQL 18 on 2026-12-26 (without pgvector). For a farm with 6,000 expenses and 3,000 each of
+harvests, sales, work days, tasks and daily logs, beside 300 other businesses, each page's data was ready in under 1.5 seconds
+on one laptop.
+
+An earlier check, on PostgreSQL 16 on 2026-12-23: with 300 made-up businesses in it, a farm
 with 3,000 expenses, tasks and daily logs each got every page's data in under 0.7 seconds. With 100 people at
 once, each pressing something every few seconds, half of the answers came within 0.6 seconds and 95% within
 1.4 seconds; at most 2 of about 1,000 requests were refused, and no record was saved twice although each was

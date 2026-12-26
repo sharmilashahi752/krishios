@@ -16,6 +16,11 @@ def still_open(farm):
     return [o for o in rows if o.left_kg > 0.05]
 
 
+def kg_by_cycle(model, cycles):
+    """{cycle id: kg} of harvests or sales; a cycle without any is left out."""
+    return dict(model.objects.filter(cycle__in=cycles).order_by().values_list("cycle").annotate(Sum("quantity_kg")))
+
+
 def enough(farm):
     """For each crop with open orders: kg promised, kg in store, and kg the running cycles may still give.
 
@@ -24,14 +29,11 @@ def enough(farm):
     for o in still_open(farm):
         promised[o.crop] += o.left_kg
         first.setdefault(o.crop, o.deliver_on)
+    running = list(CropCycle.objects.filter(farm=farm, crop__in=promised).exclude(status=CropCycle.Status.CLOSED))
+    picked, sold = kg_by_cycle(Harvest, running), kg_by_cycle(Sale, running)
     out = []
     for crop, kg in promised.items():
-        cycles = CropCycle.objects.filter(farm=farm, crop=crop).exclude(status=CropCycle.Status.CLOSED)
-
-        def by_cycle(model):
-            return dict(model.objects.filter(cycle__in=cycles).order_by().values_list("cycle").annotate(Sum("quantity_kg")))
-
-        picked, sold = by_cycle(Harvest), by_cycle(Sale)
+        cycles = [c for c in running if c.crop_id == crop.id]
         store = sum(max(picked.get(c.id, 0) - sold.get(c.id, 0), 0) for c in cycles)
         coming = sum(max((c.planned_yield_kg or 0) - picked.get(c.id, 0), 0) for c in cycles)
         out.append({"crop": crop.name, "promised_kg": round(kg, 1), "store_kg": round(store, 1), "coming_kg": round(coming, 1),
