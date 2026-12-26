@@ -16,7 +16,7 @@ from config import bikram_sambat
 from .models import Message
 from .rag import gemini_client
 from . import number_check
-from .tools import DECLARATIONS, FarmTools
+from .tools import DECLARATIONS, RECORDS, FarmTools
 
 log = logging.getLogger(__name__)
 MAX_STEPS = 6
@@ -184,7 +184,10 @@ def answer_gemini(conversation, tools: FarmTools, text: str):
         contents.append(resp.candidates[0].content)
         parts = []
         for c in calls:
-            result = tools.run(c.name, dict(c.args or {}))
+            if checked and tools.actions and c.name in RECORDS:  # the second look must not make a second card
+                result = {"proposed": True, "message": "Already shown to the farmer with a Confirm button. Do not propose it again."}
+            else:
+                result = tools.run(c.name, dict(c.args or {}))
             known += number_check.with_texts(result) + [100 * n for n in number_check.numbers(result) if n < 10]  # shares as percent
             parts.append(types.Part.from_function_response(name=c.name, response={"result": _json(result, nepali)}))
         contents.append(types.Content(role="user", parts=parts))

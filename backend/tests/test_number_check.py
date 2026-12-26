@@ -37,16 +37,24 @@ def ask(two, monkeypatch):  # noqa: F811
 
         def generate(client, models, contents, config):
             seen.append(contents[-1].parts[0].text)
-            text = next(steps)
-            call = types.FunctionCall(name="expenses", args={})
+            step = next(steps)
+            text = step if isinstance(step, str) else None
+            call = types.FunctionCall(name="expenses", args={}) if step is None else step
             parts = [types.Part.from_text(text=text)] if text else [types.Part(function_call=call)]
             return SimpleNamespace(text=text, function_calls=None if text else [call], candidates=[SimpleNamespace(content=types.Content(role="model", parts=parts))]), models
 
         monkeypatch.setattr(agent, "_generate", generate)
         seen.clear()
-        return agent.answer_gemini(Conversation.objects.create(farm=farm, user=sita), FarmTools(sita, farm, "owner"), question), seen
+        run.tools = FarmTools(sita, farm, "owner")
+        return agent.answer_gemini(Conversation.objects.create(farm=farm, user=sita), run.tools, question), seen
 
     return run
+
+
+def test_the_second_look_does_not_make_a_second_card(ask):
+    pump = types.FunctionCall(name="propose_expense", args={"amount_npr": 500, "category": "equipment", "description": "Pipe"})
+    text, _ = ask("I bought a pipe", pump, "Pipe for Rs 5,123. Press Confirm.", pump, "Pipe for Rs 500. Press Confirm.")
+    assert text == "Pipe for Rs 500. Press Confirm." and len(ask.tools.actions) == 1
 
 
 def test_a_right_answer_is_not_asked_again(ask):

@@ -271,6 +271,8 @@ class FarmTools:
     def _propose(self, kind, data, summary):
         action = records.propose(kind, self.user, self.role, self.farm, data, summary, self.actions)
         shown = {k: v for k, v in action["data"].items() if v not in (None, "") and k not in ("cycle", "item")}
+        if kind == "sale":
+            shown["total_npr"] = round(data["quantity_kg"] * float(data["price_npr_per_kg"]), 2)
         return {"proposed": True, "shown_to_farmer": shown,
                 "message": "Shown to the farmer with a Confirm button. Nothing is saved until they press it."}
 
