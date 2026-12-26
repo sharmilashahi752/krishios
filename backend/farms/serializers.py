@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from accounts.permissions import org_ids_for
 
-from .models import LAND_UNITS_HA, Farm, Field
+from .models import LAND_UNITS_HA, Farm, Field, SoilTest
 
 
 class OrgOwnedPrimaryKeyField(serializers.PrimaryKeyRelatedField):
@@ -32,6 +32,36 @@ class FieldSerializer(serializers.ModelSerializer):
         if v <= 0:
             raise serializers.ValidationError("Area must be more than zero.")
         return v
+
+
+class SoilTestSerializer(serializers.ModelSerializer):
+    field = OrgOwnedPrimaryKeyField(queryset=Field.objects.all(), org_lookup="farm__organization_id")
+    field_name = serializers.CharField(source="field.name", read_only=True)
+
+    class Meta:
+        model = SoilTest
+        fields = ["id", "field", "field_name", "date", "lab", "ph", "organic_matter_pct", "nitrogen_pct", "phosphorus_kg_ha",
+                  "potash_kg_ha", "dose_crop", "dose_n_kg", "dose_p_kg", "dose_k_kg", "dose_per", "notes"]
+        # Wide enough for any soil, narrow enough to catch a number typed in the wrong box.
+        extra_kwargs = {
+            "ph": {"min_value": 3, "max_value": 11}, "organic_matter_pct": {"min_value": 0, "max_value": 100},
+            "nitrogen_pct": {"min_value": 0, "max_value": 10}, "phosphorus_kg_ha": {"min_value": 0, "max_value": 5000},
+            "potash_kg_ha": {"min_value": 0, "max_value": 10000},
+            **{f"dose_{x}_kg": {"min_value": 0, "max_value": 1000} for x in "npk"},
+        }
+
+    def validate_date(self, v):
+        from diary.serializers import HappenedMixin
+
+        return HappenedMixin.validate_date(self, v)
+
+    def validate(self, attrs):
+        got = {**{f: getattr(self.instance, f, None) for f in self.NUMBERS}, **attrs}
+        if all(got.get(f) is None for f in self.NUMBERS):
+            raise serializers.ValidationError("Fill in at least one number from the soil test.")
+        return attrs
+
+    NUMBERS = ("ph", "organic_matter_pct", "nitrogen_pct", "phosphorus_kg_ha", "potash_kg_ha", "dose_n_kg", "dose_p_kg", "dose_k_kg")
 
 
 class FarmSerializer(serializers.ModelSerializer):

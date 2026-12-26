@@ -1,28 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-// Demo logins come from backend seed_demo (all records are made up).
-const PASSWORD = "krishios-demo-2026";
-
-async function login(page: Page, user: string) {
-  await page.goto("/login");
-  await page.getByLabel("Username").fill(user);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/farms/);
-}
-
-async function openFarm(page: Page) {
-  await page.getByText("Kohalpur farm").first().click();
-  await expect(page.getByText(/Namaste/)).toBeVisible();
-}
-
-// The browser rules in next.config.ts must not block anything the pages need.
-let blocked: string[] = [];
-test.beforeEach(({ page }) => {
-  blocked = [];
-  page.on("console", (m) => m.text().includes("Content Security Policy") && blocked.push(m.text()));
-});
-test.afterEach(() => expect(blocked).toEqual([]));
+import { login, openFarm, PASSWORD, test } from "./helpers";
 
 test("wrong password is refused", async ({ page }) => {
   await page.goto("/login");

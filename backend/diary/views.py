@@ -1,3 +1,4 @@
+import logging
 import secrets
 
 from django.db import transaction
@@ -5,28 +6,32 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers, status
-from rest_framework.decorators import action, api_view, authentication_classes, permission_classes, throttle_classes
+from rest_framework.decorators import action, api_view, authentication_classes, parser_classes, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, WORKER, audit, require_role, role_in
 from advisor.notify import tell_assigned
-from config.throttles import PublicThrottle
+from billing import services as billing
+from config.exceptions import AIUnavailable
+from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
 
-from . import safety, wages
+from . import bill, safety, wages
 from .models import (
     Activity, CropCycle, Expense, Harvest, InventoryItem, Labourer, Loan, LoanRepayment, OtherIncome, Sale, StockMovement, Task, WorkDay,
 )
 from .serializers import (
-    ActivitySerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
+    ActivitySerializer, BillSerializer, CropCycleSerializer, ExpenseSerializer, HarvestSerializer, InventoryItemSerializer,
     LabourerSerializer, LoanRepaymentSerializer, LoanSerializer, OtherIncomeSerializer, SaleSerializer, StockMovementSerializer, TaskSerializer,
     WorkDaySerializer, WorkSerializer, check_sold, stock_after,
 )
 
 ALL = EDITORS | {WORKER}
+log = logging.getLogger(__name__)
 
 
 class RecordedByMixin:
@@ -243,10 +248,56 @@ class WorkDayViewSet(OrgScopedViewSet):
         expense.delete()
 
 
-@api_view(["POST"])
-def record_work(request, farm_id):
+def _editors_farm(request, farm_id):
     farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
     require_role(request.user, farm.organization_id, EDITORS)
+    return farm
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+@throttle_classes([AIThrottle])
+def read_bill(request, farm_id):
+    """Reads a photo of a bill. Saves nothing: the person checks the lines first, then save_bill."""
+    from vision.second_opinion import available
+    from vision.serializers import PhotoSerializer
+
+    farm = _editors_farm(request, farm_id)
+    org = farm.organization_id
+    if not available():
+        raise ValidationError({"detail": "The AI service is not set up on this server."})
+    s = PhotoSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    photo = s.validated_data["image"]
+    photo.seek(0)
+    if not billing.consume(org, "ai_questions"):
+        raise billing.LimitReached("ai_questions", billing.tier_of(org).ai_questions)
+    try:
+        return Response(bill.known(farm, bill.read(photo.read())))
+    except Exception as e:
+        billing.refund(org, "ai_questions")
+        if isinstance(e, bill.NotRead):
+            log.warning("A bill could not be read: %s", e)
+            raise AIUnavailable from e
+        raise
+
+
+@api_view(["POST"])
+def save_bill(request, farm_id):
+    farm = _editors_farm(request, farm_id)
+    s = BillSerializer(data=request.data, context={"farm": farm})
+    s.is_valid(raise_exception=True)
+    v = s.validated_data
+    with transaction.atomic():
+        made = bill.save(farm, request.user, v["date"], v["supplier"], v.get("cycle"), v["rows"], v.get("paid_npr"))
+        for e in made:
+            audit(request.user, farm.organization_id, "create", e, f"From a bill: {e}")
+    return Response(ExpenseSerializer(made, many=True, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+def record_work(request, farm_id):
+    farm = _editors_farm(request, farm_id)
     s = WorkSerializer(data=request.data, context={"farm": farm})
     s.is_valid(raise_exception=True)
     v = s.validated_data

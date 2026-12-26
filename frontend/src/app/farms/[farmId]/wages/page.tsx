@@ -2,6 +2,7 @@
 // Daily workers: tick who worked, see what each one is owed, pay them.
 import { useState } from "react";
 
+import { DateInput } from "@/components/DateInput";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Alert, Badge, Button, Card, cx, Input, Label, Modal, PageHeader, Select, Stat } from "@/components/ui";
 import { post } from "@/lib/api";
@@ -73,7 +74,7 @@ function RecordDay({ people, onSaved }: { people: Labourer[]; onSaved: () => voi
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <Label label={tr("Date")}>
-              <Input type="date" value={date} max={today()} onChange={(e) => (setDate(e.target.value), setSaved(false))} />
+              <DateInput value={date} required onChange={(d) => (setDate(d), setSaved(false))} />
             </Label>
             <Label label={tr("Worked on")}>
               <Select value={cycle} onChange={(e) => setCycle(e.target.value)}>

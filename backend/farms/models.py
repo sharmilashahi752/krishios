@@ -51,3 +51,30 @@ class Field(models.Model):
 
     def __str__(self):
         return f"{self.farm} / {self.name}"
+
+
+class SoilTest(models.Model):
+    """The numbers a soil laboratory gave for one field, copied as they are. KrishiOS does not
+    judge them: no official Nepali chart for low, medium and high was found."""
+
+    field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="soil_tests")
+    date = models.DateField()
+    lab = models.CharField(max_length=120, blank=True)
+    ph = models.FloatField(null=True, blank=True)
+    organic_matter_pct = models.FloatField(null=True, blank=True)
+    nitrogen_pct = models.FloatField(null=True, blank=True)
+    phosphorus_kg_ha = models.FloatField(null=True, blank=True)
+    potash_kg_ha = models.FloatField(null=True, blank=True)
+    # The dose the laboratory or a technician advised, for one unit of land.
+    dose_crop = models.CharField(max_length=60, blank=True)
+    dose_n_kg = models.FloatField(null=True, blank=True)
+    dose_p_kg = models.FloatField(null=True, blank=True)
+    dose_k_kg = models.FloatField(null=True, blank=True)
+    dose_per = models.CharField(max_length=10, choices=[(u, u) for u in LAND_UNITS_HA], default="ha")
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date} {self.field.name}: soil test"

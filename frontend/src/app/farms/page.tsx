@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { AllFarms, type FarmRow } from "@/components/AllFarms";
 import { Icon } from "@/components/Icon";
 import { MyInvitations } from "@/components/Invitations";
 import { RecordForm } from "@/components/RecordForm";
@@ -15,9 +16,14 @@ import { useFetch } from "@/lib/hooks";
 import type { Farm } from "@/lib/types";
 import { td, tr } from "@/lib/i18n";
 
+/** Only then are the figures of all farms worth asking for. Workers do not see money. */
+const groupsWithMany = (farms: Farm[] | null) => Boolean(farms?.some((f) => f.my_role !== "worker" && farms.some((g) => g.id !== f.id && g.organization === f.organization)));
+
 export default function FarmsPage() {
   const user = useRequireUser();
   const { data: farms, reload } = useFetch<Farm[]>(user ? "/farms/" : null);
+  const many = groupsWithMany(farms);
+  const { data: figures } = useFetch<{ farms: FarmRow[] }>(many ? "/dashboard/" : null);
   const [open, setOpen] = useState(false);
   const districts = useDistricts(open);
   const ownerOrgs = user?.memberships?.filter((m) => m.role === "owner") ?? [];
@@ -50,6 +56,7 @@ export default function FarmsPage() {
             {groups.map((g) => (
               <section key={g.id}>
                 {groups.length > 1 && <h2 className="mb-3 text-[0.9375rem] font-semibold text-stone-600">{g.name}</h2>}
+                {figures && <AllFarms rows={figures.farms.filter((r) => r.organization_id === g.id)} unit={g.farms[0].preferred_land_unit} />}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {g.farms.map((f) => (
                     <Link

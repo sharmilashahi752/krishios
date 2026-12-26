@@ -11,9 +11,9 @@ from crops.views import CropViewSet, MarketPriceViewSet, TaskTemplateViewSet, fa
 from diary.views import (
     ActivityViewSet, CropCycleViewSet, ExpenseViewSet, HarvestViewSet, InventoryItemViewSet, LoanRepaymentViewSet,
     LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
-    LabourerViewSet, WorkDayViewSet, public_harvest, record_work, waiting_days,
+    LabourerViewSet, WorkDayViewSet, public_harvest, read_bill, record_work, save_bill, waiting_days,
 )
-from farms.views import FarmViewSet, FieldViewSet, land_units
+from farms.views import FarmViewSet, FieldViewSet, SoilTestViewSet, land_units
 from planner.views import PlanViewSet
 from analytics.views import dashboard, farm_analytics_view, own_figures_view
 from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
@@ -29,6 +29,7 @@ router.register("organizations", OrganizationViewSet, basename="organization")
 router.register("invitations", InvitationViewSet, basename="invitation")
 router.register("farms", FarmViewSet)
 router.register("fields", FieldViewSet)
+router.register("soil-tests", SoilTestViewSet)
 router.register("crops", CropViewSet)
 router.register("task-templates", TaskTemplateViewSet)
 router.register("market-prices", MarketPriceViewSet)
@@ -69,6 +70,8 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/market/", farm_market_view),
     path("api/price-seasons/", price_seasons_view),
     path("api/farms/<int:farm_id>/work/", record_work),
+    path("api/farms/<int:farm_id>/read-bill/", read_bill),
+    path("api/farms/<int:farm_id>/save-bill/", save_bill),
     path("api/farms/<int:farm_id>/waiting-days/", waiting_days),
     path("api/public/harvests/<str:token>/", public_harvest),
     path("api/farms/<int:farm_id>/nearby-diseases/", nearby_diseases),

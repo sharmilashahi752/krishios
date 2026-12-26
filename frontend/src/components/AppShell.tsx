@@ -68,7 +68,7 @@ const FARM_GROUPS: NavGroup[] = [
       { href: "/activities", label: "Daily log", icon: "diary" },
       { href: "/inventory", label: "Inventory", icon: "inventory" },
       { href: "/harvests", label: "Harvests & sales", icon: "harvest" },
-      { href: "/fertilizer", label: "Fertiliser calculator", icon: "crop" },
+      { href: "/fertilizer", label: "Soil and fertiliser", icon: "crop" },
     ],
   },
   { title: "Krishi Vision", icon: "vision", items: [{ href: "/vision", label: "Disease check", icon: "camera" }] },
@@ -79,6 +79,7 @@ const FARM_GROUPS: NavGroup[] = [
     items: [
       { href: "/analytics", label: "Performance", icon: "analytics", editorsOnly: true },
       { href: "/report", label: "Plan vs actual", icon: "report", editorsOnly: true },
+      { href: "/statement", label: "Farm statement", icon: "book", editorsOnly: true },
     ],
   },
   {
@@ -329,7 +330,7 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
   return (
     <div className="flex min-h-screen w-full">
       {/* Desktop sidebar */}
-      <div className="sticky top-0 hidden h-screen shrink-0 p-4 pr-0 md:block">
+      <div className="sticky top-0 hidden h-screen shrink-0 p-4 pr-0 md:block print:hidden">
         <Sidebar farm={farm} collapsed={collapsed} setCollapsed={toggle} />
       </div>
 
@@ -343,7 +344,7 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[4.75rem] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex print:hidden h-[4.75rem] items-center gap-3 bg-canvas/90 px-4 backdrop-blur sm:px-6">
           <button onClick={() => setMobileOpen(true)} className="rounded-full border border-line bg-white p-2 md:hidden" aria-label={tr("Open menu")}>
             <Icon name="menu" />
           </button>
@@ -362,7 +363,9 @@ export function AppShell({ farm, children }: { farm?: Farm; children: ReactNode 
             <LanguageSwitch />
           </div>
         </header>
-        <OfflineBar farmId={farm?.id} />
+        <div className="print:hidden">
+          <OfflineBar farmId={farm?.id} />
+        </div>
         <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6">{children}</main>
       </div>
     </div>

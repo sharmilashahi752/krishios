@@ -323,6 +323,7 @@ export const neServer: Record<string, string> = {
   "The end date cannot be before the start date.": "सकिने मिति सुरु मितिभन्दा अघि हुन सक्दैन।",
   "You already have an item with this name.": "यो नामको सामान पहिल्यै छ।",
   "You already have a worker with this name.": "यो नामको कामदार पहिल्यै छ।",
+  "Fill in at least one number from the soil test.": "माटो परीक्षणको कम्तीमा एउटा अङ्क लेख्नुहोस्।",
   "This person has recorded work. Switch them off instead, so that the costs stay.": "यो व्यक्तिको काम लेखिएको छ। लागत नहराओस् भन्नाका लागि मेटाउनुको सट्टा काममा छैन भनेर राख्नुहोस्।",
   "Part of this day is already paid, so it cannot be deleted.": "यो दिनको केही ज्याला तिरिसकिएको छ, त्यसैले मेटाउन मिल्दैन।",
   "Choose each worker of this farm once.": "यो फार्मका हरेक कामदारलाई एक पटक मात्र छान्नुहोस्।",

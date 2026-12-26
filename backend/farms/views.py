@@ -6,9 +6,9 @@ from rest_framework.response import Response
 from accounts.permissions import EDITORS, OWNER, require_role, role_in
 from billing.services import check_room
 
-from .models import LAND_UNITS_HA, Farm, Field
+from .models import LAND_UNITS_HA, Farm, Field, SoilTest
 from .scoping import OrgScopedViewSet
-from .serializers import FarmSerializer, FieldSerializer
+from .serializers import FarmSerializer, FieldSerializer, SoilTestSerializer
 
 
 class FarmViewSet(OrgScopedViewSet):
@@ -69,11 +69,37 @@ class FarmViewSet(OrgScopedViewSet):
         require_role(request.user, farm.organization_id, EDITORS)
         return Response(money_owed(farm))
 
+    @action(detail=True, methods=["get"])
+    def statement(self, request, pk=None):
+        """Income and costs between ?from= and ?to=, by default this Nepali fiscal year."""
+        from django.utils import timezone
+        from rest_framework.fields import DateField
+
+        from diary.statement import fiscal_years, statement
+
+        farm = self.get_object()
+        require_role(request.user, farm.organization_id, EDITORS)
+        years = fiscal_years()
+        first, last = years[0][1:] if years else (timezone.localdate().replace(month=1, day=1), timezone.localdate())
+        q = request.query_params
+        if q.get("from") or q.get("to"):
+            first, last = (DateField().run_validation(q.get(k)) for k in ("from", "to"))
+            if last < first:
+                raise ValidationError({"detail": "The end date cannot be before the start date."})
+        return Response(statement(farm, first, last))
+
 
 class FieldViewSet(OrgScopedViewSet):
     queryset = Field.objects.select_related("farm")
     serializer_class = FieldSerializer
     filterset_fields = ["farm"]
+
+
+class SoilTestViewSet(OrgScopedViewSet):
+    queryset = SoilTest.objects.select_related("field__farm")
+    serializer_class = SoilTestSerializer
+    org_lookup = "field__farm__organization_id"
+    filterset_fields = ["field", "field__farm"]
 
 
 @api_view(["GET"])

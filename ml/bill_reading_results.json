@@ -1,0 +1,693 @@
+{
+ "bill_00_0.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-11-18",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2650.0
+   }
+  ],
+  "total": 4550.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_00_2.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-11-18",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2650.0
+   }
+  ],
+  "total": 4550.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_01_0.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-11-19",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Tomato seed 10 g 3 pkt",
+    "category": "seed",
+    "amount": 1260.0
+   },
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 570.0
+   },
+   {
+    "what": "Mancozeb 75 WP 500 g 2 pkt",
+    "category": "pesticide",
+    "amount": 920.0
+   }
+  ],
+  "total": 2750.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_01_1.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-11-19",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Tomato seed 10 g 3 pkt",
+    "category": "seed",
+    "amount": 1260.0
+   },
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 570.0
+   },
+   {
+    "what": "Mancozeb 75 WP 500 g 2 pkt",
+    "category": "pesticide",
+    "amount": 920.0
+   }
+  ],
+  "total": 2750.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_01_3.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Psal",
+  "date": "2026-11-19",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Tomato seed 10 g 3 pkt",
+    "category": "seed",
+    "amount": 1260.0
+   },
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 570.0
+   },
+   {
+    "what": "Mancozeb 75 WP 500 g 2 pkt",
+    "category": "pesticide",
+    "amount": 920.0
+   }
+  ],
+  "total": 2750.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_02_0.jpg": {
+  "is_bill": true,
+  "shop": "सुनौलो परीक्षण एग्रोभेट",
+  "date": "2026-11-07",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "युरिया २",
+    "category": "fertilizer",
+    "amount": 1900.0
+   },
+   {
+    "what": "गोलभेंडाको बीउ १० ग्राम ३",
+    "category": "seed",
+    "amount": 1260.0
+   },
+   {
+    "what": "म्यान्कोजेब ५०० ग्राम २",
+    "category": "pesticide",
+    "amount": 920.0
+   }
+  ],
+  "total": 4080.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_02_2.jpg": {
+  "is_bill": true,
+  "shop": "सुनौलो परीक्षण एग्रोभेट",
+  "date": "2026-11-07",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "युरिया २",
+    "category": "fertilizer",
+    "amount": 1100.0
+   },
+   {
+    "what": "गोलभेंडाको बीउ १० ग्राम ३",
+    "category": "seed",
+    "amount": 1260.0
+   },
+   {
+    "what": "म्यान्कोजेब ५०० ग्राम २",
+    "category": "pesticide",
+    "amount": 920.0
+   }
+  ],
+  "total": 4080.0,
+  "paid": null,
+  "warnings": [
+   "does_not_add_up"
+  ]
+ },
+ "bill_03_0.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-09-30",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "डीएपी 1",
+    "category": "fertilizer",
+    "amount": 2551.24
+   },
+   {
+    "what": "बन्दाको बीउ 2",
+    "category": "seed",
+    "amount": 548.76
+   }
+  ],
+  "total": 3100.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_03_1.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-09-30",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "डीएपी 1",
+    "category": "fertilizer",
+    "amount": 2551.24
+   },
+   {
+    "what": "बन्दाको बीउ 2",
+    "category": "seed",
+    "amount": 548.76
+   }
+  ],
+  "total": 3100.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_03_3.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-09-30",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "डीएपी 1",
+    "category": "fertilizer",
+    "amount": 2551.24
+   },
+   {
+    "what": "बन्दाको बीउ 2",
+    "category": "seed",
+    "amount": 548.76
+   }
+  ],
+  "total": 3100.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_04_0.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-10-02",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Knapsack sprayer 16 L 1 pc",
+    "category": "equipment",
+    "amount": 4351.0
+   }
+  ],
+  "total": 4351.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_04_2.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-10-02",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Knapsack sprayer 16 L 1 pc",
+    "category": "equipment",
+    "amount": 4351.0
+   }
+  ],
+  "total": 4351.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_06_0.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-11-27",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2650.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 6050.0,
+  "paid": 3000.0,
+  "warnings": []
+ },
+ "bill_06_2.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-11-27",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2650.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 6050.0,
+  "paid": 3000.0,
+  "warnings": []
+ },
+ "bill_07_0.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-07-24",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "गोलभेंडाको बीउ १० ग्राम ३",
+    "category": "seed",
+    "amount": 1260.0
+   }
+  ],
+  "total": 1260.0,
+  "paid": 1000.0,
+  "warnings": []
+ },
+ "bill_07_1.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-07-24",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "गोलभेंडाको बीउ १० ग्राम ३",
+    "category": "seed",
+    "amount": 1260.0
+   }
+  ],
+  "total": 1260.0,
+  "paid": 1000.0,
+  "warnings": []
+ },
+ "bill_07_3.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-07-24",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "गोलभेंडाको बीउ १० ग्राम ३",
+    "category": "seed",
+    "amount": 1260.0
+   }
+  ],
+  "total": 1260.0,
+  "paid": 1000.0,
+  "warnings": []
+ },
+ "bill_09_0.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-12-13",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "म्यानकोजेब ५०० ग्राम २",
+    "category": "pesticide",
+    "amount": 1039.58
+   },
+   {
+    "what": "स्प्रेयर १६ लिटर १",
+    "category": "equipment",
+    "amount": 4350.42
+   }
+  ],
+  "total": 5390.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_09_1.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-12-13",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "म्यानकोजेब ५०० ग्राम २",
+    "category": "pesticide",
+    "amount": 1039.58
+   },
+   {
+    "what": "स्प्रेयर १६ लिटर १",
+    "category": "equipment",
+    "amount": 4350.42
+   }
+  ],
+  "total": 5390.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_09_3.jpg": {
+  "is_bill": true,
+  "shop": "हरियो नमुना कृषि पसल",
+  "date": "2026-12-13",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "म्यानकोजेब ५०० ग्राम 2",
+    "category": "pesticide",
+    "amount": 1039.58
+   },
+   {
+    "what": "स्प्रेयर १६ लिटर 1",
+    "category": "equipment",
+    "amount": 4350.42
+   }
+  ],
+  "total": 5390.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_10_0.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": null,
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 570.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 2070.0,
+  "paid": null,
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "bill_10_2.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": null,
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 570.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 2070.0,
+  "paid": null,
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "bill_11_0.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-12-16",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   }
+  ],
+  "total": 1900.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_11_1.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-12-16",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   }
+  ],
+  "total": 1900.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_11_3.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-12-16",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1900.0
+   }
+  ],
+  "total": 1900.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_05_0.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-09-14",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Drip pipe 16 mm 100 m",
+    "category": "irrigation",
+    "amount": 1800.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 3300.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_05_1.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-09-14",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Drip pipe 16 mm 100 m",
+    "category": "irrigation",
+    "amount": 1800.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 3300.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_05_3.jpg": {
+  "is_bill": true,
+  "shop": "Hariyo Namuna Krishi Pasal",
+  "date": "2026-09-14",
+  "date_was_bs": true,
+  "lines": [
+   {
+    "what": "Drip pipe 16 mm 100 m",
+    "category": "irrigation",
+    "amount": 1800.0
+   },
+   {
+    "what": "Transport by tractor 1 trip",
+    "category": "transport",
+    "amount": 1500.0
+   }
+  ],
+  "total": 3300.0,
+  "paid": null,
+  "warnings": []
+ },
+ "bill_08_0.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-09-25",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1847.8
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2577.2
+   },
+   {
+    "what": "Tomato seed 10 g 3 pkt",
+    "category": "seed",
+    "amount": 1225.38
+   },
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 554.34
+   },
+   {
+    "what": "Mancozeb 75 WP 500 g 2 pkt",
+    "category": "pesticide",
+    "amount": 894.73
+   },
+   {
+    "what": "Drip pipe 16 mm 100 m",
+    "category": "irrigation",
+    "amount": 1750.55
+   }
+  ],
+  "total": 8850.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ },
+ "bill_08_2.jpg": {
+  "is_bill": true,
+  "shop": "Sunaulo Test Agrovet",
+  "date": "2026-09-25",
+  "date_was_bs": false,
+  "lines": [
+   {
+    "what": "Urea 2 bag",
+    "category": "fertilizer",
+    "amount": 1847.8
+   },
+   {
+    "what": "DAP 1 bag",
+    "category": "fertilizer",
+    "amount": 2577.2
+   },
+   {
+    "what": "Tomato seed 10 g 3 pkt",
+    "category": "seed",
+    "amount": 1225.38
+   },
+   {
+    "what": "Cabbage seed 2 pkt",
+    "category": "seed",
+    "amount": 554.34
+   },
+   {
+    "what": "Mancozeb 75 WP 500 g 2 pkt",
+    "category": "pesticide",
+    "amount": 894.73
+   },
+   {
+    "what": "Drip pipe 16 mm 100 m",
+    "category": "irrigation",
+    "amount": 1750.55
+   }
+  ],
+  "total": 8850.0,
+  "paid": null,
+  "warnings": [
+   "spread"
+  ]
+ }
+}

@@ -30,6 +30,7 @@ const PARTS: { title: Key; points: Key[] }[] = [
     points: [
       "Google Gemini: your Copilot questions, the records needed to answer them, the facts behind the AI plan for the day, and the text of the documents you add. Google's own terms apply. Do not write anything there that must stay secret.",
       "A leaf photo, only if you press “Ask Gemini for a second opinion”: it goes to Google without the place and time stored in it.",
+      "A photo of a shop bill, only if you use “Photo of a bill”: it goes to Google without the place and time stored in it, and KrishiOS does not keep it.",
       "Your voice, only if you press the microphone: your browser turns it into text. Chrome sends the sound to Google for this. KrishiOS keeps only the text.",
       "Alerts on your device, only if you switch them on: they pass through the push service of your browser (Google, Mozilla, Microsoft or Apple). The text is encrypted for your device, so they cannot read it.",
       "Open-Meteo, for the weather: only the position of your district headquarters.",

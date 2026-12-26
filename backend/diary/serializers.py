@@ -504,6 +504,13 @@ class WorkDaySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "date", "days", "crop_name", "amount_npr", "due_npr"]
 
 
+def _cycle_of(farm, attrs):
+    if attrs.get("cycle"):
+        attrs["cycle"] = farm.cycles.filter(id=attrs["cycle"]).first()
+        if attrs["cycle"] is None:
+            raise serializers.ValidationError({"cycle": "This belongs to a different farm."})
+
+
 class WorkSerializer(HappenedMixin, serializers.Serializer):
     """Several people on one date, as on the form."""
 
@@ -518,12 +525,29 @@ class WorkSerializer(HappenedMixin, serializers.Serializer):
 
     def validate(self, attrs):
         farm = self.context["farm"]
+        _cycle_of(farm, attrs)
         people = {p.id: p for p in farm.labourers.filter(id__in=[r["labourer"] for r in attrs["rows"]])}
         if len(people) != len(attrs["rows"]):
             raise serializers.ValidationError({"rows": "Choose each worker of this farm once."})
         attrs["rows"] = [(people[r["labourer"]], r["days"]) for r in attrs["rows"]]
-        if attrs.get("cycle"):
-            attrs["cycle"] = farm.cycles.filter(id=attrs["cycle"]).first()
-            if attrs["cycle"] is None:
-                raise serializers.ValidationError({"cycle": "This belongs to a different farm."})
+        return attrs
+
+
+class BillSerializer(HappenedMixin, serializers.Serializer):
+    """The lines of a bill as the person left them on the form."""
+
+    class Row(serializers.Serializer):
+        description = serializers.CharField(max_length=200, allow_blank=True)
+        category = serializers.ChoiceField(choices=Expense.Category.choices)
+        amount_npr = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
+
+    date = serializers.DateField()
+    supplier = serializers.CharField(max_length=120, allow_blank=True)
+    cycle = serializers.IntegerField(required=False, allow_null=True)
+    paid_npr = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True)
+    rows = Row(many=True, allow_empty=False, max_length=30)
+
+    def validate(self, attrs):
+        _cycle_of(self.context["farm"], attrs)
+        _check_paid(attrs.get("paid_npr"), sum(r["amount_npr"] for r in attrs["rows"]))
         return attrs

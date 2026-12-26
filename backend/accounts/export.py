@@ -17,6 +17,7 @@ TABLES = {
     "change log": ("accounts.AuditLog", "organization"),
     "farms": ("farms.Farm", "organization"),
     "fields": ("farms.Field", "farm__organization"),
+    "soil tests": ("farms.SoilTest", "field__farm__organization"),
     "crop plans": ("planner.Plan", "farm__organization"),
     "crop plan items": ("planner.PlanItem", "plan__farm__organization"),
     "crop cycles": ("diary.CropCycle", "farm__organization"),

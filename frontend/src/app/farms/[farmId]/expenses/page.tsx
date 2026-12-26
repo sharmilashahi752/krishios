@@ -1,12 +1,16 @@
 "use client";
+import { useState } from "react";
+
+import { BillPhoto } from "@/components/BillPhoto";
 import { RecordsSection } from "@/components/RecordsPage";
 import { Owed } from "@/components/Owed";
 import { Button, PageHeader } from "@/components/ui";
 import { downloadCsv } from "@/lib/csv";
+import { CATEGORIES } from "@/lib/expenses";
 import { useFarm } from "@/lib/farm";
 import { day, npr, today } from "@/lib/format";
 import { useCycleOptions } from "@/lib/useCycles";
-import { td, tr, type Key } from "@/lib/i18n";
+import { td, tr } from "@/lib/i18n";
 
 interface Expense {
   id: number;
@@ -22,24 +26,16 @@ interface Expense {
   due_npr: number;
 }
 
-const CATEGORIES: { value: string; label: Key }[] = [
-  { value: "seed", label: "Seeds and seedlings" },
-  { value: "fertilizer", label: "Fertilizer and compost" },
-  { value: "pesticide", label: "Pesticide" },
-  { value: "labour", label: "Labour" },
-  { value: "irrigation", label: "Irrigation" },
-  { value: "equipment", label: "Equipment and tools" },
-  { value: "transport", label: "Transport" },
-  { value: "other", label: "Other" },
-];
-
 export default function ExpensesPage() {
   const { farm, canEdit } = useFarm();
   const { options } = useCycleOptions(farm.id);
+  const [saved, setSaved] = useState(0);
   return (
     <>
       <PageHeader title={tr("Expenses")} subtitle={tr("Link each cost to a crop cycle when you can, so KrishiOS can work out each crop's real profit.")} />
       <RecordsSection<Expense>
+        key={saved}
+        actions={canEdit && <BillPhoto farm={farm.id} cycles={options} onSaved={() => setSaved(saved + 1)} />}
         listPath={`/expenses/?farm=${farm.id}`}
         apiPath="/expenses/"
         canAdd={canEdit}

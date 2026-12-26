@@ -36,7 +36,7 @@ class FarmTools:
         data.update(
             farm=f.name, location=", ".join(x for x in (f.municipality, f.district) if x),
             total_area_ha=round(f.total_area_ha, 4), land_unit=f.preferred_land_unit,
-            fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type} for x in f.fields.all()],
+            fields=[{"name": x.name, "area_ha": x.area_ha, "irrigated": x.irrigated, "soil": x.soil_type, **self._soil(x)} for x in f.fields.prefetch_related("soil_tests")],
             do_not_harvest_before=[{"crop": w["crop"], "date": str(w["until"]), "because": f"{w['item']} was used on {w['used']}"}
                                    for w in safety.still_waiting(f)],
             active_crops=[{"crop": c.crop.name, "area_ha": c.area_ha, "status": c.status, "started": str(c.start_date),
@@ -138,6 +138,17 @@ class FarmTools:
                 "revenue": sum(s.amount_npr for s in rows),
                 "recent": [{"date": str(s.date), "crop": s.cycle.crop.name, "buyer": s.buyer, "kg": s.quantity_kg,
                             "price": float(s.price_npr_per_kg)} for s in rows[:10]]}
+
+    @staticmethod
+    def _soil(field):
+        t = next(iter(field.soil_tests.all()), None)
+        if t is None:
+            return {}
+        numbers = {k: getattr(t, k) for k in ("ph", "organic_matter_pct", "nitrogen_pct", "phosphorus_kg_ha", "potash_kg_ha") if getattr(t, k) is not None}
+        dose = {k: getattr(t, f"dose_{k}_kg") for k in "npk" if getattr(t, f"dose_{k}_kg") is not None}
+        if dose:
+            numbers[f"dose_advised_by_the_laboratory_kg_per_{t.dose_per}"] = {**dose, "crop": t.dose_crop or None}
+        return {"soil_test": {"date": str(t.date), **numbers}}
 
     def disease_checks(self):
         from vision.models import Inspection

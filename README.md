@@ -79,9 +79,20 @@ crop (half days too). Each day is also a labour expense on credit, so crop profi
 without a second set of books. A payment fills the oldest days first and can never be more than what is owed; a new wage
 does not change days already recorded (`backend/diary/wages.py`). KrishiOS only records payments, it sends no money.
 
-**Fertiliser calculator.** Turns a dose of N, P₂O₅ and K₂O from a soil test or technician into kilograms and 50 kg bags of
-DAP, urea and potash for a field (`frontend/src/lib/fertilizer.ts`). It suggests no dose, because we found no official
-Nepali figures for all five crops.
+**Soil tests and fertiliser.** The numbers of a soil laboratory are kept for each field as the laboratory wrote them,
+without a verdict. The calculator turns a dose of N, P₂O₅ and K₂O from a soil test or technician into kilograms and 50 kg bags of
+DAP, urea and potash for a field (`frontend/src/lib/fertilizer.ts`). The dose of the newest soil test fills it in with
+one press. It suggests no dose itself, because we found no official Nepali figures for all five crops.
+
+**Photo of a shop bill.** Gemini copies the lines of a bill (`backend/diary/bill.py`); Bikram Sambat dates, discounts, VAT and
+the sum are worked out and checked in code, and the person corrects the lines before anything is saved. The photo is not
+kept, and one reading uses one AI question. On 30 made-up bills (`ml/make_test_bills.cjs`, drawn by a computer, in English,
+Nepali and handwriting-like fonts, some tilted, dark or blurred) every number was right on 29, and the one with a wrong
+number was flagged because its lines did not add up. Real handwriting is harder and has not been measured.
+
+**Farm statement and all farms together.** `/statement` prints income, costs, interest and loans between two dates, by
+default the Nepali fiscal year, for a bank or cooperative (`backend/diary/statement.py`). A business with two or more farms
+sees them side by side under My farms.
 
 **Waiting days and the page for buyers.** A pesticide in the inventory can hold the waiting days from its label. When it
 is used on a crop, KrishiOS says until when not to pick it (`backend/diary/safety.py`). For any harvest an owner or
@@ -357,7 +368,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 45 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 49 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;
@@ -369,7 +380,7 @@ is guided, tries a plan, pays and is approved; an owner downloads the records an
 All under `/api/`, JWT auth (`POST /api/auth/token/`).
 
 - `auth/register/`, `auth/me/`, `auth/password/`, `auth/reset-password/`, `organizations/` (+ `members/`, `invitations/`, `leave/`, `audit-log/`), `invitations/` (+ `accept/`, `decline/`), `dashboard/`
-- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `analytics/`, `weather/`, `market/`), `fields/`, `land-units/`, `districts/`
+- `farms/` (+ `summary/`, `report/?plan=`, `money/`, `statement/?from=&to=`, `read-bill/`, `save-bill/`, `work/`, `analytics/`, `weather/`, `market/`), `fields/`, `soil-tests/`, `labourers/` (+ `pay/`), `work-days/`, `land-units/`, `districts/`
 - `crops/`, `task-templates/`, `market-prices/`, `diseases/`
 - `plans/` (`preview/`, `approve/`, `archive/`, `finance/`, `simulate/`)
 - `cycles/`, `tasks/`, `activities/`, `expenses/`, `loans/`, `loan-repayments/`, `other-income/`, `inventory/`, `stock-movements/`, `harvests/`, `sales/`

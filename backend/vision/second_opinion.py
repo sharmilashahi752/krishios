@@ -38,10 +38,10 @@ def available():
     return bool(settings.GEMINI_API_KEY)
 
 
-def small_jpeg(data):
+def small_jpeg(data, side=MAX_SIDE):
     """Smaller, and written anew, so the place and time stored in the photo are not sent."""
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
+    img.thumbnail((side, side))
     clean = Image.new("RGB", img.size)
     clean.paste(img)
     out = io.BytesIO()

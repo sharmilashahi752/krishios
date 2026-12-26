@@ -44,6 +44,14 @@ def to_bs(date: dt.date):
     return None
 
 
+def to_ad(year, month, day):
+    """The AD date of a B.S. date. ValueError for a day that does not exist or is outside the table."""
+    if not (0 <= year - FIRST_YEAR < len(MONTH_DAYS) and 1 <= month <= 12 and 1 <= day <= MONTH_DAYS[year - FIRST_YEAR][month - 1]):
+        raise ValueError("no such date")
+    before = sum(map(sum, MONTH_DAYS[:year - FIRST_YEAR])) + sum(MONTH_DAYS[year - FIRST_YEAR][:month - 1])
+    return FIRST_DAY + dt.timedelta(days=before + day - 1)
+
+
 def label(date: dt.date) -> str:
     """"5 पुस 2083", or the AD date outside the table."""
     bs = to_bs(date)
