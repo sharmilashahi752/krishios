@@ -15,6 +15,7 @@ import django  # noqa: E402
 django.setup()
 from django.conf import settings  # noqa: E402
 
+from copilot import photo_reader  # noqa: E402
 from diary import bill  # noqa: E402
 
 folder, out = Path(sys.argv[1]), Path(sys.argv[2])
@@ -27,7 +28,7 @@ for name, t in truth.items():
         try:
             r = bill.read((folder / name).read_bytes(), models=[settings.GEMINI_FALLBACK_MODEL])
             break
-        except bill.NotRead as e:
+        except photo_reader.NotRead as e:
             print("again", name, str(e)[:100], flush=True)
             time.sleep(25)
     else:

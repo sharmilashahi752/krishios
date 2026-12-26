@@ -1,0 +1,629 @@
+{
+ "soil_00_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-11-18",
+  "samples": [
+   {
+    "name": "S-101",
+    "values": {
+     "ph": 5.8,
+     "organic_matter_pct": 2.1,
+     "nitrogen_pct": 0.11,
+     "phosphorus_kg_ha": 34.2,
+     "potash_kg_ha": 182.0,
+     "dose_n_kg": 200.0,
+     "dose_p_kg": 180.0,
+     "dose_k_kg": 100.0,
+     "dose_per": "ha",
+     "dose_crop": "Tomato"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_00_2.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-11-18",
+  "samples": [
+   {
+    "name": "S-101",
+    "values": {
+     "ph": 5.8,
+     "organic_matter_pct": 2.1,
+     "nitrogen_pct": 0.11,
+     "phosphorus_kg_ha": 34.2,
+     "potash_kg_ha": 182.0,
+     "dose_n_kg": 200.0,
+     "dose_p_kg": 180.0,
+     "dose_k_kg": 100.0,
+     "dose_per": "ha",
+     "dose_crop": "Tomato"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_01_0.jpg": {
+  "is_report": true,
+  "lab": "नमुना परीक्षण माटो प्रयोगशाला",
+  "date": "2026-11-19",
+  "samples": [
+   {
+    "name": "१",
+    "values": {
+     "ph": 6.4,
+     "organic_matter_pct": 3.05,
+     "nitrogen_pct": 0.15,
+     "phosphorus_kg_ha": 58.6,
+     "potash_kg_ha": 241.5,
+     "dose_n_kg": 10.0,
+     "dose_p_kg": 9.0,
+     "dose_k_kg": 5.0,
+     "dose_per": "ropani",
+     "dose_crop": "काउली"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_01_1.jpg": {
+  "is_report": true,
+  "lab": "नमुना परीक्षण माटो प्रयोगशाला",
+  "date": "2026-11-19",
+  "samples": [
+   {
+    "name": "१",
+    "values": {
+     "ph": 6.4,
+     "organic_matter_pct": 3.05,
+     "nitrogen_pct": 0.15,
+     "phosphorus_kg_ha": 58.6,
+     "potash_kg_ha": 241.5,
+     "dose_n_kg": 10.0,
+     "dose_p_kg": 9.0,
+     "dose_k_kg": 5.0,
+     "dose_per": "ropani",
+     "dose_crop": "काउली"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_01_3.jpg": {
+  "is_report": true,
+  "lab": "नमुना परीक्षण माटो प्रयोगशाला",
+  "date": "2026-11-19",
+  "samples": [
+   {
+    "name": "१",
+    "values": {
+     "ph": 6.4,
+     "organic_matter_pct": 3.05,
+     "nitrogen_pct": 0.15,
+     "phosphorus_kg_ha": 58.6,
+     "potash_kg_ha": 241.5,
+     "dose_n_kg": 10.0,
+     "dose_p_kg": 9.0,
+     "dose_k_kg": 5.0,
+     "dose_per": "ropani",
+     "dose_crop": "काउली"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_02_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-11-07",
+  "samples": [
+   {
+    "name": "North field",
+    "values": {
+     "ph": 7.7,
+     "organic_matter_pct": 1.2,
+     "nitrogen_pct": 0.06,
+     "phosphorus_kg_ha": 12.8,
+     "potash_kg_ha": 96.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_02_2.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-11-07",
+  "samples": [
+   {
+    "name": "North field",
+    "values": {
+     "ph": 7.7,
+     "organic_matter_pct": 1.2,
+     "nitrogen_pct": 0.06,
+     "phosphorus_kg_ha": 12.8,
+     "potash_kg_ha": 96.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_03_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-10-02",
+  "samples": [
+   {
+    "name": "A",
+    "values": {
+     "ph": 5.2,
+     "organic_matter_pct": 1.9,
+     "nitrogen_pct": 0.09,
+     "phosphorus_kg_ha": 21.0,
+     "potash_kg_ha": 150.0
+    },
+    "notes": []
+   },
+   {
+    "name": "B",
+    "values": {
+     "ph": 6.1,
+     "organic_matter_pct": 2.6,
+     "nitrogen_pct": 0.13,
+     "phosphorus_kg_ha": 47.0,
+     "potash_kg_ha": 210.0
+    },
+    "notes": []
+   },
+   {
+    "name": "C",
+    "values": {
+     "ph": 6.9,
+     "organic_matter_pct": 3.4,
+     "nitrogen_pct": 0.17,
+     "phosphorus_kg_ha": 66.0,
+     "potash_kg_ha": 305.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_03_1.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-10-02",
+  "samples": [
+   {
+    "name": "A",
+    "values": {
+     "ph": 5.2,
+     "organic_matter_pct": 1.9,
+     "nitrogen_pct": 0.09,
+     "phosphorus_kg_ha": 21.0,
+     "potash_kg_ha": 150.0
+    },
+    "notes": []
+   },
+   {
+    "name": "B",
+    "values": {
+     "ph": 6.1,
+     "organic_matter_pct": 2.6,
+     "nitrogen_pct": 0.13,
+     "phosphorus_kg_ha": 47.0,
+     "potash_kg_ha": 210.0
+    },
+    "notes": []
+   },
+   {
+    "name": "C",
+    "values": {
+     "ph": 6.9,
+     "organic_matter_pct": 3.4,
+     "nitrogen_pct": 0.17,
+     "phosphorus_kg_ha": 66.0,
+     "potash_kg_ha": 305.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_03_3.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-10-02",
+  "samples": [
+   {
+    "name": "A",
+    "values": {
+     "ph": 5.2,
+     "organic_matter_pct": 1.9,
+     "nitrogen_pct": 0.09,
+     "phosphorus_kg_ha": 21.0,
+     "potash_kg_ha": 150.0
+    },
+    "notes": []
+   },
+   {
+    "name": "B",
+    "values": {
+     "ph": 6.1,
+     "organic_matter_pct": 2.6,
+     "nitrogen_pct": 0.13,
+     "phosphorus_kg_ha": 47.0,
+     "potash_kg_ha": 210.0
+    },
+    "notes": []
+   },
+   {
+    "name": "C",
+    "values": {
+     "ph": 6.9,
+     "organic_matter_pct": 3.4,
+     "nitrogen_pct": 0.17,
+     "phosphorus_kg_ha": 66.0,
+     "potash_kg_ha": 305.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_04_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-09-30",
+  "samples": [
+   {
+    "name": "Lab 77",
+    "values": {
+     "ph": 6.0,
+     "organic_matter_pct": 2.4,
+     "nitrogen_pct": 0.12,
+     "phosphorus_kg_ha": null,
+     "potash_kg_ha": null
+    },
+    "notes": [
+     "phosphorus_unit",
+     "potassium_unit"
+    ]
+   }
+  ],
+  "warnings": []
+ },
+ "soil_04_2.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-09-30",
+  "samples": [
+   {
+    "name": "Lab 77",
+    "values": {
+     "ph": 6.0,
+     "organic_matter_pct": 2.4,
+     "nitrogen_pct": 0.12,
+     "phosphorus_kg_ha": null,
+     "potash_kg_ha": null
+    },
+    "notes": [
+     "phosphorus_unit",
+     "potassium_unit"
+    ]
+   }
+  ],
+  "warnings": []
+ },
+ "soil_05_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-09-25",
+  "samples": [
+   {
+    "name": "K-5",
+    "values": {
+     "ph": 5.5,
+     "organic_matter_pct": 2.0,
+     "nitrogen_pct": 0.1,
+     "phosphorus_kg_ha": 35.1,
+     "potash_kg_ha": 142.1,
+     "dose_n_kg": 7.0,
+     "dose_p_kg": 6.0,
+     "dose_k_kg": 3.5,
+     "dose_per": "kattha",
+     "dose_crop": "Cabbage"
+    },
+    "notes": [
+     "phosphorus_changed",
+     "potassium_changed"
+    ]
+   }
+  ],
+  "warnings": []
+ },
+ "soil_05_1.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-09-25",
+  "samples": [
+   {
+    "name": "K-5",
+    "values": {
+     "ph": 5.5,
+     "organic_matter_pct": 2.0,
+     "nitrogen_pct": 0.1,
+     "phosphorus_kg_ha": 35.1,
+     "potash_kg_ha": 142.1,
+     "dose_n_kg": 7.0,
+     "dose_p_kg": 6.0,
+     "dose_k_kg": 3.5,
+     "dose_per": "kattha",
+     "dose_crop": "Cabbage"
+    },
+    "notes": [
+     "phosphorus_changed",
+     "potassium_changed"
+    ]
+   }
+  ],
+  "warnings": []
+ },
+ "soil_05_3.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-09-25",
+  "samples": [
+   {
+    "name": "K-5",
+    "values": {
+     "ph": 5.5,
+     "organic_matter_pct": 2.0,
+     "nitrogen_pct": 0.1,
+     "phosphorus_kg_ha": 35.1,
+     "potash_kg_ha": 142.1,
+     "dose_n_kg": 7.0,
+     "dose_p_kg": 6.0,
+     "dose_k_kg": 3.5,
+     "dose_per": "kattha",
+     "dose_crop": "Cabbage"
+    },
+    "notes": [
+     "phosphorus_changed",
+     "potassium_changed"
+    ]
+   }
+  ],
+  "warnings": []
+ },
+ "soil_06_0.jpg": {
+  "is_report": true,
+  "lab": "नमुना परीक्षण माटो प्रयोगशाला",
+  "date": "2026-09-14",
+  "samples": [
+   {
+    "name": "३",
+    "values": {
+     "ph": 4.9,
+     "organic_matter_pct": 1.45,
+     "nitrogen_pct": 0.07,
+     "phosphorus_kg_ha": 9.5,
+     "potash_kg_ha": 88.0,
+     "dose_n_kg": 150.0,
+     "dose_p_kg": 100.0,
+     "dose_k_kg": 80.0,
+     "dose_per": "ha",
+     "dose_crop": "आलु"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_06_2.jpg": {
+  "is_report": true,
+  "lab": "नमुना परीक्षण माटो प्रयोगशाला",
+  "date": "2026-09-14",
+  "samples": [
+   {
+    "name": "३",
+    "values": {
+     "ph": 4.9,
+     "organic_matter_pct": 1.45,
+     "nitrogen_pct": 0.07,
+     "phosphorus_kg_ha": 9.5,
+     "potash_kg_ha": 80.0,
+     "dose_n_kg": 150.0,
+     "dose_p_kg": 100.0,
+     "dose_k_kg": 80.0,
+     "dose_per": "ha",
+     "dose_crop": "आलु"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_07_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": null,
+  "samples": [
+   {
+    "name": "Plot 2",
+    "values": {
+     "ph": 6.7,
+     "organic_matter_pct": null,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 40.0,
+     "potash_kg_ha": null
+    },
+    "notes": []
+   }
+  ],
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "soil_07_1.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": null,
+  "samples": [
+   {
+    "name": "Plot 2",
+    "values": {
+     "ph": 6.7,
+     "organic_matter_pct": null,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 40.0,
+     "potash_kg_ha": null
+    },
+    "notes": []
+   }
+  ],
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "soil_07_3.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": null,
+  "samples": [
+   {
+    "name": "Plot 2",
+    "values": {
+     "ph": 6.7,
+     "organic_matter_pct": null,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 40.0,
+     "potash_kg_ha": null
+    },
+    "notes": []
+   }
+  ],
+  "warnings": [
+   "no_date"
+  ]
+ },
+ "soil_08_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-07-24",
+  "samples": [
+   {
+    "name": "T-9",
+    "values": {
+     "ph": 8.1,
+     "organic_matter_pct": 0.95,
+     "nitrogen_pct": 0.05,
+     "phosphorus_kg_ha": 28.4,
+     "potash_kg_ha": 330.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_08_2.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-07-24",
+  "samples": [
+   {
+    "name": "T-9",
+    "values": {
+     "ph": 8.1,
+     "organic_matter_pct": 0.95,
+     "nitrogen_pct": 0.05,
+     "phosphorus_kg_ha": 28.4,
+     "potash_kg_ha": 330.0
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_09_0.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-12-13",
+  "samples": [
+   {
+    "name": "Upper",
+    "values": {
+     "ph": 5.9,
+     "organic_matter_pct": 2.75,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 51.0,
+     "potash_kg_ha": 199.0,
+     "dose_n_kg": 12.0,
+     "dose_p_kg": 8.0,
+     "dose_k_kg": 6.0,
+     "dose_per": "ropani",
+     "dose_crop": "Cucumber"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_09_1.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-12-13",
+  "samples": [
+   {
+    "name": "Upper",
+    "values": {
+     "ph": 5.9,
+     "organic_matter_pct": 2.75,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 51.0,
+     "potash_kg_ha": 199.0,
+     "dose_n_kg": 12.0,
+     "dose_p_kg": 8.0,
+     "dose_k_kg": 6.0,
+     "dose_per": "ropani",
+     "dose_crop": "Cucumber"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ },
+ "soil_09_3.jpg": {
+  "is_report": true,
+  "lab": "Namuna Test Soil Laboratory",
+  "date": "2026-12-13",
+  "samples": [
+   {
+    "name": "Upper",
+    "values": {
+     "ph": 5.9,
+     "organic_matter_pct": 2.75,
+     "nitrogen_pct": 0.14,
+     "phosphorus_kg_ha": 51.0,
+     "potash_kg_ha": 199.0,
+     "dose_n_kg": 12.0,
+     "dose_p_kg": 8.0,
+     "dose_k_kg": 6.0,
+     "dose_per": "ropani",
+     "dose_crop": "Cucumber"
+    },
+    "notes": []
+   }
+  ],
+  "warnings": []
+ }
+}

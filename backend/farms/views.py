@@ -1,10 +1,13 @@
 from django.db import transaction
-from rest_framework.decorators import action, api_view
+from django.shortcuts import get_object_or_404
+from rest_framework.decorators import action, api_view, parser_classes, throttle_classes
 from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, OWNER, require_role, role_in
 from billing.services import check_room
+from config.throttles import AIThrottle
 
 from .models import LAND_UNITS_HA, Farm, Field, SoilTest
 from .scoping import OrgScopedViewSet
@@ -93,6 +96,20 @@ class FieldViewSet(OrgScopedViewSet):
     queryset = Field.objects.select_related("farm")
     serializer_class = FieldSerializer
     filterset_fields = ["farm"]
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+@throttle_classes([AIThrottle])
+def read_soil_report(request, farm_id):
+    """Reads a photo of a laboratory's report. Saves nothing: the person checks the form first."""
+    from copilot import photo_reader
+
+    from . import soil_report
+
+    farm = get_object_or_404(Farm, id=farm_id, organization__memberships__user=request.user)
+    require_role(request.user, farm.organization_id, EDITORS)
+    return Response(photo_reader.from_request(request, farm.organization_id, soil_report.read))
 
 
 class SoilTestViewSet(OrgScopedViewSet):

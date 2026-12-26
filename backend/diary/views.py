@@ -1,4 +1,3 @@
-import logging
 import secrets
 
 from django.db import transaction
@@ -14,8 +13,7 @@ from rest_framework.response import Response
 
 from accounts.permissions import EDITORS, WORKER, audit, require_role, role_in
 from advisor.notify import tell_assigned
-from billing import services as billing
-from config.exceptions import AIUnavailable
+from copilot import photo_reader
 from config.throttles import AIThrottle, PublicThrottle
 from farms.models import Farm
 from farms.scoping import OrgScopedViewSet
@@ -32,7 +30,6 @@ from .serializers import (
 )
 
 ALL = EDITORS | {WORKER}
-log = logging.getLogger(__name__)
 
 
 class RecordedByMixin:
@@ -298,27 +295,8 @@ def _editors_farm(request, farm_id):
 @throttle_classes([AIThrottle])
 def read_bill(request, farm_id):
     """Reads a photo of a bill. Saves nothing: the person checks the lines first, then save_bill."""
-    from vision.second_opinion import available
-    from vision.serializers import PhotoSerializer
-
     farm = _editors_farm(request, farm_id)
-    org = farm.organization_id
-    if not available():
-        raise ValidationError({"detail": "The AI service is not set up on this server."})
-    s = PhotoSerializer(data=request.data)
-    s.is_valid(raise_exception=True)
-    photo = s.validated_data["image"]
-    photo.seek(0)
-    if not billing.consume(org, "ai_questions"):
-        raise billing.LimitReached("ai_questions", billing.tier_of(org).ai_questions)
-    try:
-        return Response(bill.known(farm, bill.read(photo.read())))
-    except Exception as e:
-        billing.refund(org, "ai_questions")
-        if isinstance(e, bill.NotRead):
-            log.warning("A bill could not be read: %s", e)
-            raise AIUnavailable from e
-        raise
+    return Response(photo_reader.from_request(request, farm.organization_id, lambda photo: bill.known(farm, bill.read(photo))))
 
 
 @api_view(["POST"])

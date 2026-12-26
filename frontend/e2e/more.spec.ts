@@ -182,3 +182,28 @@ test("the season review explains the profit, and marks numbers the AI made up", 
   await expect(page.getByText("they are not in your records: 99,999")).toBeVisible();
   await expect(page.getByText("Plan with Rs 99,999.")).toBeVisible();
 });
+
+test("a photo of a soil report fills in the form for the person to check", async ({ page }) => {
+  await login(page, "sita");
+  await openFarm(page);
+  await page.goto(page.url().replace(/\/?$/, "/fertilizer"));
+  const headers = { "access-control-allow-origin": new URL(page.url()).origin, "access-control-allow-credentials": "true" };
+  const sample = (name: string, ph: number, notes: string[] = []) => ({ name, notes, values: { ph, organic_matter_pct: 2.1, nitrogen_pct: null, phosphorus_kg_ha: null, potash_kg_ha: 180 } });
+  await page.route("**/read-soil-report/", (r) =>
+    r.request().method() === "OPTIONS"
+      ? r.fulfill({ headers: { ...headers, "access-control-allow-headers": "authorization,content-type,idempotency-key" } })
+      : r.fulfill({ headers, json: { is_report: true, lab: "Test Soil Lab", date: "2026-12-01", warnings: ["unsure"], samples: [sample("A", 5.1), sample("B", 6.3, ["phosphorus_unit"])] } }),
+  );
+  await page.getByRole("button", { name: "Photo of a report" }).click();
+  const box = page.getByRole("dialog");
+  await page.getByLabel("Photo of a report", { exact: true }).setInputFiles("public/icon-192.png");
+  await expect(box.getByText("Some numbers were hard to read.")).toBeVisible();
+  await expect(box.getByLabel("pH (optional)")).toHaveValue("5.1");
+  await box.getByRole("button", { name: "B", exact: true }).click();
+  await expect(box.getByLabel("pH (optional)")).toHaveValue("6.3");
+  await expect(box.getByText("Phosphorus is not in kg per hectare")).toBeVisible();
+  await box.getByLabel("pH (optional)").fill("6.4");
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /6.4 \(near neutral\)/ })).toBeVisible();
+});

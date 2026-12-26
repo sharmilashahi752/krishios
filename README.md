@@ -89,6 +89,11 @@ app (RFC 6238, `backend/accounts/two_step.py`). The key is stored encrypted, a c
 help when the phone is lost, a password reset does not go around it, and `/admin/` asks for the code too. A platform admin,
 or `python manage.py two_step_off <username>` on the server, helps someone who lost everything.
 
+**Photo of a soil report.** AI copies the numbers of a laboratory's report into the soil test form, for the person to check
+(`backend/farms/soil_report.py`). Units are handled in code: P becomes P2O5 and K becomes K2O, and a value that is not in kg per
+hectare is left empty and said to be so. Measured with the backup Gemini model on 25 photos drawn from 10 made-up reports: 24
+completely right, 206 of 207 numbers right, and the one misread digit came without a warning. Real reports were not measured.
+
 **Season review.** For each crop season: planned against actual, and the difference in profit split exactly into harvest, unsold
 crop, price and cost (`backend/advisor/season.py`). AI then writes what went well, what reduced the profit and what to do next
 time, from those figures, the farm's own earlier seasons, the usual price months and the farming guides. The app looks up every
@@ -359,7 +364,7 @@ cd backend
 pytest
 ```
 
-286 tests: the optimizer against hand-solved problems and 20 random problems;
+292 tests: the optimizer against hand-solved problems and 20 random problems;
 tenant isolation (`test_tenants.py` tries every private API address, action and link field
 as another business, and fails if a new address is not covered); role permissions; a full season from plan to sale; Finance
 (break-even maths, deterministic Monte Carlo, endpoints and roles); Analytics
@@ -382,7 +387,7 @@ To leave your own copy running, set `E2E_API_PORT=8010` and `E2E_WEB_PORT=3110` 
 
 They start a fresh copy of the demo farm (`backend/e2e.sqlite3`, made by
 `manage.py e2e_server`; your own database is not touched) and the built site on
-port 3100, and drive Microsoft Edge. 52 tests: a wrong password is refused; the
+port 3100, and drive Microsoft Edge. 53 tests: a wrong password is refused; the
 owner sees the season totals; the worker sees no money and no Expenses page; the
 planner finds a plan; Copilot answers from the records in offline mode; the app
 switches to Nepali; an invited person joins a second business and the two stay apart;

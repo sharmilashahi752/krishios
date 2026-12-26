@@ -13,7 +13,7 @@ from diary.views import (
     LoanViewSet, OtherIncomeViewSet, SaleViewSet, StockMovementViewSet, TaskViewSet,
     LabourerViewSet, OrderViewSet, WorkDayViewSet, order_stock, public_harvest, read_bill, record_work, save_bill, waiting_days,
 )
-from farms.views import FarmViewSet, FieldViewSet, SoilTestViewSet, land_units
+from farms.views import FarmViewSet, FieldViewSet, SoilTestViewSet, land_units, read_soil_report
 from planner.views import PlanViewSet
 from analytics.views import dashboard, farm_analytics_view, own_figures_view
 from copilot.views import ConversationViewSet, KnowledgeDocumentViewSet, copilot_status, knowledge_search
@@ -74,6 +74,7 @@ urlpatterns = [
     path("api/farms/<int:farm_id>/work/", record_work),
     path("api/farms/<int:farm_id>/order-stock/", order_stock),
     path("api/farms/<int:farm_id>/read-bill/", read_bill),
+    path("api/farms/<int:farm_id>/read-soil-report/", read_soil_report),
     path("api/farms/<int:farm_id>/save-bill/", save_bill),
     path("api/farms/<int:farm_id>/waiting-days/", waiting_days),
     path("api/public/harvests/<str:token>/", public_harvest),

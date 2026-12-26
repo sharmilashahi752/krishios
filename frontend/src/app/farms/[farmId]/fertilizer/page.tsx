@@ -2,7 +2,9 @@
 // From a dose of N, P and K to kilograms and bags for one field.
 import { useState } from "react";
 
+import type { FieldSpec } from "@/components/RecordForm";
 import { RecordsSection } from "@/components/RecordsPage";
+import { SoilPhoto } from "@/components/SoilPhoto";
 import { Alert, Card, Input, Label, PageHeader, Select, Stat } from "@/components/ui";
 import { useFarm } from "@/lib/farm";
 import { area, day, LAND_UNITS, num, today, unitName } from "@/lib/format";
@@ -45,12 +47,28 @@ export default function FertilizerPage() {
   const { data: fields } = useFetch<Field[]>(`/fields/?farm=${farm.id}`);
   const [field, setField] = useState("");
   const [size, setSize] = useState("");
+  const [v, setV] = useState(0);
   const [per, setPer] = useState("ha");
   const [dose, setDose] = useState({ n: "", p: "", k: "" });
   const units = Object.keys(LAND_UNITS).map((u) => ({ value: u, label: unitName(u) }));
 
   const chosen = field === "other" ? null : (fields?.find((f) => String(f.id) === field) ?? fields?.[0] ?? null);
   const ha = chosen ? chosen.area_ha : typed(size) * LAND_UNITS[farmUnit].ha;
+  const testFields: FieldSpec[] = [
+    { name: "field", label: tr("Field"), type: "select", required: true, options: fields?.map((f) => ({ value: f.id, label: f.name })) ?? [] },
+    { name: "date", label: tr("Date"), type: "date", required: true },
+    { name: "lab", label: tr("Laboratory") },
+    { name: "ph", label: "pH", type: "number" },
+    { name: "organic_matter_pct", label: tr("Organic matter (%)"), type: "number" },
+    { name: "nitrogen_pct", label: tr("Total nitrogen (%)"), type: "number" },
+    { name: "phosphorus_kg_ha", label: tr("Available phosphorus, P₂O₅ (kg per hectare)"), type: "number" },
+    { name: "potash_kg_ha", label: tr("Available potash, K₂O (kg per hectare)"), type: "number" },
+    { name: "dose_crop", label: tr("Advised dose is for this crop") },
+    { name: "dose_n_kg", label: tr("Nitrogen (N), kg"), type: "number" },
+    { name: "dose_p_kg", label: tr("Phosphorus (P₂O₅), kg"), type: "number" },
+    { name: "dose_k_kg", label: tr("Potash (K₂O), kg"), type: "number" },
+    { name: "dose_per", label: tr("The dose is for one"), type: "select", required: true, options: units },
+  ];
   // The newest test of this field that has a dose; tests come newest first.
   const advised = chosen && tests?.find((t) => t.field === chosen.id && (t.dose_n_kg || t.dose_p_kg || t.dose_k_kg));
   const each = (s: string) => typed(s) / LAND_UNITS[per].ha;
@@ -154,21 +172,9 @@ export default function FertilizerPage() {
             { head: tr("Potash, kg/ha"), cell: (t) => num(t.potash_kg_ha, 1), className: "num" },
             { head: tr("Advised dose"), cell: (t) => (t.dose_n_kg == null && t.dose_p_kg == null && t.dose_k_kg == null ? "–" : doseText(t)) },
           ]}
-          fields={[
-            { name: "field", label: tr("Field"), type: "select", required: true, options: fields?.map((f) => ({ value: f.id, label: f.name })) ?? [] },
-            { name: "date", label: tr("Date"), type: "date", required: true },
-            { name: "lab", label: tr("Laboratory") },
-            { name: "ph", label: "pH", type: "number" },
-            { name: "organic_matter_pct", label: tr("Organic matter (%)"), type: "number" },
-            { name: "nitrogen_pct", label: tr("Total nitrogen (%)"), type: "number" },
-            { name: "phosphorus_kg_ha", label: tr("Available phosphorus, P₂O₅ (kg per hectare)"), type: "number" },
-            { name: "potash_kg_ha", label: tr("Available potash, K₂O (kg per hectare)"), type: "number" },
-            { name: "dose_crop", label: tr("Advised dose is for this crop") },
-            { name: "dose_n_kg", label: tr("Nitrogen (N), kg"), type: "number" },
-            { name: "dose_p_kg", label: tr("Phosphorus (P₂O₅), kg"), type: "number" },
-            { name: "dose_k_kg", label: tr("Potash (K₂O), kg"), type: "number" },
-            { name: "dose_per", label: tr("The dose is for one"), type: "select", required: true, options: units },
-          ]}
+          key={`tests${v}`}
+          actions={canEdit && fields?.length ? <SoilPhoto farm={farm.id} fields={testFields} field={fields[0].id} onSaved={() => (setV((x) => x + 1), reload())} /> : null}
+          fields={testFields}
           newValues={() => ({ date: today(), field: fields?.[0]?.id, dose_per: "ha" })}
         />
         <p className="mt-2 text-xs text-stone-500">{tr("Copy the numbers as the laboratory wrote them. Whether they are low or high for your crop is for the laboratory or a technician to say.")}</p>
